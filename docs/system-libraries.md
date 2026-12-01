@@ -4,11 +4,11 @@ System libraries are part of the verified, immutable System image. They update
 with the OS. AppStore applications may depend on them; package.service does not
 gain permission to modify `/system`.
 
-The OS image builder consumes prebuilt inputs through
-`build/system-libraries.toml`. Each entry names a package, its workspace-relative
-product directory and the SHA-256 of its complete manifest. Producers own source
-fetching, compilation and dependency assembly. The OS builder does not compile
-WebKit or invoke Terra's build system.
+The MDP workspace locks prebuilt components by archive and manifest SHA-256.
+`build/mdp.components.toml` maps prepared dependencies to the package identities
+and ABI required in the image. The library producer owns compilation and packages
+the result. `mmake image` runs the workspace preparation, then the existing
+System component producer verifies the payload and exports `system-components.tar.mdp`.
 
 WebKit's image layout is:
 
@@ -25,13 +25,13 @@ python3 tools/package_webkit.py --prefix /path/to/verified-target-prefix \
   --output /path/to/mochiOS/out/system-libraries/webkit --version 2.54.2
 ```
 
-The generated manifest must match the digest pinned in the OS catalog. Updating
+The generated manifest must match the digest pinned in the MDP workspace lock. Updating
 that digest is a reviewed OS source change, not an application installation.
 Missing or changed inputs stop the image build rather than silently omitting a
 required component. Existing `mmake image` rootfs staging consumes these inputs;
 `mmake ui` does not need them.
 
-`stage-system-libraries.py` validates the catalog identity, captured manifest,
+The System component producer validates the catalog identity, captured manifest,
 file sizes/digests, modes, binary file bindings and confined destination paths.
 It refuses symlink payloads, conflicting files and targets outside the System
 library/license namespaces. It copies only into the new rootfs staging tree,

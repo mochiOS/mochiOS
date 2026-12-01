@@ -171,12 +171,23 @@ Capability declarations and image verification remain in force.
 
 ## SDK inputs
 
-For this source-development workspace, install the reviewed shared SDK with
-komeup and copy its SDK tree to `out/sdk/shared-base` **before** creating the
-workspace lock. That directory's content is pinned as an external input. It is
-not downloaded or selected by `mmake`. `build/system-libraries.toml` separately
-pins the existing mochiOS/libs System WebKit component manifest. Supply that
-component at its declared location before building its import producer.
+The shared SDK archive and System WebKit input are declared in
+`mdp.workspace.toml` and pinned in `mdp.workspace.lock`. `mmake image` runs the
+MDP workspace build, which acquires the locked archives, verifies their hashes,
+and prepares them inside `.mdp`. The shared SDK producer receives its verified
+tree and the System component producer reads the dependency named in
+`build/mdp.components.toml`. CI and callers that run `mmake image` use these
+same inputs. Use `mdp workspace lock` explicitly after reviewing a dependency
+change. The image build refreshes source inputs while keeping the dependency
+lock fixed.
+
+On a new host, run `bash scripts/dev/fetch-cargo-dependencies.sh` after syncing
+the repositories and installing the Rust toolchain. The CI workflow runs the
+same helper so the Rust producers can compile offline.
+
+On the isolated candidate branch, the unreleased WebKit archive is an explicit
+local input at `.mdp/trial-inputs/system-webkit.tar`. Installations that use a
+release replace this locator in a reviewed dependency update.
 
 The runtime/fonts and shared SDK producers are materialized into verified,
 content-addressed SDK contexts under `out/sdk/contexts/`. The local shared SDK

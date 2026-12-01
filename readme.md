@@ -47,8 +47,8 @@ sudo apt-get update
 sudo apt-get install --yes \
     autoconf automake binutils bison build-essential curl dosfstools \
     e2fsprogs fakeroot flex gawk libgmp-dev libmpc-dev libmpfr-dev \
-    libtool mtools openssl ovmf perl qemu-system-x86 repo texinfo \
-    xz-utils
+    libtool mtools openssl ovmf perl qemu-system-x86 repo sbsigntool \
+    texinfo xz-utils zstd
 ```
 
 The kernel and boot components require the pinned Rust nightly toolchain and
@@ -74,11 +74,16 @@ Verify that `x86_64-elf-gcc`, `x86_64-elf-ar`, `x86_64-elf-ranlib`,
 git clone https://github.com/mochiOS/mochiOS.git
 cd mochiOS
 
-make repo-init
+repo init -u https://github.com/mochiOS/mochiOS.git -m default.xml
+repo sync --current-branch --no-clone-bundle --no-tags
+bash scripts/dev/fetch-cargo-dependencies.sh
 mmake image
 ```
 
-The bootable raw disk image is written to `out/artifacts/disk.img`.
+The bootable raw disk image is written to `out/images/system/disk.img`.
+MDP prepares the locked SDK and System libraries during the image build. For an
+isolated developer-preview build, use the same development signing settings as
+`scripts/ci/build.sh` in the local `.config` before building.
 
 ## Preview the interface without booting
 

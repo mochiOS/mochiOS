@@ -2,7 +2,7 @@ format = 1
 target = "x86_64-mochios"
 abi = "mochios-1"
 sdk_context = "out/cache/mdp/developer-context.json"
-inputs = [".config", ".cargo/config.toml", "version.toml", "tools/devkit/sdk/sources.lock.json", "libraries/rust/mdp/toolchain", "build/application-sets.toml", "build/system-libraries.toml"]
+inputs = [".config", ".cargo/config.toml", "version.toml", "tools/devkit/sdk/sources.lock.json", "libraries/rust/mdp/toolchain", "build/application-sets.toml"]
 
 [environment]
 TMPDIR = "{workspace}/out/tmp"
@@ -205,9 +205,37 @@ name = "shared-sdk"
 path = "tools/devkit"
 manifest = "mdp.shared.toml"
 
-[[external_inputs]]
+[[dependencies]]
 name = "shared-sdk-base"
-path = "out/sdk/shared-base"
+kind = "sdk"
+version = "27.0-dp.1-shared.10"
+host = "x86_64-linux-gnu-ubuntu24.04"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/devkit/releases/download/sdk-27.0-dp.1-shared.10/x86_64-mochios-sdk-27.0-dp.1-shared.10.tar.gz"
+sha256 = "7a2c080e51991b5a9b3aad6aa2e9b5a2e6f4b1bf44082bb3ca61a2397ec2361b"
+
+[dependencies.prepare]
+archive = "tar"
+max_bytes = 1073741824
+root = "sdk"
+environment = "MDP_SHARED_SDK_BASE"
+required = ["bin/mochios-c++", "host/bin/objcopy", "share/runtime-intrinsics.rename"]
+verify = { "sdk.json" = "b3900d640068a49f481e1f010969dd85e010463fddf318ab0ec6b6644662dbf3" }
+
+[[dependencies]]
+name = "system-webkit"
+kind = "library"
+version = "2.54.2+staging.f7c61b77940a"
+target = "x86_64-unknown-mochios"
+# A local candidate input for this isolated branch. The release locator requires adoption.
+path = ".mdp/trial-inputs/system-webkit.tar"
+sha256 = "4e04f1226a63248bbfe5594e05317c0b1030c4c597056b188530a1b81fc5cc7e"
+
+[dependencies.prepare]
+archive = "tar"
+max_bytes = 536870912
+required = ["payload/root/system/libraries/libwebkit.so.1"]
+verify = { "manifest.toml" = "b5e7563a9de0ec99325cfba54aee54e918cbea74d10c81c5491de644ed12ce4b" }
 
 [[projects]]
 name = "sdk-context"

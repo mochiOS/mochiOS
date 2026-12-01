@@ -15,7 +15,7 @@ def build(root, jobs, run=subprocess.run):
     mdp = [sys.executable, str(root / 'tools/mdp/mdp'), 'workspace']
     workspace = str(root / 'mdp.workspace.toml')
     for label, command in (
-        ('Record workspace inputs', mdp + ['lock', '--file', workspace]),
+        ('Record workspace inputs', mdp + ['lock', '--keep-dependencies', '--file', workspace]),
         ('Build MDP producers', mdp + ['build', '--file', workspace, '-j', str(jobs)]),
     ):
         print('[build] ' + label, flush=True)

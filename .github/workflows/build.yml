@@ -82,6 +82,7 @@ jobs:
             perl \
             qemu-system-x86 \
             repo \
+            sbsigntool \
             strace \
             texinfo \
             xz-utils \
@@ -135,71 +136,7 @@ jobs:
             cargo-${{ runner.os }}-
 
       - name: Fetch Cargo dependencies
-        run: |
-          set -euo pipefail
-
-          cargo_patches=(
-            --config "patch.crates-io.libc.path='${GITHUB_WORKSPACE}/libraries/libc'"
-            --config "patch.\"https://github.com/mochiOS/libc\".libc.path='${GITHUB_WORKSPACE}/libraries/libc'"
-            --config "patch.\"https://github.com/mochiOS/mnu\".mnu-abi.path='${GITHUB_WORKSPACE}/core/crates/abi'"
-            --config "patch.\"https://github.com/mochiOS/mBoot\".mboot-protocol.path='${GITHUB_WORKSPACE}/services/mboot-protocol'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochi-user-platform.path='${GITHUB_WORKSPACE}/user/crates/platform'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochi-user-syscall.path='${GITHUB_WORKSPACE}/user/crates/syscall'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochios-capability-protocol.path='${GITHUB_WORKSPACE}/user/crates/capability-protocol'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochios-user-database.path='${GITHUB_WORKSPACE}/user/crates/user-database'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochios-user-protocol.path='${GITHUB_WORKSPACE}/user/crates/user-protocol'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochios-viewkit-gpu-protocol.path='${GITHUB_WORKSPACE}/user/crates/viewkit-gpu-protocol'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochios-virtio-gpu-protocol.path='${GITHUB_WORKSPACE}/user/crates/virtio-gpu-protocol'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochios-linux-gui-protocol.path='${GITHUB_WORKSPACE}/user/crates/linux-gui-protocol'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochios-linux-portal-protocol.path='${GITHUB_WORKSPACE}/user/crates/linux-portal-protocol'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochios-signature-protocol.path='${GITHUB_WORKSPACE}/user/crates/signature-protocol'"
-            --config "patch.\"https://github.com/mochiOS/syscalls\".mochios-tls-client.path='${GITHUB_WORKSPACE}/user/crates/tls-client'"
-            --config "patch.crates-io.mochios-mdriver-protocol.path='${GITHUB_WORKSPACE}/boot/crates/mdriver-protocol'"
-            --config "patch.crates-io.viewkit.path='${GITHUB_WORKSPACE}/libraries/viewkit'"
-            --config "patch.\"https://github.com/mochiOS/viewkit\".viewkit.path='${GITHUB_WORKSPACE}/libraries/viewkit'"
-          )
-
-          sysroot_manifest="$(rustc "+${RUSTUP_TOOLCHAIN}" --print sysroot)/lib/rustlib/src/rust/library/sysroot/Cargo.toml"
-          echo "[fetch] ${sysroot_manifest}"
-          # Cargo discovers config from cwd, even with an external manifest.
-          # Keep workspace patches out of the toolchain's locked dependencies.
-          (
-            cd "$(dirname "${sysroot_manifest}")"
-            cargo "+${RUSTUP_TOOLCHAIN}" fetch --locked --manifest-path "${sysroot_manifest}"
-          )
-
-          for manifest in \
-            libraries/viewkit/Cargo.toml \
-            applications/file/Cargo.toml
-          do
-            echo "[fetch] ${manifest}"
-            cargo fetch "${cargo_patches[@]}" --manifest-path "${manifest}"
-          done
-
-          while IFS= read -r directory; do
-            ancestor="$(dirname "${directory}")"
-            while [ "${ancestor}" != "." ] && [ "${ancestor}" != "/" ]; do
-              if [ -f "${ancestor}/Cargo.lock" ]; then
-                echo "[skip] ${directory}: covered by ${ancestor}/Cargo.lock"
-                continue 2
-              fi
-              ancestor="$(dirname "${ancestor}")"
-            done
-
-            manifest="${directory}/Cargo.toml"
-            if [ -f "${manifest}" ]; then
-              echo "[fetch] ${manifest}"
-              cargo fetch "${cargo_patches[@]}" --manifest-path "${manifest}"
-            fi
-          done < <(
-            find . \
-              -name Cargo.lock \
-              -type f \
-              -not -path './.repo/*' \
-              -not -path './libraries/rust/*' \
-              -not -path './out/*' \
-              -printf '%h\n' | sort -u
-          )
+        run: bash scripts/dev/fetch-cargo-dependencies.sh
 
       - name: Install Homebrew
         run: |

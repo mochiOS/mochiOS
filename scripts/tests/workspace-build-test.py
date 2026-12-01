@@ -18,7 +18,7 @@ class WorkspaceBuildTests(unittest.TestCase):
             calls.append((command, kwargs))
         entry.build(ROOT, 3, run)
         self.assertEqual(len(calls), 2)
-        self.assertEqual(calls[0][0][2:], ['workspace', 'lock', '--file', str(ROOT / 'mdp.workspace.toml')])
+        self.assertEqual(calls[0][0][2:], ['workspace', 'lock', '--keep-dependencies', '--file', str(ROOT / 'mdp.workspace.toml')])
         self.assertEqual(calls[1][0][2:], ['workspace', 'build', '--file', str(ROOT / 'mdp.workspace.toml'), '-j', '3'])
         for command, kwargs in calls:
             self.assertEqual(Path(command[1]), ROOT / 'tools/mdp/mdp')

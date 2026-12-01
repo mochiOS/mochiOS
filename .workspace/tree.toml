@@ -17167,3 +17167,11 @@ path = "libraries/newlib"
 hash = "c81ba82d3e270b720551dfc21769453a08d5ae97"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "chore(mochios): document fork maintenance and add explicit upstream updater"
+
+[[entries]]
+date = "2026-12-01T12:17:13.398190497+09:00"
+snapshot = "3dd90341bdc38495cb85ca0f"
+path = "build"
+hash = "0420842096819689ae7ab93822fbe243dcae0f6e"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Consume prepared MDP inputs in system components"

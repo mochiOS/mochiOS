@@ -17175,3 +17175,11 @@ path = "services"
 hash = "b6482beecd71c76e05e8ffe9e5b627c3b319dde3"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Allow a bounded cold desktop startup for Binder"
+
+[[entries]]
+date = "2026-12-01T17:03:22.995512924+09:00"
+snapshot = "51e5af93a7d121f7777a04e3"
+path = "services"
+hash = "8ccbc9d1053c7974385c610d1e4b1f561285855a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record the resolved Cargo lock ordering"

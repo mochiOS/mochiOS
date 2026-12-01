@@ -77,12 +77,15 @@ cd mochiOS
 repo init -u https://github.com/mochiOS/mochiOS.git -m default.xml
 repo sync --current-branch --no-clone-bundle --no-tags
 bash scripts/dev/fetch-cargo-dependencies.sh
+cargo install --locked --path tools/mmake
 mmake image
 ```
 
 The bootable raw disk image is written to `out/images/system/disk.img`.
-MDP prepares the locked SDK and System libraries during the image build. For an
-isolated developer-preview build, use the same development signing settings as
+MDP prepares the locked SDK and System libraries during the image build. See
+[Locked dependency inputs](docs/development/mdp-and-mdev.md#sdk-inputs)
+for the trial WebKit archive and the MDP cache. For an isolated
+developer-preview build, use the development signing settings from
 `scripts/ci/build.sh` in the local `.config` before building.
 
 ## Preview the interface without booting

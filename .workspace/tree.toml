@@ -17167,3 +17167,11 @@ path = "libraries/newlib"
 hash = "c81ba82d3e270b720551dfc21769453a08d5ae97"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "chore(mochios): document fork maintenance and add explicit upstream updater"
+
+[[entries]]
+date = "2026-12-01T16:58:32.738158248+09:00"
+snapshot = "706e08fe85d75f78e31595fe"
+path = "services"
+hash = "b6482beecd71c76e05e8ffe9e5b627c3b319dde3"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow a bounded cold desktop startup for Binder"

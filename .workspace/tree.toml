@@ -17191,3 +17191,11 @@ path = "services"
 hash = "8ccbc9d1053c7974385c610d1e4b1f561285855a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record the resolved Cargo lock ordering"
+
+[[entries]]
+date = "2026-12-01T17:26:09.456282028+09:00"
+snapshot = "77e47494a72e8568da3b950e"
+path = "services"
+hash = "b70df1690bebca9232981b1ad9fc7fef77868756"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record MDP image build locks"

@@ -81,10 +81,69 @@ struct ea_request {
     } body;
 };
 
+enum ea_call_status { EA_CALL_RESPONSE = 0, EA_CALL_NO_RESULT = 1 };
+
+enum ea_result_kind { EA_OPERATION_RESULT = 1, EA_CONTROL_RESULT = 2, EA_ACK_RESULT = 3 };
+
+enum ea_operation_phase {
+    EA_NOT_ISSUED = 0,
+    EA_IN_PROGRESS = 1,
+    EA_COMPLETED = 2,
+    EA_ISSUED_UNKNOWN = 3,
+};
+
+enum ea_operation_outcome { EA_OUTCOME_NONE = 0, EA_OUTCOME_SUCCESS = 1, EA_OUTCOME_FAILURE = 2 };
+
+enum ea_operation_reason {
+    EA_REASON_NONE = 0,
+    EA_REASON_DENIED = 1,
+    EA_REASON_INVALID = 2,
+    EA_REASON_CONFLICT = 3,
+    EA_REASON_EVALUATION_ERROR = 4,
+    EA_REASON_EVALUATION_LIMIT = 5,
+    EA_REASON_DEVICE_FAILURE = 6,
+    EA_REASON_RESULT_UNAVAILABLE = 7,
+    EA_REASON_RESOURCE_LIMIT = 8,
+    EA_REASON_EXPIRED = 9,
+    EA_REASON_UNSUPPORTED = 10,
+    EA_REASON_KEY_CONFLICT = 11,
+    EA_REASON_SCOPE_CLOSED = 12,
+};
+
+enum ea_control_phase { EA_BLOCKED = 0, EA_DRAINING = 1, EA_STOPPED = 2, EA_QUARANTINED = 3 };
+
+struct ea_operation_result {
+    struct ea_request_key key;
+    enum ea_operation_phase phase;
+    enum ea_operation_outcome outcome;
+    enum ea_operation_reason reason;
+    struct ea_bytes value; /* EA-CBOR, including the encoded null. */
+};
+
+struct ea_control_result {
+    struct ea_ref control_id;
+    enum ea_control_phase phase;
+};
+
+struct ea_reply {
+    enum ea_result_kind kind;
+    union {
+        struct ea_operation_result operation;
+        struct ea_control_result control;
+        bool ack_accepted;
+    } body;
+};
+
 /* Decode an already captured frame from IPM-owned immutable memory. Slices in
  * out borrow that frame. Failure leaves out untouched. The channel must supply
  * a separately authenticated sender before this request can be used. */
 enum ea_decode_result ea_decode_request(const uint8_t *frame, size_t size,
                                         struct ea_request *out);
+
+/* Decode a captured reply against the request on the same authenticated
+ * channel. A missing or invalid reply leaves out untouched and gives no
+ * evidence about whether the operation ran. Slices borrow the reply frame. */
+enum ea_call_status ea_decode_reply(const uint8_t *frame, size_t size,
+                                    const struct ea_request *expected, struct ea_reply *out);
 
 #endif

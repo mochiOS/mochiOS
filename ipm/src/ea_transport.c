@@ -9,6 +9,11 @@ struct cursor {
     size_t remaining;
 };
 
+struct frame_header {
+    enum ea_frame_kind kind;
+    uint64_t sequence;
+};
+
 static const uint8_t *take(struct cursor *c, size_t size)
 {
     if (size > c->remaining)
@@ -25,6 +30,22 @@ static uint64_t read_le(const uint8_t *bytes, unsigned width)
     for (unsigned i = 0; i < width; ++i)
         value |= (uint64_t)bytes[i] << (8 * i);
     return value;
+}
+
+static bool decode_frame(const uint8_t *frame, size_t size, struct frame_header *header)
+{
+    if (!frame || size <= EA_FRAME_HEADER_SIZE || size > EA_MAX_FRAME_SIZE ||
+        memcmp(frame, "EA01", 4) != 0 || read_le(frame + 4, 2) != 1 ||
+        read_le(frame + 6, 2) != 0 || read_le(frame + 10, 2) != 0 ||
+        read_le(frame + 12, 4) != size - EA_FRAME_HEADER_SIZE)
+        return false;
+
+    uint64_t kind = read_le(frame + 8, 2);
+    uint64_t sequence = read_le(frame + 16, 8);
+    if (!sequence || kind < EA_SUBMIT || kind > EA_ACK)
+        return false;
+    *header = (struct frame_header){(enum ea_frame_kind)kind, sequence};
+    return true;
 }
 
 static bool cbor_argument(struct cursor *c, uint8_t additional, uint64_t *value)
@@ -154,6 +175,14 @@ static bool cbor_skip_value(struct cursor *c, unsigned depth)
     return false;
 }
 
+static bool cbor_final_value(struct cursor *c, unsigned depth, struct ea_bytes *value)
+{
+    if (c->remaining > EA_MAX_VALUE_SIZE)
+        return false;
+    *value = (struct ea_bytes){c->next, c->remaining};
+    return cbor_skip_value(c, depth) && c->remaining == 0;
+}
+
 static bool is_letter(uint8_t ch)
 {
     return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
@@ -197,10 +226,7 @@ static bool decode_submit(struct cursor *c, struct ea_submit *submit)
     } else if (!cbor_ref(c, &submit->delegation)) {
         return false;
     }
-    if (!cbor_ref(c, &submit->recipient_endpoint) || c->remaining > EA_MAX_VALUE_SIZE)
-        return false;
-    submit->args = (struct ea_bytes){c->next, c->remaining};
-    return cbor_skip_value(c, 2); /* The envelope array is at depth one. */
+    return cbor_ref(c, &submit->recipient_endpoint) && cbor_final_value(c, 2, &submit->args);
 }
 
 static bool decode_status(struct cursor *c, struct ea_status *status)
@@ -217,18 +243,11 @@ static bool decode_status(struct cursor *c, struct ea_status *status)
 enum ea_decode_result ea_decode_request(const uint8_t *frame, size_t size,
                                         struct ea_request *out)
 {
-    if (!frame || !out || size <= EA_FRAME_HEADER_SIZE || size > EA_MAX_FRAME_SIZE ||
-        memcmp(frame, "EA01", 4) != 0 || read_le(frame + 4, 2) != 1 ||
-        read_le(frame + 6, 2) != 0 || read_le(frame + 10, 2) != 0 ||
-        read_le(frame + 12, 4) != size - EA_FRAME_HEADER_SIZE)
+    struct frame_header header;
+    if (!out || !decode_frame(frame, size, &header))
         return EA_DECODE_INVALID;
 
-    uint64_t kind = read_le(frame + 8, 2);
-    struct ea_request request = {0};
-    request.sequence = read_le(frame + 16, 8);
-    if (!request.sequence || kind < EA_SUBMIT || kind > EA_ACK)
-        return EA_DECODE_INVALID;
-    request.kind = (enum ea_frame_kind)kind;
+    struct ea_request request = {.kind = header.kind, .sequence = header.sequence};
     struct cursor cursor = {frame + EA_FRAME_HEADER_SIZE, size - EA_FRAME_HEADER_SIZE};
     request.envelope = (struct ea_bytes){cursor.next, cursor.remaining};
 
@@ -261,4 +280,99 @@ enum ea_decode_result ea_decode_request(const uint8_t *frame, size_t size,
         return EA_DECODE_INVALID;
     *out = request;
     return EA_DECODE_OK;
+}
+
+static bool same_ref(struct ea_ref a, struct ea_ref b)
+{
+    return a.id == b.id && a.generation == b.generation;
+}
+
+static bool phase_allows_outcome(uint64_t phase, uint64_t outcome)
+{
+    switch (phase) {
+    case EA_NOT_ISSUED:
+        return outcome == EA_OUTCOME_FAILURE;
+    case EA_IN_PROGRESS:
+    case EA_ISSUED_UNKNOWN:
+        return outcome == EA_OUTCOME_NONE;
+    case EA_COMPLETED:
+        return outcome == EA_OUTCOME_SUCCESS || outcome == EA_OUTCOME_FAILURE;
+    default:
+        return false;
+    }
+}
+
+static bool decode_operation_result(struct cursor *c, struct ea_request_key expected_key,
+                                    struct ea_operation_result *result)
+{
+    uint64_t phase, outcome, reason;
+    if (!cbor_array(c, 6) || !cbor_key(c, &result->key) ||
+        !same_ref(result->key.scope, expected_key.scope) || result->key.serial != expected_key.serial ||
+        !cbor_read(c, CBOR_UINT, &phase) || !cbor_read(c, CBOR_UINT, &outcome) ||
+        !phase_allows_outcome(phase, outcome) || !cbor_read(c, CBOR_UINT, &reason) ||
+        reason > EA_REASON_SCOPE_CLOSED || reason == EA_REASON_KEY_CONFLICT ||
+        !cbor_final_value(c, 3, &result->value))
+        return false;
+
+    result->phase = (enum ea_operation_phase)phase;
+    result->outcome = (enum ea_operation_outcome)outcome;
+    result->reason = (enum ea_operation_reason)reason;
+    return true;
+}
+
+static bool decode_control_result(struct cursor *c, struct ea_control_result *result)
+{
+    uint64_t phase;
+    if (!cbor_array(c, 2) || !cbor_ref(c, &result->control_id) ||
+        !cbor_read(c, CBOR_UINT, &phase) || phase > EA_QUARANTINED)
+        return false;
+    result->phase = (enum ea_control_phase)phase;
+    return true;
+}
+
+enum ea_call_status ea_decode_reply(const uint8_t *frame, size_t size,
+                                    const struct ea_request *expected, struct ea_reply *out)
+{
+    struct frame_header header;
+    if (!expected || !out || !decode_frame(frame, size, &header) || header.kind != EA_REPLY ||
+        header.sequence != expected->sequence)
+        return EA_CALL_NO_RESULT;
+
+    struct cursor cursor = {frame + EA_FRAME_HEADER_SIZE, size - EA_FRAME_HEADER_SIZE};
+    uint64_t call_status, kind;
+    if (!cbor_array(&cursor, 3) || !cbor_read(&cursor, CBOR_UINT, &call_status) ||
+        call_status != EA_CALL_RESPONSE || !cbor_read(&cursor, CBOR_UINT, &kind))
+        return EA_CALL_NO_RESULT;
+
+    struct ea_reply reply = {0};
+    bool valid;
+    switch (expected->kind) {
+    case EA_SUBMIT:
+    case EA_STATUS: {
+        struct ea_request_key key = expected->kind == EA_SUBMIT ? expected->body.submit.key :
+                                                                  expected->body.status.key;
+        valid = kind == EA_OPERATION_RESULT && decode_operation_result(&cursor, key, &reply.body.operation);
+        break;
+    }
+    case EA_CONTROL_STOP:
+    case EA_CONTROL_STATUS:
+        valid = kind == EA_CONTROL_RESULT && decode_control_result(&cursor, &reply.body.control) &&
+                (expected->kind == EA_CONTROL_STOP || same_ref(expected->body.control_id, reply.body.control.control_id));
+        break;
+    case EA_ACK: {
+        uint64_t ack;
+        valid = kind == EA_ACK_RESULT && cbor_read(&cursor, CBOR_UINT, &ack) && ack <= 1;
+        if (valid)
+            reply.body.ack_accepted = ack == 0;
+        break;
+    }
+    default:
+        return EA_CALL_NO_RESULT;
+    }
+
+    if (!valid || cursor.remaining != 0)
+        return EA_CALL_NO_RESULT;
+    reply.kind = (enum ea_result_kind)kind;
+    *out = reply;
+    return EA_CALL_RESPONSE;
 }

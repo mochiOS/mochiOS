@@ -207,6 +207,112 @@ static void test_limits(void)
     expect_failure(with_args(bytes, sizeof bytes), EA_DECODE_INVALID);
 }
 
+static void expect_no_result(const struct ea_request *request, const uint8_t *data, size_t size)
+{
+    struct ea_reply reply;
+    uint8_t before[sizeof reply];
+    memset(&reply, 0x55, sizeof reply);
+    memcpy(before, &reply, sizeof before);
+    assert(ea_decode_reply(data, size, request, &reply) == EA_CALL_NO_RESULT);
+    assert(memcmp(before, &reply, sizeof before) == 0);
+}
+
+static void test_operation_reply(void)
+{
+    struct ea_request request = expect_ok(make_frame(EA_SUBMIT, self_submit, sizeof self_submit));
+    struct ea_reply reply;
+    const uint8_t result[] = {
+        0x83, EA_CALL_RESPONSE, EA_OPERATION_RESULT,
+        0x86, 0x82, 1, 2, 0x18, 24, EA_COMPLETED, EA_OUTCOME_SUCCESS, EA_REASON_NONE, 0x81, 3,
+    };
+    size_t size = make_frame(EA_REPLY, result, sizeof result);
+    assert(ea_decode_reply(frame, size, &request, &reply) == EA_CALL_RESPONSE);
+    assert(reply.kind == EA_OPERATION_RESULT && reply.body.operation.key.serial == 24);
+    assert(reply.body.operation.phase == EA_COMPLETED && reply.body.operation.outcome == EA_OUTCOME_SUCCESS);
+    assert(reply.body.operation.value.size == 2 && reply.body.operation.value.data[1] == 3);
+
+    const bool allowed[][3] = {
+        [EA_NOT_ISSUED] = {false, false, true},
+        [EA_IN_PROGRESS] = {true, false, false},
+        [EA_COMPLETED] = {false, true, true},
+        [EA_ISSUED_UNKNOWN] = {true, false, false},
+    };
+    for (uint8_t phase = 0; phase < 4; ++phase) {
+        for (uint8_t outcome = 0; outcome < 3; ++outcome) {
+            size = make_frame(EA_REPLY, result, sizeof result);
+            frame[EA_FRAME_HEADER_SIZE + 9] = phase;
+            frame[EA_FRAME_HEADER_SIZE + 10] = outcome;
+            frame[EA_FRAME_HEADER_SIZE + 11] = outcome == EA_OUTCOME_FAILURE ? EA_REASON_DENIED : EA_REASON_NONE;
+            frame[EA_FRAME_HEADER_SIZE + 12] = 0xf6;
+            --frame[12];
+            --size;
+            if (allowed[phase][outcome]) {
+                assert(ea_decode_reply(frame, size, &request, &reply) == EA_CALL_RESPONSE);
+                assert(reply.body.operation.phase == phase && reply.body.operation.outcome == outcome);
+            } else {
+                expect_no_result(&request, frame, size);
+            }
+        }
+    }
+
+    const size_t mismatches[] = {8, 16, EA_FRAME_HEADER_SIZE + 2, EA_FRAME_HEADER_SIZE + 6,
+                                 EA_FRAME_HEADER_SIZE + 8, EA_FRAME_HEADER_SIZE + 9};
+    for (size_t i = 0; i < sizeof mismatches / sizeof mismatches[0]; ++i) {
+        size = make_frame(EA_REPLY, result, sizeof result);
+        frame[mismatches[i]] ^= 4;
+        expect_no_result(&request, frame, size);
+    }
+
+    size = make_frame(EA_REPLY, result, sizeof result);
+    frame[EA_FRAME_HEADER_SIZE + 11] = EA_REASON_KEY_CONFLICT;
+    expect_no_result(&request, frame, size);
+    size = make_frame(EA_REPLY, result, sizeof result);
+    frame[EA_FRAME_HEADER_SIZE + 12] = 0xa0;
+    expect_no_result(&request, frame, size);
+
+    const uint8_t no_result[] = {0x83, EA_CALL_NO_RESULT, 0, 0xf6};
+    expect_no_result(&request, frame, make_frame(EA_REPLY, no_result, sizeof no_result));
+    expect_no_result(&request, NULL, 0);
+
+    const uint8_t status[] = {0x83, 0x82, 1, 2, 0x18, 24, 0xf4};
+    request = expect_ok(make_frame(EA_STATUS, status, sizeof status));
+    size = make_frame(EA_REPLY, result, sizeof result);
+    assert(ea_decode_reply(frame, size, &request, &reply) == EA_CALL_RESPONSE);
+}
+
+static void test_control_and_ack_replies(void)
+{
+    struct ea_reply reply;
+    const uint8_t control[] = {0x81, 0x82, 4, 5};
+    const uint8_t result[] = {0x83, EA_CALL_RESPONSE, EA_CONTROL_RESULT, 0x82, 0x82, 4, 5, EA_DRAINING};
+    struct ea_request request = expect_ok(make_frame(EA_CONTROL_STATUS, control, sizeof control));
+    size_t size = make_frame(EA_REPLY, result, sizeof result);
+    assert(ea_decode_reply(frame, size, &request, &reply) == EA_CALL_RESPONSE);
+    assert(reply.kind == EA_CONTROL_RESULT && reply.body.control.phase == EA_DRAINING);
+    frame[size - 2] = 6;
+    expect_no_result(&request, frame, size);
+
+    request = expect_ok(make_frame(EA_CONTROL_STOP, control, sizeof control));
+    size = make_frame(EA_REPLY, result, sizeof result);
+    frame[size - 2] = 6; /* A stop target and its resulting ControlId are distinct. */
+    assert(ea_decode_reply(frame, size, &request, &reply) == EA_CALL_RESPONSE);
+    assert(reply.body.control.control_id.generation == 6);
+    frame[size - 1] = 4;
+    expect_no_result(&request, frame, size);
+
+    const uint8_t ack[] = {0x82, 0x82, 1, 2, 3};
+    const uint8_t ack_result[] = {0x83, EA_CALL_RESPONSE, EA_ACK_RESULT, 0};
+    request = expect_ok(make_frame(EA_ACK, ack, sizeof ack));
+    size = make_frame(EA_REPLY, ack_result, sizeof ack_result);
+    assert(ea_decode_reply(frame, size, &request, &reply) == EA_CALL_RESPONSE);
+    assert(reply.kind == EA_ACK_RESULT && reply.body.ack_accepted);
+    frame[size - 1] = 1;
+    assert(ea_decode_reply(frame, size, &request, &reply) == EA_CALL_RESPONSE);
+    assert(!reply.body.ack_accepted);
+    frame[size - 1] = 2;
+    expect_no_result(&request, frame, size);
+}
+
 int main(void)
 {
     test_requests();
@@ -214,5 +320,7 @@ int main(void)
     test_bad_envelopes();
     test_cbor();
     test_limits();
+    test_operation_reply();
+    test_control_and_ack_replies();
     return 0;
 }

@@ -25,6 +25,13 @@
     />
 
     <project
+            name="mochiOS/ipm"
+            path="ipm"
+            revision="3e3adc762ac11ec06dc17c00896cac1a814b398d"
+            upstream="refs/heads/master"
+    />
+
+    <project
             name="mochiOS/boot"
             path="boot"
             revision="main"

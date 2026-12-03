@@ -280,7 +280,7 @@
     "libraries/rust/mdp/toolchain": "1e270a44ae60e20aad7616fbaeb0910562198efe5e8db33234b296d8bba11472",
     "tools/devkit/sdk/sources.lock.json": "c1ac4310a3b5f2fe351092e8321cb9f49a700d3325077b0af061cd364cd882e4",
     "version.toml": "a82d5bb248d8a3bddc446be61283be7a2a40c4629dc577fa047c6f078e327c53",
-    "workspace_config": "709ed5e255139cba8df25acb017e3166e49f1ae2fa19318263f5fe8178f9622a"
+    "workspace_config": "378c3858f052e18a4bcbbf1eb45b16a6946a9a2d2478077021443a4b30558466"
   },
   "projects": {
     "app-appstore": {
@@ -667,6 +667,14 @@
       "resolution_graph": {},
       "revision": "db3620932f1ae5884479e02e542e293618418960",
       "tracked_tree": "6b3e26341f67d63d1b51cf7a25e25e8db8679bc9ba4f63bb2eeb5b830dc16445",
+      "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ipm-source": {
+      "content_sha256": "adf838745d221b276159439cc8d45eb4e728a6eb4e52de4ad728b8f2d7d20258",
+      "resolution": {},
+      "resolution_graph": {},
+      "revision": "3e3adc762ac11ec06dc17c00896cac1a814b398d",
+      "tracked_tree": "adf838745d221b276159439cc8d45eb4e728a6eb4e52de4ad728b8f2d7d20258",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {

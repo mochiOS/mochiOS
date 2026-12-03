@@ -180,6 +180,11 @@ path = "mboot"
 optional = true
 
 [[projects]]
+name = "ipm-source"
+path = "ipm"
+source_only = true
+
+[[projects]]
 name = "boot-hardware"
 path = "boot"
 manifest = "mdp.hardware.toml"

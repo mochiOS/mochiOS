@@ -19022,3 +19022,11 @@ path = "libraries/viewkit"
 hash = "c35df336eab001932ea484edfc51d3b3a0fefa2d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Merge upstream keyboard fixes with omochi defaults and design confirmation"
+
+[[entries]]
+date = "2026-12-03T09:46:23.807410+09:00"
+snapshot = "a486f90a768cc83ddeac228f"
+path = "ipm"
+hash = "2ac85b3e41257355f3e6e328e0395a347890501a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Prepare IPM for standalone development"

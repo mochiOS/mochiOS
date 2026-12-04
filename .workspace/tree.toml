@@ -17311,3 +17311,11 @@ path = "applications/binder"
 hash = "dc3e472a794f99689710da3562b8604aed12b495"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Publish desktop readiness after the first usable shell frame"
+
+[[entries]]
+date = "2026-12-04T22:52:48.306470909+09:00"
+snapshot = "32ba2be8b5a882773d583771"
+path = "applications/binder"
+hash = "d2851806ec5ee1d43e17de3d05432e0a3bb67523"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

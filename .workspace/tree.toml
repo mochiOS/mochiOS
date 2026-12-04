@@ -17271,3 +17271,11 @@ path = "applications/binder"
 hash = "47b35ad08035cba97e98cbbe5546f3c2ac58bb05"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Unify Material window captions and refine their controls"
+
+[[entries]]
+date = "2026-12-04T20:37:08.517449499+09:00"
+snapshot = "92b0e23f5f3ae03efa47479f"
+path = "applications/binder"
+hash = "bfdc48fcb7fc7a7b8d983ec01183f2ff2958a851"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

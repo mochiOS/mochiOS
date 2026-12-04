@@ -17351,3 +17351,11 @@ path = "applications/binder"
 hash = "2ecb564c45671fc5e62fefa9ac01abb1ebf4a5c8"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Load desktop catalog and wallpaper after the first shell frame"
+
+[[entries]]
+date = "2026-12-05T01:00:28.934937151+09:00"
+snapshot = "df903378cf33e55f4edf4df8"
+path = "services"
+hash = "92c4c38c3a7ce6df287f3b51b16099e1787f93e1"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep window geometry aligned while restoring from the Dock"

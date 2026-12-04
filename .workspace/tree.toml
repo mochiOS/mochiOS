@@ -17223,3 +17223,11 @@ path = "libraries/viewkit"
 hash = "2155ba8b461867495e78ae0e6162d966581954b9"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep segmented selections working without shape animation"
+
+[[entries]]
+date = "2026-12-04T17:25:03.661645852+09:00"
+snapshot = "4a20495698d0969eacd4c2db"
+path = "libraries/viewkit"
+hash = "9a88e3e43122d73017692c337ddd15330be2cfbe"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Notify views of selection changes without waiting for paint"

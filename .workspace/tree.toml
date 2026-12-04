@@ -17367,3 +17367,11 @@ path = "applications/binder"
 hash = "a479377db107ca4bcd5723e62558616876a61055"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-05T03:06:17.307312089+09:00"
+snapshot = "cb216b68f69acb74c6578715"
+path = "libraries/viewkit"
+hash = "91d1984ed89d3fb45a1e945aa46d72dd1ccc4d88"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep Workspace registration off the first-frame path"

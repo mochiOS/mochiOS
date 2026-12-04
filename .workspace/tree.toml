@@ -17335,3 +17335,11 @@ path = "applications/binder"
 hash = "d4a55579a3b831c96daf56018f0dce8161ce48ac"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Dispatch window controls before repainting their old state"
+
+[[entries]]
+date = "2026-12-04T23:53:33.465453421+09:00"
+snapshot = "64abfcf75636533df46be3ae"
+path = "libraries/viewkit"
+hash = "1ac0d76483b2093f4f437001ac6327ee04800690"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep display-info requests local to the calling thread"

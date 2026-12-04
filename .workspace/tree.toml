@@ -17359,3 +17359,11 @@ path = "services"
 hash = "92c4c38c3a7ce6df287f3b51b16099e1787f93e1"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep window geometry aligned while restoring from the Dock"
+
+[[entries]]
+date = "2026-12-05T02:23:26.185764652+09:00"
+snapshot = "6ec44e4c8f3c7c58541bad05"
+path = "applications/binder"
+hash = "a479377db107ca4bcd5723e62558616876a61055"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

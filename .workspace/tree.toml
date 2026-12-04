@@ -17231,3 +17231,11 @@ path = "libraries/viewkit"
 hash = "9a88e3e43122d73017692c337ddd15330be2cfbe"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Notify views of selection changes without waiting for paint"
+
+[[entries]]
+date = "2026-12-04T17:52:11.696445917+09:00"
+snapshot = "f472eb61c86d1771945dd73e"
+path = "libraries/viewkit"
+hash = "fe52ef86c46cc74e4129e2295c9bde2f43bbb80b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Gate Material Expressive conformance on recorded evidence"

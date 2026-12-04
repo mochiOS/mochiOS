@@ -17215,3 +17215,11 @@ path = "libraries/viewkit"
 hash = "21e937972c40c3b478ab4cef812aa1c5a49becb8"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-04T17:07:56.066768803+09:00"
+snapshot = "85983f78ea597d0611602785"
+path = "libraries/viewkit"
+hash = "2155ba8b461867495e78ae0e6162d966581954b9"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep segmented selections working without shape animation"

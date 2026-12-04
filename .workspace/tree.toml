@@ -17303,3 +17303,11 @@ path = "libraries/viewkit"
 hash = "637aafa2d33c394181f93e884473b6d8b2aa064e"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Require an explicit Material light guest profile"
+
+[[entries]]
+date = "2026-12-04T22:30:38.721892951+09:00"
+snapshot = "fb2287f907eac4519bb4cf86"
+path = "applications/binder"
+hash = "dc3e472a794f99689710da3562b8604aed12b495"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Publish desktop readiness after the first usable shell frame"

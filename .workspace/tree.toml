@@ -17343,3 +17343,11 @@ path = "libraries/viewkit"
 hash = "1ac0d76483b2093f4f437001ac6327ee04800690"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep display-info requests local to the calling thread"
+
+[[entries]]
+date = "2026-12-05T00:35:32.965763849+09:00"
+snapshot = "888b0329d70715be56bd8c39"
+path = "applications/binder"
+hash = "2ecb564c45671fc5e62fefa9ac01abb1ebf4a5c8"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Load desktop catalog and wallpaper after the first shell frame"

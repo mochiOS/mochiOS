@@ -17295,3 +17295,11 @@ path = "applications/binder"
 hash = "a840784297f1b43f4ab4578244c0c4ef050b6715"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-04T22:07:35.217654168+09:00"
+snapshot = "bd6564c87344a5c633a7443d"
+path = "libraries/viewkit"
+hash = "637aafa2d33c394181f93e884473b6d8b2aa064e"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Require an explicit Material light guest profile"

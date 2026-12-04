@@ -17399,3 +17399,11 @@ path = "services"
 hash = "17579935e5081f8701b96b840c0e37406b362565"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Route native window frame drags to the compositor"
+
+[[entries]]
+date = "2026-12-05T07:35:41.377419825+09:00"
+snapshot = "c043bd651144cde8962a03f7"
+path = "applications/binder"
+hash = "43e81c819d91fd14f267f9b70d4355bd958ee322"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

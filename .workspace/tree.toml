@@ -17287,3 +17287,11 @@ path = "applications/binder"
 hash = "bf3b2db8a2e346d5fee7aeb1b9184280953cdf6b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-04T21:26:02.977753112+09:00"
+snapshot = "b9b10c234ac96e69ca15ae54"
+path = "applications/binder"
+hash = "a840784297f1b43f4ab4578244c0c4ef050b6715"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

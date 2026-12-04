@@ -71,7 +71,7 @@
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "libraries/viewkit/out/mdp/viewkit.tar.mdp",
-      "sha256": "6bf1d9b12057b9a8ba556c395bc14ddb42cf2f30708458a6130a40ee1715c63f"
+      "sha256": "289e4605017517b97b2a7001f9bec098a23323bac3416190c9c31855630fde0c"
     },
     {
       "package": {
@@ -83,7 +83,7 @@
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "services/out/mdp/services.tar.mdp",
-      "sha256": "f1bda8d6264ea164a56ac0d0b8fc62131000cb58d411c84de70f36a19952c186"
+      "sha256": "b8939fec5fd80939ca7da6cbd14edbad7217626c565438de86d21ba9c3470bab"
     },
     {
       "package": {
@@ -162,234 +162,234 @@
         "abi": "mochios-1",
         "name": "app-appstore",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/appstore/out/mdp/app-appstore.tar.mdp",
-      "sha256": "89966cbbb56e3a78c4b4ef6622dd09ea489877258efdd3c16782b8ddf5ef3739"
+      "sha256": "c39bbbb2153f5fa78b811ffa9f3be180dfc9eb368630ea91eef48b7a6a84eff9"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-binder",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/binder/out/mdp/app-binder.tar.mdp",
-      "sha256": "d3230c04efdb3254d0d21ded090ff81b9b417b6643079224b40731ffee8247eb"
+      "sha256": "b7962d00ded29627514025f605e46f521387ad3d76855fcda3c944b040bfb768"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-calculator",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/calculator/out/mdp/app-calculator.tar.mdp",
-      "sha256": "372cbcffa1595d25af2f5fa2fcbb2271648e85499f0dcd386d6b10ccc284d395"
+      "sha256": "1eb9de36d86d863566f797e2896449b4655fcea87d38a9aa723ef3b5e07c31e1"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-calendar",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/calendar/out/mdp/app-calendar.tar.mdp",
-      "sha256": "e74082b1d8117a7bb3c87ed719c47168c6c20003c6968487f0b87af3333761d4"
+      "sha256": "2340fac3cb2f659f5de2e958465f4b362c9a232cedf00f329e409a1b581df79d"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-disk-utility",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/disk-utility/out/mdp/app-disk-utility.tar.mdp",
-      "sha256": "eabc8e86bc9c6fe126bc50fd7ae9799ccf857337de32f8c7d0e84f493bc54e27"
+      "sha256": "573aafa740e20d71f6912c5e1db744fde57b0b61ca3319cdfcf1e82a507c5f89"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-edit",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/edit/out/mdp/app-edit.tar.mdp",
-      "sha256": "756c1ad69287c2660673ede9ee20642f9f1212f601ebe7115d7fd476907dd74d"
+      "sha256": "35a2ab479156a721efc2282350ae2432937156238444c4def795c9063bda02d4"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-file",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/file/out/mdp/app-file.tar.mdp",
-      "sha256": "616470c28fe954c5d78ce2b1baf99cb2d0abc0186dea8c5a33d3e6a87b61a86d"
+      "sha256": "63a7e26c08738fe8eea819c0a9be74efa795621d72ded5b9483d2c394b5d555d"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-fonts",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/fonts/out/mdp/app-fonts.tar.mdp",
-      "sha256": "cd5e30e7cc37b106efade1026d4f9e337fe333b8675ce7d27685d915adf86cc2"
+      "sha256": "550572763ee2223ec20d57c7ab034e7278b83194d8e853f0e0a32be78f7644b4"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-installer",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/installer/out/mdp/app-installer.tar.mdp",
-      "sha256": "56253cc52c9c15f12cc94c3af8b2c61626f6494992a73d562b669a99a204bf39"
+      "sha256": "92ce1ee985137e5f3d891130a8573038769d5552fc302fda1372f321683f5b9a"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-keychain",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/keychain/out/mdp/app-keychain.tar.mdp",
-      "sha256": "77d7ed555251874ecc8ff0078516f0f04a6592021fa838ee39dce5ef15ec4bed"
+      "sha256": "dd005dcf7419139c408436016fcef0261ad0c0f5d13754327ae18cf8d8d4773b"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-keyboard",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/keyboard/out/mdp/app-keyboard.tar.mdp",
-      "sha256": "29ace78f9a134978a63f71f9cde6d9983e9131532065c3813b79e63c04c3425d"
+      "sha256": "8598c321fc29f6640fe13da2df085a6a73068ba9076fcebf05bc74a7d339cb91"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-mail",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/mail/out/mdp/app-mail.tar.mdp",
-      "sha256": "3fa8f99a286781f3cec0bd0138f408427671c7a06419bf421ba92ca7f8b18d09"
+      "sha256": "faafce982944a18296671cd02f10f54924324b6e2a8bbda40789971ab114058a"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-settings",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/settings/out/mdp/app-settings.tar.mdp",
-      "sha256": "b815469d85a7a5c3bd8b37ed1fbeb8417ef28e64c26cfae11dec5ec8b118dc91"
+      "sha256": "358b9d6f57cf00c4cf5104f2ea4315e90b35be68d14690d80556f7a8793ce3fb"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-system-monitor",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/system-monitor/out/mdp/app-system-monitor.tar.mdp",
-      "sha256": "7223278b2a50199b679ac3d8b70f69a26a66caaa64d847cb3caff47a98376e2c"
+      "sha256": "5930460f88efa3dcaaaa982340a20f666e7cacda7967ab0a5dd1b1518dee3279"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-terminal",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/terminal/out/mdp/app-terminal.tar.mdp",
-      "sha256": "19f5310c686e394b6e4daca626fed920449aed654f1d28bb2d4c64804d92e554"
+      "sha256": "a7278cb25d3d98b57ca71affca8d361e7a681be286d6169fa356b919aa0deb73"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-terra",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/terra/out/mdp/app-terra.tar.mdp",
-      "sha256": "91ffef577a734afd8b89032738ca8782c55ac5144ce8fb62bfa0b3f0eab6d0a0"
+      "sha256": "6cd06aa62ca2cd3dfa87b96109807a1a26ecab4439eb0d4412c6b53b7f818aea"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-test-app",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/test.app/out/mdp/app-test-app.tar.mdp",
-      "sha256": "4b72817807e8c358a7b2e0f09afc5389e6a721185244f7753053b6ea4e8d2e23"
+      "sha256": "2be9b37a7e6e2dded03acb0d3bab9d5e8be4a92aec99a039539ad58643e9dc3e"
     },
     {
       "package": {
         "abi": "mochios-1",
         "name": "app-viewer",
         "profile_sha256": "c48954280eb314e93edad00b86a6d6a2ca03be579f52cd5654475170ac8b1792",
-        "sdk_id": "212b9c26798e8ede21e8ee4bbf1d746c21638ab7370d3624c6d402a88e98c119",
+        "sdk_id": "6f7b6426ead08a36c57dc546e527dbc617ca5a3553a3b662eaeca158a9b32119",
         "target": "x86_64-mochios",
         "version": "0.1.0",
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/viewer/out/mdp/app-viewer.tar.mdp",
-      "sha256": "41dba12dee603d4c05b9d82c3bcd5ebfc339e581e2f70eb71bc61a645fd8ed8d"
+      "sha256": "8d330da20e167619e97c0a346f429baabdbe2faa878769fcf8f36cb415a6a4c9"
     },
     {
       "package": {
@@ -401,7 +401,7 @@
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "tools/devkit/out/mdp/devkit-native.tar.mdp",
-      "sha256": "8adf1cd066a2dc418f96f7cbc1dc3b372692912e0ad2a8b984dc19e6f9d58e37"
+      "sha256": "baaf0fda51eec7cbb42b7981b32c4b79f0a144a18788f44531b2f7ea98239a1b"
     },
     {
       "package": {

@@ -181,7 +181,7 @@
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/binder/out/mdp/app-binder.tar.mdp",
-      "sha256": "642fd64a6fd2a8e873b2814b4a24497874a9eac7c09a50d26bc16aaef8f9dff2"
+      "sha256": "3d99335fbcbb539b54ef3fbbb6b2208ae0f4d0c867e9ccc4fcb97d6e8aa2965d"
     },
     {
       "package": {

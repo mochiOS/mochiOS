@@ -17383,3 +17383,11 @@ path = "services"
 hash = "9b127705af5233caf9c4132bbb726149d4d6d4c1"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Wait for integrated window content before restoring its frame"
+
+[[entries]]
+date = "2026-12-05T04:33:34.856790964+09:00"
+snapshot = "451f4dc2b9b7bdb105234cd2"
+path = "services"
+hash = "2edf38bdd03f492197c277bad834a0ceb5b30607"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Restore system window chrome with the resized application frame"

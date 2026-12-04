@@ -17375,3 +17375,11 @@ path = "libraries/viewkit"
 hash = "91d1984ed89d3fb45a1e945aa46d72dd1ccc4d88"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep Workspace registration off the first-frame path"
+
+[[entries]]
+date = "2026-12-05T04:05:47.873982294+09:00"
+snapshot = "d3b836501873ba9699cfb45c"
+path = "services"
+hash = "9b127705af5233caf9c4132bbb726149d4d6d4c1"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Wait for integrated window content before restoring its frame"

@@ -17391,3 +17391,11 @@ path = "services"
 hash = "2edf38bdd03f492197c277bad834a0ceb5b30607"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Restore system window chrome with the resized application frame"
+
+[[entries]]
+date = "2026-12-05T06:25:28.437380379+09:00"
+snapshot = "2415fabd391824ca1db48b27"
+path = "services"
+hash = "17579935e5081f8701b96b840c0e37406b362565"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Route native window frame drags to the compositor"

@@ -17255,3 +17255,11 @@ path = "libraries/viewkit"
 hash = "ef68c2b2dd319c396cddac6c1bb1f1208769d888"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Add tokenized split buttons with native keyboard and menu interaction"
+
+[[entries]]
+date = "2026-12-04T19:13:27.693056037+09:00"
+snapshot = "e1b5bd0e8f6aa42f44ff18db"
+path = "libraries/viewkit"
+hash = "ef68c2b2dd319c396cddac6c1bb1f1208769d888"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Add tokenized split buttons with native keyboard and menu interaction"

@@ -17247,3 +17247,11 @@ path = "libraries/viewkit"
 hash = "fe52ef86c46cc74e4129e2295c9bde2f43bbb80b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Gate Material Expressive conformance on recorded evidence"
+
+[[entries]]
+date = "2026-12-04T18:44:43.964998830+09:00"
+snapshot = "844859850523be3b0ef08b22"
+path = "libraries/viewkit"
+hash = "ef68c2b2dd319c396cddac6c1bb1f1208769d888"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Add tokenized split buttons with native keyboard and menu interaction"

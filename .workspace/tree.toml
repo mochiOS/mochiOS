@@ -17567,3 +17567,11 @@ path = "libraries/viewkit"
 hash = "416a05dc471986ade33af01a565e223308a322f0"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-06T08:58:50.647013819+09:00"
+snapshot = "2bb897d361c2777d1d922a41"
+path = "applications/binder"
+hash = "41cc9fd1f7aa598fce9850ff64656007925f1983"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep Spotlight text input independent of result layout"

@@ -17447,3 +17447,11 @@ path = "libraries/viewkit"
 hash = "689824417640a2c5a4d74a50d054adb62e14b1c4"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Verify visible outlines and larger controls on native desktops"
+
+[[entries]]
+date = "2026-12-05T14:09:36.928790549+09:00"
+snapshot = "06574f2510e598c3e707be64"
+path = "applications/settings"
+hash = "480f1f20b71a9482e6670e38988509a208f335d3"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Show the installed application catalog in Settings"

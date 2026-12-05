@@ -17431,3 +17431,11 @@ path = "applications/settings"
 hash = "b21361b436e15778b6e435bc5f580cc37283d458"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-05T11:59:12.678287752+09:00"
+snapshot = "22ae3b7fd5335c3f33bc6d49"
+path = "applications/settings"
+hash = "3ff8de08eeb78e9ec60c3d85157834a74b65f0ba"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

@@ -17495,3 +17495,11 @@ path = "libraries/viewkit"
 hash = "9ee269ae98a4fccbf814d3b9b3a33dad261e7687"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Allow navigation labels to wrap in readable rows"
+
+[[entries]]
+date = "2026-12-05T19:29:25.124924475+09:00"
+snapshot = "223b3c907ae7b0a2b3d29912"
+path = "user"
+hash = "a4e76adaf25aba93a79046b5992805c16d7bc8e7"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

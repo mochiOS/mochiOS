@@ -17543,3 +17543,11 @@ path = "libraries/viewkit"
 hash = "e29a90276d63807c5c8a443445198f9308272fe1"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Measure menu items with accessible text sizes"
+
+[[entries]]
+date = "2026-12-06T05:40:26.437790258+09:00"
+snapshot = "f308c06431409f54a56967af"
+path = "applications/installer"
+hash = "fd58c11e541ca1dc26e8a13f470e802064e335bc"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

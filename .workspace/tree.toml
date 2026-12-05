@@ -17487,3 +17487,11 @@ path = "libraries/viewkit"
 hash = "e18a70bf6cc40e0584edb4a67f11a59077f6adff"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Fit native table headings and uniform rows to scaled text"
+
+[[entries]]
+date = "2026-12-05T18:33:31.560093514+09:00"
+snapshot = "21d5cada099b751c4e9b73cc"
+path = "libraries/viewkit"
+hash = "9ee269ae98a4fccbf814d3b9b3a33dad261e7687"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow navigation labels to wrap in readable rows"

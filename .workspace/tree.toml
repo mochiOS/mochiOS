@@ -17527,3 +17527,11 @@ path = "libraries/viewkit"
 hash = "a6a900fdefe1a370b24064b82aa0d53fb5f20676"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Expose hierarchy and expansion on accessible navigation rows"
+
+[[entries]]
+date = "2026-12-06T01:35:35.125258132+09:00"
+snapshot = "321664221bcff8f71af3bf59"
+path = "tools/devkit"
+hash = "2a6cd8d5194e3274a93df40a3d3583103bd0deec"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Localize standard edit menus and file panels"

@@ -17463,3 +17463,11 @@ path = "libraries/viewkit"
 hash = "5ffb8823bb18e062fad1ac2ec58704343f62c62c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reveal focus when keyboard navigation moves between controls"
+
+[[entries]]
+date = "2026-12-05T15:49:00.855731197+09:00"
+snapshot = "81f5d4894fcf7a6f26a0f2d8"
+path = "applications/binder"
+hash = "51183b2d277f7149e03e2ab26ec0c075ea035d67"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Avoid decoding the wallpaper for unrelated appearance changes"

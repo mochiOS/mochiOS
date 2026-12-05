@@ -17503,3 +17503,11 @@ path = "user"
 hash = "a4e76adaf25aba93a79046b5992805c16d7bc8e7"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-05T20:11:23.998220318+09:00"
+snapshot = "5cac0f30df28731f4ba5b37d"
+path = "applications/fonts"
+hash = "6fab5b3e85d3908ef33cf15de6918431c0d5e238"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Follow the system language in Fonts"

@@ -54,7 +54,7 @@
   },
   "projects": {
     "app-appstore": {
-      "content_sha256": "7764bd43009e47fd9674074a8c26a3d528883d69d9cfce1f5720b6c65475fb78",
+      "content_sha256": "69df52e0c6927912b572a02cf73c81d2eb8f1812f9713ccc6ad3a31b1c81b7dd",
       "resolution": {
         "Cargo.lock": "d71f66bddca7ec130953f6195342897ce8072985bd98471ced10f1e1c3751eac",
         "mdp.lock": "578639f8e0d82143e4978c6f1b5b2488d194eb3a8f2ede09d4dc5fa668400a25"
@@ -63,8 +63,8 @@
         "Cargo.lock": "e79f2110dced600d947ec23c210f987a19d436a0c5b0b4971b7c32133957a149",
         "mdp.lock": "578639f8e0d82143e4978c6f1b5b2488d194eb3a8f2ede09d4dc5fa668400a25"
       },
-      "revision": "fc05c7886714723b07877bab968d7e2ee1cc3260",
-      "tracked_tree": "7764bd43009e47fd9674074a8c26a3d528883d69d9cfce1f5720b6c65475fb78",
+      "revision": "32372ff523966c12945d421f3a90cb540fc1494a",
+      "tracked_tree": "69df52e0c6927912b572a02cf73c81d2eb8f1812f9713ccc6ad3a31b1c81b7dd",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-binder": {
@@ -114,7 +114,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-disk-utility": {
-      "content_sha256": "f55f1844f639066a1f4d1b111aaae6e8ce0a92964f31333e73fcae5f4ce04910",
+      "content_sha256": "c827a0d47612488dbc4f1b9dfba1c30b6e6ba888c205151b73997084ef3c6f76",
       "resolution": {
         "Cargo.lock": "e82a800e140fea6c7541373395bdc3946f119a0b056d68e97e06bf59b7540cfc",
         "mdp.lock": "578639f8e0d82143e4978c6f1b5b2488d194eb3a8f2ede09d4dc5fa668400a25"
@@ -123,8 +123,8 @@
         "Cargo.lock": "a2a7081ce1e131b7aa307df5939c53e911e635e8db012e8afdde188a18919937",
         "mdp.lock": "578639f8e0d82143e4978c6f1b5b2488d194eb3a8f2ede09d4dc5fa668400a25"
       },
-      "revision": "fa0922d34e28622dccf0aa947340cd7df9dce00c",
-      "tracked_tree": "f55f1844f639066a1f4d1b111aaae6e8ce0a92964f31333e73fcae5f4ce04910",
+      "revision": "0c7bef72391e5ac53f3b915bf532ced8e7bb5729",
+      "tracked_tree": "c827a0d47612488dbc4f1b9dfba1c30b6e6ba888c205151b73997084ef3c6f76",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-edit": {
@@ -156,7 +156,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-fonts": {
-      "content_sha256": "dd3aa6dce3c0c1efa481f19bb15e4c71a0668e7cc3014f8976ab2f215287e367",
+      "content_sha256": "8ea957b41c1bdcd4c1e39306410a5685a6f48d823247488d9d78467eeca9e207",
       "resolution": {
         "Cargo.lock": "b9706eead8adde2e91e6f248e441f0f5db935243a51318b3437379dce0ca5eb4",
         "mdp.lock": "578639f8e0d82143e4978c6f1b5b2488d194eb3a8f2ede09d4dc5fa668400a25"
@@ -165,8 +165,8 @@
         "Cargo.lock": "db42ffd5202287e7a4c75a108b5bdfa5392a69156fb1bf0476bffd6664a5edbc",
         "mdp.lock": "578639f8e0d82143e4978c6f1b5b2488d194eb3a8f2ede09d4dc5fa668400a25"
       },
-      "revision": "625c1dd4ed512a99356c94da14872e9c3ff6df84",
-      "tracked_tree": "dd3aa6dce3c0c1efa481f19bb15e4c71a0668e7cc3014f8976ab2f215287e367",
+      "revision": "6fab5b3e85d3908ef33cf15de6918431c0d5e238",
+      "tracked_tree": "8ea957b41c1bdcd4c1e39306410a5685a6f48d823247488d9d78467eeca9e207",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-installer": {
@@ -240,7 +240,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-system-monitor": {
-      "content_sha256": "091bb66602e6ea4c5f16ea50506849ce65f670fc68ab7f02ea69d74196e01cfc",
+      "content_sha256": "5ff36fbd7579a7e9ebb160f210fc2666b66c3644bc45ef1621674ec6720f626e",
       "resolution": {
         "Cargo.lock": "1ea9e6324b59688a1b2a01042b2e91a3c1d9a54cba6dffc498c01fe6bde73a63",
         "mdp.lock": "578639f8e0d82143e4978c6f1b5b2488d194eb3a8f2ede09d4dc5fa668400a25"
@@ -249,8 +249,8 @@
         "Cargo.lock": "510690601137b9a7fdce134813e95616ee43590ba0a139e52960f712277e4200",
         "mdp.lock": "578639f8e0d82143e4978c6f1b5b2488d194eb3a8f2ede09d4dc5fa668400a25"
       },
-      "revision": "ea1cfff461e983781a5b1d95255db791c9af8a68",
-      "tracked_tree": "091bb66602e6ea4c5f16ea50506849ce65f670fc68ab7f02ea69d74196e01cfc",
+      "revision": "73a99e09fcc11ec533be41aefa4b13cf7c6f7467",
+      "tracked_tree": "5ff36fbd7579a7e9ebb160f210fc2666b66c3644bc45ef1621674ec6720f626e",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-terminal": {

@@ -168,7 +168,7 @@
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/appstore/out/mdp/app-appstore.tar.mdp",
-      "sha256": "af11c755d6c5aae9d3ad589f9bc80b72fd573b3255b2af3caaad91b198466d98"
+      "sha256": "b024bdbfb0f64848994b75c41d9cd091b628e69bdb07cda2d06510d4a2005b5d"
     },
     {
       "package": {
@@ -220,7 +220,7 @@
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/disk-utility/out/mdp/app-disk-utility.tar.mdp",
-      "sha256": "0c22b748f03fc34241481757a42284d18cf8c1ce17b7512e8994e5c9ac4bad6f"
+      "sha256": "f975afe4bc4151d6ba853140482db0e8c346a9922f641267a6dcca676bb1ace5"
     },
     {
       "package": {
@@ -259,7 +259,7 @@
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/fonts/out/mdp/app-fonts.tar.mdp",
-      "sha256": "3fb2682ee03c8cddfb4574550d473de0bed7ba9889ca3b4e13a62bbde48c089d"
+      "sha256": "5f2b79320f204f793e1c3255add613ff50bd8e0407c371500010c78af56bc558"
     },
     {
       "package": {
@@ -337,7 +337,7 @@
         "version_sha256": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1"
       },
       "path": "applications/system-monitor/out/mdp/app-system-monitor.tar.mdp",
-      "sha256": "cd5e96c2b369db9660fb2e9082f87c2e92465b277d6709240f8a4a9c21d5ec77"
+      "sha256": "2755dac4ef1d66329e2fa59f9a6be4185e1d306f2d4167f501ee2ded53a02d93"
     },
     {
       "package": {

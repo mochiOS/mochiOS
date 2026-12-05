@@ -17559,3 +17559,11 @@ path = "user"
 hash = "ed31f39d98ba8029b6b3b4e87a934281638d92bd"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-06T08:56:39.514138791+09:00"
+snapshot = "6bb287590203179d88c67c35"
+path = "libraries/viewkit"
+hash = "416a05dc471986ade33af01a565e223308a322f0"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

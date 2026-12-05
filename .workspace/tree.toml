@@ -17551,3 +17551,11 @@ path = "applications/installer"
 hash = "fd58c11e541ca1dc26e8a13f470e802064e335bc"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-06T06:07:11.564173907+09:00"
+snapshot = "63100a5bf09ae8eda0eecd55"
+path = "user"
+hash = "ed31f39d98ba8029b6b3b4e87a934281638d92bd"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

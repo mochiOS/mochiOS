@@ -17511,3 +17511,11 @@ path = "applications/fonts"
 hash = "6fab5b3e85d3908ef33cf15de6918431c0d5e238"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Follow the system language in Fonts"
+
+[[entries]]
+date = "2026-12-05T22:23:40.790600248+09:00"
+snapshot = "ba3027b86e534adf99b15b08"
+path = "services"
+hash = "584d232d1b81d52f6aa6e78a939a49d783fac629"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Publish the desktop session before persisting boot logs"

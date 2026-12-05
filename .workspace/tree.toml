@@ -17479,3 +17479,11 @@ path = "user"
 hash = "335271617662d608d1079ab9f8acd84a9efa81ce"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-05T17:38:54.116343500+09:00"
+snapshot = "29fb3ab637495a7996152873"
+path = "libraries/viewkit"
+hash = "e18a70bf6cc40e0584edb4a67f11a59077f6adff"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Fit native table headings and uniform rows to scaled text"

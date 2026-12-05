@@ -17471,3 +17471,11 @@ path = "applications/binder"
 hash = "51183b2d277f7149e03e2ab26ec0c075ea035d67"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Avoid decoding the wallpaper for unrelated appearance changes"
+
+[[entries]]
+date = "2026-12-05T16:44:39.667307522+09:00"
+snapshot = "5b11522d77c8425c85d1ffdc"
+path = "user"
+hash = "335271617662d608d1079ab9f8acd84a9efa81ce"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

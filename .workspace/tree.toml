@@ -17423,3 +17423,11 @@ path = "applications/settings"
 hash = "682a034d20f0ac3147caa46b78f46695a0d04240"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Expose the button boundary preference in Accessibility settings"
+
+[[entries]]
+date = "2026-12-05T11:05:46.219400847+09:00"
+snapshot = "1ab226f1337404e631b21f9e"
+path = "applications/settings"
+hash = "b21361b436e15778b6e435bc5f580cc37283d458"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

@@ -17455,3 +17455,11 @@ path = "applications/settings"
 hash = "480f1f20b71a9482e6670e38988509a208f335d3"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Show the installed application catalog in Settings"
+
+[[entries]]
+date = "2026-12-05T15:05:32.292201387+09:00"
+snapshot = "a7ae20d577557b1182fea7af"
+path = "libraries/viewkit"
+hash = "5ffb8823bb18e062fad1ac2ec58704343f62c62c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reveal focus when keyboard navigation moves between controls"

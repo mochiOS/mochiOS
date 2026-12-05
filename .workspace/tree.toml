@@ -17535,3 +17535,11 @@ path = "tools/devkit"
 hash = "2a6cd8d5194e3274a93df40a3d3583103bd0deec"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Localize standard edit menus and file panels"
+
+[[entries]]
+date = "2026-12-06T02:14:22.399660769+09:00"
+snapshot = "67aedb949b9e7782f8781904"
+path = "libraries/viewkit"
+hash = "e29a90276d63807c5c8a443445198f9308272fe1"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Measure menu items with accessible text sizes"

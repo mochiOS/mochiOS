@@ -17519,3 +17519,11 @@ path = "services"
 hash = "584d232d1b81d52f6aa6e78a939a49d783fac629"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Publish the desktop session before persisting boot logs"
+
+[[entries]]
+date = "2026-12-06T00:12:24.393660401+09:00"
+snapshot = "4c8610e10f7b50dd1523b549"
+path = "libraries/viewkit"
+hash = "a6a900fdefe1a370b24064b82aa0d53fb5f20676"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Expose hierarchy and expansion on accessible navigation rows"

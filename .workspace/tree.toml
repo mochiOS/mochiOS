@@ -18063,3 +18063,11 @@ path = "applications/binder"
 hash = "7ee40080b71cf5602e0cca91e427c12a84dd7b65"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Preserve application library state across desktop rebuilds"
+
+[[entries]]
+date = "2026-12-07T01:03:36.592011830+09:00"
+snapshot = "65b335955bde0e0804cb051a"
+path = "libraries/viewkit"
+hash = "9184c230a04dc2fa0154141e6e0c8c47f5b9e386"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Show keyboard focus after typeahead moves to another control"

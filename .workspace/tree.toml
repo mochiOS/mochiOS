@@ -17639,3 +17639,11 @@ path = "applications/settings"
 hash = "fb7eb3af1f9fa635bf385a3c47037942e43db43e"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Filter installed applications by granted permissions"
+
+[[entries]]
+date = "2026-12-06T13:00:22.990918234+09:00"
+snapshot = "43b536dd8542328800cfc6a9"
+path = "applications/binder"
+hash = "4d32e1a8c98146549b78b4718ba0d458f6d2f8d0"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Read application identifiers from the package table in Binder"

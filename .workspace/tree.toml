@@ -17599,3 +17599,11 @@ path = "applications/calendar"
 hash = "0cc6a56ea55112518cedce6fe144456bb6a7842e"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Store Calendar events in the private application directory"
+
+[[entries]]
+date = "2026-12-06T11:22:38.470209033+09:00"
+snapshot = "6689974ea02c58350187ca75"
+path = "applications/binder"
+hash = "d1e90cc26210de49cefe5d8ca9d8a2efd1605a2f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep Binder Home layout and Dock pins in private application storage"

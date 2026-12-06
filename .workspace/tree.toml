@@ -18143,3 +18143,11 @@ path = "tools/devkit"
 hash = "eb89ae857e6db43055dae8eeb86fc6ad71c3f03e"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Present a visible alert when a system file panel lacks an app identity"
+
+[[entries]]
+date = "2026-12-07T04:29:21.687659595+09:00"
+snapshot = "7e09a96c6eb694197725077d"
+path = "applications/system-monitor"
+hash = "6739a90104182eb0855a0a20ccccb2921d449008"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Name the metrics in focused System Monitor rows"

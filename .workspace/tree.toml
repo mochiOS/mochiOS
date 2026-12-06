@@ -18263,3 +18263,11 @@ path = "libraries/viewkit"
 hash = "bbf92ab8bd273e787378a3497cfda0dd6e824b5a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Skip invisible triangles in ViewKit GPU scenes"
+
+[[entries]]
+date = "2026-12-07T08:32:13.037907524+09:00"
+snapshot = "effabcda15852bb81628d804"
+path = "applications/binder"
+hash = "f7ec9fbd4c5c743b406b23a3d671a5906917af07"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Localize tablet keyboard control semantics"

@@ -17959,3 +17959,11 @@ path = "tools/devkit"
 hash = "cb7edc20c9aa13fef661e9c83412ce5ecc97ee51"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Allow application input behind hidden file panels"
+
+[[entries]]
+date = "2026-12-06T21:18:20.471975856+09:00"
+snapshot = "4d8e7c546fdd2dbdb395cf42"
+path = "applications/binder"
+hash = "5fac07cb6a1bc285ec4069ff6e2e40d55024c682"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Measure application popup menus to fit the screen"

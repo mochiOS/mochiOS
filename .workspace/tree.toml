@@ -18167,3 +18167,11 @@ path = "libraries/viewkit"
 hash = "bdb2d12b04eaa5da16e89823eb1e57255ad7cce7"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Complete retained touches outside nested views"
+
+[[entries]]
+date = "2026-12-07T05:05:06.517146142+09:00"
+snapshot = "7eebe5795b066badee71c2ac"
+path = "applications/appstore"
+hash = "f470a7b48606f0383d62e61f54f5d0517ce0a3aa"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Show indeterminate progress while the App Store catalog loads"

@@ -17575,3 +17575,11 @@ path = "applications/binder"
 hash = "41cc9fd1f7aa598fce9850ff64656007925f1983"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep Spotlight text input independent of result layout"
+
+[[entries]]
+date = "2026-12-06T10:27:10.626866639+09:00"
+snapshot = "e3e24e1f1f2dd7170399efed"
+path = "applications/mail"
+hash = "bbe60a49108ad24f7f50179222444a2671bffa7e"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reflow Mail inbox controls and rows at enlarged text sizes"

@@ -18055,3 +18055,11 @@ path = "applications/binder"
 hash = "ac232090b127f9260da5af3a6f8dd235c61f803e"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Expose application library items to keyboard and assistive navigation"
+
+[[entries]]
+date = "2026-12-07T00:59:15.195441053+09:00"
+snapshot = "a6d041674b163dfe43033b7d"
+path = "applications/binder"
+hash = "7ee40080b71cf5602e0cca91e427c12a84dd7b65"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Preserve application library state across desktop rebuilds"

@@ -142,17 +142,15 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-file": {
-      "content_sha256": "2fd92b0d7ac1f5efc3614911152b04b95d80e81321b58499763fb090a90c39a5",
+      "content_sha256": "04a5b787f45c531bb89a463dc9d89959215b9e26c3f84646bae38cca19ea622b",
       "resolution": {
-        "Cargo.lock": "8c3499d6971c6754b8e73a0777da42f0c82b59b8a992301c320deac34c19eed5",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
       "resolution_graph": {
-        "Cargo.lock": "b8f4d1a90a7047b84f24adcbc3a8512df807e38dd111dc3e11d16065784793f9",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
-      "revision": "fd95e69c41a850de64e1e3f8fdc206484f3ded1d",
-      "tracked_tree": "2fd92b0d7ac1f5efc3614911152b04b95d80e81321b58499763fb090a90c39a5",
+      "revision": "d463bb8bc4a2687fc5e20a37e5c795761afc110f",
+      "tracked_tree": "04a5b787f45c531bb89a463dc9d89959215b9e26c3f84646bae38cca19ea622b",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-fonts": {

@@ -17903,3 +17903,11 @@ path = "applications/calendar"
 hash = "12d4e77dcb9ab8d8361a1cd3afdf58bf05a3e848"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Size Calendar agenda rows for both lines at large text sizes"
+
+[[entries]]
+date = "2026-12-06T20:07:51.056521109+09:00"
+snapshot = "2a2338337c711da397929d1f"
+path = "applications/calendar"
+hash = "c6563be07e2b00ec18bf128971daf56e952f1efe"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved native Calendar build locks"

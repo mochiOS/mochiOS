@@ -18207,3 +18207,11 @@ path = "applications/appstore"
 hash = "318e09f4c2aea5ceb4569d337e11f468782770df"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Show localized App Store setup status after first paint"
+
+[[entries]]
+date = "2026-12-07T06:28:32.454905756+09:00"
+snapshot = "a04858ab0184fdd117b6aa9b"
+path = "services"
+hash = "2aca676c01e430c7e86e11b4f4509d78f28a5649"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Run pointer source regressions with Cargo tests"

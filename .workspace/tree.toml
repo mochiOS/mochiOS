@@ -18151,3 +18151,11 @@ path = "applications/system-monitor"
 hash = "6739a90104182eb0855a0a20ccccb2921d449008"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Name the metrics in focused System Monitor rows"
+
+[[entries]]
+date = "2026-12-07T04:32:02.836966416+09:00"
+snapshot = "715f7d3c0ba93d92e4e1eb99"
+path = "applications/system-monitor"
+hash = "5152cc78e8cc301f81668052e773936f0727b17c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record the resolved native System Monitor build lock"

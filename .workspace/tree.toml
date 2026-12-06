@@ -17679,3 +17679,11 @@ path = "applications/calendar"
 hash = "b0187349ecfec1cb399dc4cd26fc60334424d711"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep Calendar keyboard focus with the selected day"
+
+[[entries]]
+date = "2026-12-06T14:41:07.390027337+09:00"
+snapshot = "28e0c0722c16437159017d3f"
+path = "applications/binder"
+hash = "da1aa4278eba56803ef9ebded339236ba1cbecb3"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Hit-test the Dock at its last painted position"

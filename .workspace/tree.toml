@@ -17591,3 +17591,11 @@ path = "applications/mail"
 hash = "1074c4373ed8176ad308306cc85de93e566763ea"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Preserve Mail row dates and unread markers at large text sizes"
+
+[[entries]]
+date = "2026-12-06T11:05:38.940407671+09:00"
+snapshot = "1106ed3c68e0e4609e05f29d"
+path = "applications/calendar"
+hash = "0cc6a56ea55112518cedce6fe144456bb6a7842e"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Store Calendar events in the private application directory"

@@ -17655,3 +17655,11 @@ path = "applications/binder"
 hash = "9d12cee58be22d79fbb170e1d07c4b7a53448cd9"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Use the ViewKit search bar for Spotlight"
+
+[[entries]]
+date = "2026-12-06T13:47:50.063476492+09:00"
+snapshot = "e3ebe2a1d080bfb90b8d067f"
+path = "services"
+hash = "2cb7cc51111c4339741ea133abc00e71d458287f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Preserve compositor surfaces when an IPC reply expires"

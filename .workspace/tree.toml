@@ -17927,3 +17927,11 @@ path = "libraries/viewkit"
 hash = "79e1d08aa8903515ccd6d35780ffa3a7b375e47d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Support keyboard navigation in standard and compact menus"
+
+[[entries]]
+date = "2026-12-06T20:51:37.525220165+09:00"
+snapshot = "2a818f125a40e953edd7fd53"
+path = "applications/system-monitor"
+hash = "b606d1808a0864a7f7b5ee99bc447c30c5340617"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep resource names readable in compact System Monitor windows"

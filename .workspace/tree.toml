@@ -17631,3 +17631,11 @@ path = "applications/binder"
 hash = "73da169f30255e2ecd04a255ef09b757f0125f31"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Focus running desktop applications from the Dock and launcher"
+
+[[entries]]
+date = "2026-12-06T12:45:42.818227239+09:00"
+snapshot = "30267127cf348c9192477fdd"
+path = "applications/settings"
+hash = "fb7eb3af1f9fa635bf385a3c47037942e43db43e"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Filter installed applications by granted permissions"

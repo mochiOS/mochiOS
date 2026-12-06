@@ -18103,3 +18103,11 @@ path = "libraries/viewkit"
 hash = "efbcabe7435d5e72118b759dabe604dc188feef2"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Require full-image keyboard activation evidence for Files"
+
+[[entries]]
+date = "2026-12-07T03:09:01.682094845+09:00"
+snapshot = "f5ab8079e992e8f4bb61696a"
+path = "applications/binder"
+hash = "4cbe6e086292d8b4979f267f1ed308c4243141b7"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Use shared ViewKit press feedback for tablet icons"

@@ -17847,3 +17847,11 @@ path = "applications/settings"
 hash = "3404d7555a67b826f906fb54d32feee07b3470a0"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Persist pending Settings changes before accepting close"
+
+[[entries]]
+date = "2026-12-06T18:58:58.788422716+09:00"
+snapshot = "4eb85bb5c21d8f026c351047"
+path = "applications/settings"
+hash = "1162ff6563ea129a31d7d2640dd183d273a7410c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved native Settings build locks"

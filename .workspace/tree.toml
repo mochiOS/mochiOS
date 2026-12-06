@@ -17879,3 +17879,11 @@ path = "applications/viewer"
 hash = "c7bf436ddda112c6b8088fefafff07ca374a6c3a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Preserve the Viewer Open button through view rebuilds"
+
+[[entries]]
+date = "2026-12-06T19:34:11.289049577+09:00"
+snapshot = "30a59248262ad774cf0b1483"
+path = "applications/viewer"
+hash = "f379ca26201cc3bc666471052f96881720befb74"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved native Viewer build locks"

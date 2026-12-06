@@ -254,14 +254,14 @@
     "app-terminal": {
       "content_sha256": "e3e06eed41a40be679a3f25720b9f0904f8fe9a86aafd1e1ed72547795bf4974",
       "resolution": {
-        "Cargo.lock": "718778492b7b6acc18f5cd26677747064fe357d260d866603b02a3fa697a27cc",
+        "Cargo.lock": "b12cf2b3e1f2f6f26b622362c986f7d546d5e8558b6b51a541df61788fcc1a83",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
       "resolution_graph": {
         "Cargo.lock": "d6ab7a2981a06d107dbc51bf8dd871824b8092250fb1a0bca7eca314e006d87e",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
-      "revision": "2d3706e92a45bbd586e9113f6507078ca5e29de5",
+      "revision": "b1b675234ae218fc4a6cb8d232a853fdc3484fb9",
       "tracked_tree": "e3e06eed41a40be679a3f25720b9f0904f8fe9a86aafd1e1ed72547795bf4974",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -758,17 +758,17 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "viewkit": {
-      "content_sha256": "fcc510fe2171320d31d94fa174aa21f6307d036cdb036e587cb0b6119342c9ba",
+      "content_sha256": "7c2a232d9af843d973773378a11b14c0d6a4890a87bc97408ef00f6e277db6ea",
       "resolution": {
-        "Cargo.lock": "c892d59aa82b956f964a282d2eb4eec326b4db183489f6beb00929d8674a3e98",
+        "Cargo.lock": "904400b57684cb9a4cd37f339a3f5bb2813f72a33c25fdd83998b3b8cb604015",
         "tools/ffi-gen/Cargo.lock": "80ee17db9559114cdb9d035f3dcdf30bf3947c9da658df60aa5f0806be6e4c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "b1b6e8b79e89eb94bb8596b7360977e6bd8f07015f53302c00a94d0c24a31ff9",
         "tools/ffi-gen/Cargo.lock": "a0b63153eb31e72e805a7f6390adb187d872cafd35026f076144a2b361e6f3e8"
       },
-      "revision": "3d199e750881d6017c53460f91f33ce37e729415",
-      "tracked_tree": "fcc510fe2171320d31d94fa174aa21f6307d036cdb036e587cb0b6119342c9ba",
+      "revision": "99455e375ce4730c5c66028b89d67400cdf18f11",
+      "tracked_tree": "7c2a232d9af843d973773378a11b14c0d6a4890a87bc97408ef00f6e277db6ea",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   }

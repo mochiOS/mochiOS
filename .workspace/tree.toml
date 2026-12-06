@@ -18047,3 +18047,11 @@ path = "applications/binder"
 hash = "24be49f71b24ed2f959ab15f2bb8bae79ed45148"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Use the Material search component in the application library"
+
+[[entries]]
+date = "2026-12-07T00:31:16.501839469+09:00"
+snapshot = "58a9d3ba09c5e77686b7147b"
+path = "applications/binder"
+hash = "ac232090b127f9260da5af3a6f8dd235c61f803e"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Expose application library items to keyboard and assistive navigation"

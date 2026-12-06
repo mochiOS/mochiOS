@@ -17695,3 +17695,11 @@ path = "applications/binder"
 hash = "1854725dc289397dbace673f45d6b82fd5d4a4ea"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Respect reduced motion in the Dock"
+
+[[entries]]
+date = "2026-12-06T15:14:59.595700799+09:00"
+snapshot = "a5de6483fa11b82ea17ea266"
+path = "applications/file"
+hash = "d463bb8bc4a2687fc5e20a37e5c795761afc110f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Make the Files sidebar resizable"

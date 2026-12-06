@@ -70,7 +70,7 @@
     "app-binder": {
       "content_sha256": "62bdc76cc41cf2ea1ab4e92b9844ecc64feec34b872d6af0205c398ed71e3fa6",
       "resolution": {
-        "Cargo.lock": "63af55a4a4901dd858e7893caa4cf86d54f74bfc03cfb32887f76a02cc2d7857",
+        "Cargo.lock": "dbdfdf6a4e9a4ec11c9de0cd950add157bf2800ef5828e1f74975b676a5e69e5",
         "crates/binder_client/Cargo.lock": "e208b87f6e29a8c87faccf02842b5e141d18fa3e68273e08b700f78a002fc647",
         "crates/binder_protocol/Cargo.lock": "a84a982d82565e3d3c3bd7be099b918700a15951ed53f43b759f45c8b3d5035b",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
@@ -81,7 +81,7 @@
         "crates/binder_protocol/Cargo.lock": "cd71207636c0c8e33f5f43f28ca0099b6c3c5dae7968009aca81157d15813609",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
-      "revision": "648dbf89c895331d3058f68728f863ce47fae342",
+      "revision": "631794a22fac2830b965456b6a5a97448a55d121",
       "tracked_tree": "62bdc76cc41cf2ea1ab4e92b9844ecc64feec34b872d6af0205c398ed71e3fa6",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -240,14 +240,14 @@
     "app-system-monitor": {
       "content_sha256": "fa75c7e5288f3057fa25ee874097ba1269d29791635e3558411612155987205e",
       "resolution": {
-        "Cargo.lock": "63ad0899f5feeaf87779b5ccff4f29b2adb4e3fb3057592dd9c04690a05537f8",
+        "Cargo.lock": "1ea9e6324b59688a1b2a01042b2e91a3c1d9a54cba6dffc498c01fe6bde73a63",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
       "resolution_graph": {
         "Cargo.lock": "510690601137b9a7fdce134813e95616ee43590ba0a139e52960f712277e4200",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
-      "revision": "b606d1808a0864a7f7b5ee99bc447c30c5340617",
+      "revision": "aec4ee2a6d27b52e643ab86600c9bf3774ada255",
       "tracked_tree": "fa75c7e5288f3057fa25ee874097ba1269d29791635e3558411612155987205e",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },

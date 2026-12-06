@@ -17767,3 +17767,11 @@ path = "libraries/viewkit"
 hash = "65c37046c7df7432930e7f5811caec38c6e5bd96"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Deliver resolved keyboard focus when drawing the new layout"
+
+[[entries]]
+date = "2026-12-06T17:28:27.653319454+09:00"
+snapshot = "89f9c34c06d8e069141efa6c"
+path = "services"
+hash = "2c5389b72ba427632790ed8aae2ef083860ea0c9"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow private application storage to inspect its measured caller"

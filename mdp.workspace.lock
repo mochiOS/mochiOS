@@ -212,7 +212,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-mail": {
-      "content_sha256": "3458340e05e3a3d9e7758c4f53218e8d3e42ba47ec3806dc1aa8ae7641a59781",
+      "content_sha256": "58cacf46d08cefcbc0930926145128879338dcb4f3e88f96a2d6aae94590326d",
       "resolution": {
         "Cargo.lock": "d57daddac0491d39bb986ce6423e5f8ebb92ecd8e4cba2687ad8813bed02cebf",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
@@ -221,8 +221,8 @@
         "Cargo.lock": "b52db8ce598dc90b935214929f908e0a83fe88dbed2424f845135963c79e8bc7",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
-      "revision": "ceea8245990a7ccde00d58c758e8e5630960402e",
-      "tracked_tree": "3458340e05e3a3d9e7758c4f53218e8d3e42ba47ec3806dc1aa8ae7641a59781",
+      "revision": "bbe60a49108ad24f7f50179222444a2671bffa7e",
+      "tracked_tree": "58cacf46d08cefcbc0930926145128879338dcb4f3e88f96a2d6aae94590326d",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-settings": {
@@ -760,17 +760,17 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "viewkit": {
-      "content_sha256": "6aa1dba5db9b6b56b20a24e0b3924561efec61d5a45eba2b9cc21b002c2cd4dd",
+      "content_sha256": "91697589fa76c5b9c7521ff7e823f30f7a5ab8d05979be6295c0c8223580efd1",
       "resolution": {
-        "Cargo.lock": "2e796f33b98fbeff5c063423176f2024fe8d87639b81a50759c6b052e965bb48",
+        "Cargo.lock": "92c082771b27771858584a8d8de3aa0a76c18f7b291f766fd08c82ab1b846b1c",
         "tools/ffi-gen/Cargo.lock": "80ee17db9559114cdb9d035f3dcdf30bf3947c9da658df60aa5f0806be6e4c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "b1b6e8b79e89eb94bb8596b7360977e6bd8f07015f53302c00a94d0c24a31ff9",
         "tools/ffi-gen/Cargo.lock": "a0b63153eb31e72e805a7f6390adb187d872cafd35026f076144a2b361e6f3e8"
       },
-      "revision": "416a05dc471986ade33af01a565e223308a322f0",
-      "tracked_tree": "6aa1dba5db9b6b56b20a24e0b3924561efec61d5a45eba2b9cc21b002c2cd4dd",
+      "revision": "334fefae948f8f36fdc1e3aebd34632ffeaa3b79",
+      "tracked_tree": "91697589fa76c5b9c7521ff7e823f30f7a5ab8d05979be6295c0c8223580efd1",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   }

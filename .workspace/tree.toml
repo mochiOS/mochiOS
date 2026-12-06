@@ -17895,3 +17895,11 @@ path = "libraries/viewkit"
 hash = "5a64d0df4b178ea9f4dc0e0ef6c6aef258ce0611"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Add Material filled, elevated, and outlined card containers"
+
+[[entries]]
+date = "2026-12-06T20:06:13.440407593+09:00"
+snapshot = "6520913ba012b8b9f116349e"
+path = "applications/calendar"
+hash = "12d4e77dcb9ab8d8361a1cd3afdf58bf05a3e848"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Size Calendar agenda rows for both lines at large text sizes"

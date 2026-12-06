@@ -17855,3 +17855,11 @@ path = "applications/settings"
 hash = "1162ff6563ea129a31d7d2640dd183d273a7410c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved native Settings build locks"
+
+[[entries]]
+date = "2026-12-06T19:15:35.371552356+09:00"
+snapshot = "550f3eb56ed0fb025f758b36"
+path = "applications/terminal"
+hash = "46963835798a0e37be421fd76597c6fbd6dea522"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep Terminal shell input unfocused while navigating caption tabs"

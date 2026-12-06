@@ -17943,3 +17943,11 @@ path = "applications/binder"
 hash = "648dbf89c895331d3058f68728f863ce47fae342"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Dispatch keyboard selections from app context menus"
+
+[[entries]]
+date = "2026-12-06T21:00:41.328169492+09:00"
+snapshot = "36bf6f874954c3f6e9971027"
+path = "applications/system-monitor"
+hash = "aec4ee2a6d27b52e643ab86600c9bf3774ada255"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved native category picker build locks"

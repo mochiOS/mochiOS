@@ -376,27 +376,27 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "devkit-host": {
-      "content_sha256": "e79a2521015f88bd84d5864727ffb3b0e2e6c9247f4e7cac95065e235dade215",
+      "content_sha256": "0b6ebe0cb06f241b59842f4a0ed39cfc2f6950af064452a27bdd2ddecc520281",
       "resolution": {
-        "Cargo.lock": "4e5dfc9203c799250f22692b5a502b96bccc8dc012763a20a8fd3ba9eefc87a8"
+        "Cargo.lock": "b4c51ed4ee734001ca6ddfdfc00618dd32ad31050998ea03d8452a9a3efa0d85"
       },
       "resolution_graph": {
         "Cargo.lock": "d40bb9ec99dae2fb5c169376d5e431ec95375eea1986ee28653054b03bb85b9f"
       },
-      "revision": "d984d5bfe2582118c219e364bc785e2d934cbdf5",
-      "tracked_tree": "e79a2521015f88bd84d5864727ffb3b0e2e6c9247f4e7cac95065e235dade215",
+      "revision": "cb7edc20c9aa13fef661e9c83412ce5ecc97ee51",
+      "tracked_tree": "0b6ebe0cb06f241b59842f4a0ed39cfc2f6950af064452a27bdd2ddecc520281",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "devkit-native": {
-      "content_sha256": "e79a2521015f88bd84d5864727ffb3b0e2e6c9247f4e7cac95065e235dade215",
+      "content_sha256": "0b6ebe0cb06f241b59842f4a0ed39cfc2f6950af064452a27bdd2ddecc520281",
       "resolution": {
-        "Cargo.lock": "4e5dfc9203c799250f22692b5a502b96bccc8dc012763a20a8fd3ba9eefc87a8"
+        "Cargo.lock": "b4c51ed4ee734001ca6ddfdfc00618dd32ad31050998ea03d8452a9a3efa0d85"
       },
       "resolution_graph": {
         "Cargo.lock": "d40bb9ec99dae2fb5c169376d5e431ec95375eea1986ee28653054b03bb85b9f"
       },
-      "revision": "d984d5bfe2582118c219e364bc785e2d934cbdf5",
-      "tracked_tree": "e79a2521015f88bd84d5864727ffb3b0e2e6c9247f4e7cac95065e235dade215",
+      "revision": "cb7edc20c9aa13fef661e9c83412ce5ecc97ee51",
+      "tracked_tree": "0b6ebe0cb06f241b59842f4a0ed39cfc2f6950af064452a27bdd2ddecc520281",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "drivers": {

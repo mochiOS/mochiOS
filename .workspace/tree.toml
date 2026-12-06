@@ -17583,3 +17583,11 @@ path = "applications/mail"
 hash = "bbe60a49108ad24f7f50179222444a2671bffa7e"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reflow Mail inbox controls and rows at enlarged text sizes"
+
+[[entries]]
+date = "2026-12-06T10:51:17.702052251+09:00"
+snapshot = "9078884e1122a29f8fc7a496"
+path = "applications/mail"
+hash = "1074c4373ed8176ad308306cc85de93e566763ea"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Preserve Mail row dates and unread markers at large text sizes"

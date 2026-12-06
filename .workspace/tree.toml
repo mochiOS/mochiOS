@@ -18135,3 +18135,11 @@ path = "applications/file"
 hash = "7e8030a1c2c97cfcca4a41c060e3c3287cb12be5"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Scale Files grid cells with accessible text"
+
+[[entries]]
+date = "2026-12-07T03:48:26.972181722+09:00"
+snapshot = "c42193721dff7910a83f1a5f"
+path = "tools/devkit"
+hash = "eb89ae857e6db43055dae8eeb86fc6ad71c3f03e"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Present a visible alert when a system file panel lacks an app identity"

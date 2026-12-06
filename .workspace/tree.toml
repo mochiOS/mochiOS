@@ -17671,3 +17671,11 @@ path = "applications/binder"
 hash = "5ea234603138dd21fe235b4f28ea05869d4ea6e4"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Separate the Spotlight search bar from its results"
+
+[[entries]]
+date = "2026-12-06T14:13:09.096301107+09:00"
+snapshot = "1428b1b77252c5c7c50fbbbb"
+path = "applications/calendar"
+hash = "b0187349ecfec1cb399dc4cd26fc60334424d711"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep Calendar keyboard focus with the selected day"

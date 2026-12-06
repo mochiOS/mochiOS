@@ -17687,3 +17687,11 @@ path = "applications/binder"
 hash = "da1aa4278eba56803ef9ebded339236ba1cbecb3"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Hit-test the Dock at its last painted position"
+
+[[entries]]
+date = "2026-12-06T14:51:16.023370107+09:00"
+snapshot = "04fa7fad45ff29951ef81b95"
+path = "applications/binder"
+hash = "1854725dc289397dbace673f45d6b82fd5d4a4ea"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Respect reduced motion in the Dock"

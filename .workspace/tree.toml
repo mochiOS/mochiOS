@@ -18087,3 +18087,11 @@ path = "applications/file"
 hash = "b87202624406f6160b0ad9627104faddfec0540b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Fit enlarged filename fields in the save dialog"
+
+[[entries]]
+date = "2026-12-07T02:22:10.221323703+09:00"
+snapshot = "41a09a9cb355de3969a787f4"
+path = "applications/file"
+hash = "9d7328189db8d7353c14e79b722ecc25acd7aafe"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Fit enlarged text in Files headings and empty folders"

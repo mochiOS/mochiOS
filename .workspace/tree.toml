@@ -18031,3 +18031,11 @@ path = "applications/binder"
 hash = "8cbfa7460ca4201d3125d76e951aed011fc42095"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Allow the primary touch gesture to activate Dock items"
+
+[[entries]]
+date = "2026-12-06T23:14:39.410030264+09:00"
+snapshot = "6c384b8602583624d2f7dd59"
+path = "applications/binder"
+hash = "6b58fdcff3929ce8fbd8594d3189ab70b2061638"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Launch application library items on touch release"

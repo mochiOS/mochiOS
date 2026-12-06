@@ -17751,3 +17751,11 @@ path = "applications/settings"
 hash = "2592418ef20d820e868ad3da376297465120aabd"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Update search results as the query changes"
+
+[[entries]]
+date = "2026-12-06T16:49:16.919528643+09:00"
+snapshot = "2ecc938203e541bc52d91161"
+path = "applications/file"
+hash = "56d5974a87274a0c6d2669a6488bea90508be67a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Restore keyboard traversal within the overwrite confirmation"

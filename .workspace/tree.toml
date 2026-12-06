@@ -18199,3 +18199,11 @@ path = "libraries/viewkit"
 hash = "88979e0854310db4d83bda4377b1b496305eefa7"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Scroll overflowing views with touch gestures"
+
+[[entries]]
+date = "2026-12-07T06:11:49.852196716+09:00"
+snapshot = "27968b8d44b4be036b3f8cce"
+path = "applications/appstore"
+hash = "318e09f4c2aea5ceb4569d337e11f468782770df"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Show localized App Store setup status after first paint"

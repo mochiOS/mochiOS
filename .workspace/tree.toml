@@ -17919,3 +17919,11 @@ path = "services"
 hash = "d70be64ea3b98a29d78e0e69ac81bc100a3eb481"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Retry pointer button edges when a client receive queue is full"
+
+[[entries]]
+date = "2026-12-06T20:41:56.003144629+09:00"
+snapshot = "c2ff87c353cee8c516f35e0f"
+path = "libraries/viewkit"
+hash = "79e1d08aa8903515ccd6d35780ffa3a7b375e47d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Support keyboard navigation in standard and compact menus"

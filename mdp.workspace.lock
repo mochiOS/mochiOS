@@ -102,14 +102,14 @@
     "app-calendar": {
       "content_sha256": "7cd064aa73fe10076a09a7f3defe878807ea45232843ad49ffb1930148e16d26",
       "resolution": {
-        "Cargo.lock": "4cb28fbe65e0a801fe7b9bf14b2df64be530e30eef26e5b28a0b7e57ee3abeda",
+        "Cargo.lock": "fb02db850041866784fd0b88b0ab4c90996ad49002711e4b1f3173ecabacc9ef",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
       "resolution_graph": {
         "Cargo.lock": "3a0fa781ada884416793b0dd853ea59ba16530004209e4c392dcd5d24f4fb44e",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
-      "revision": "c9451c6f6a8640c20e9c4df3bba2dd8bff872174",
+      "revision": "a5cd5c65c3523f4544a4f56b003b10d8e66ca024",
       "tracked_tree": "7cd064aa73fe10076a09a7f3defe878807ea45232843ad49ffb1930148e16d26",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },

@@ -18095,3 +18095,11 @@ path = "applications/file"
 hash = "9d7328189db8d7353c14e79b722ecc25acd7aafe"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Fit enlarged text in Files headings and empty folders"
+
+[[entries]]
+date = "2026-12-07T02:28:43.101055340+09:00"
+snapshot = "7d97151305b1cd5896b3cc1a"
+path = "libraries/viewkit"
+hash = "efbcabe7435d5e72118b759dabe604dc188feef2"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Require full-image keyboard activation evidence for Files"

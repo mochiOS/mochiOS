@@ -18015,3 +18015,11 @@ path = "services"
 hash = "209453269e8e60e86531465a96ee125d4380f09f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Route native touch contacts to their owning surface"
+
+[[entries]]
+date = "2026-12-06T22:31:36.070756412+09:00"
+snapshot = "e9fa2b2048d3c5f1287547a6"
+path = "drivers"
+hash = "3401b2927b0eba4407fd043c12d1dccddec16d45"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Drive PCI VirtIO multitouch through PlugKit"

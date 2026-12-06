@@ -17967,3 +17967,11 @@ path = "applications/binder"
 hash = "5fac07cb6a1bc285ec4069ff6e2e40d55024c682"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Measure application popup menus to fit the screen"
+
+[[entries]]
+date = "2026-12-06T21:19:40.140103861+09:00"
+snapshot = "ccbdd5aa9d2959be4a8a87ab"
+path = "applications/binder"
+hash = "3a34b977d470dbdf132a80c3eb4d40c5194ab0e2"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved native Binder build locks"

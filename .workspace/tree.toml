@@ -17807,3 +17807,11 @@ path = "applications/terminal"
 hash = "5ec5edb910b0a4d16f35a7a85ce1851c92ee9e91"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved native Terminal build locks"
+
+[[entries]]
+date = "2026-12-06T18:38:21.209553006+09:00"
+snapshot = "c8e79e67e4e1fe215628e333"
+path = "applications/calendar"
+hash = "c9451c6f6a8640c20e9c4df3bba2dd8bff872174"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Verify visible focus when navigating between calendar months"

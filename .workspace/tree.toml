@@ -17935,3 +17935,11 @@ path = "applications/system-monitor"
 hash = "b606d1808a0864a7f7b5ee99bc447c30c5340617"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep resource names readable in compact System Monitor windows"
+
+[[entries]]
+date = "2026-12-06T20:58:18.648069781+09:00"
+snapshot = "0ff038737fb402f0bc5f70c0"
+path = "applications/binder"
+hash = "648dbf89c895331d3058f68728f863ce47fae342"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Dispatch keyboard selections from app context menus"

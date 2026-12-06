@@ -18119,3 +18119,11 @@ path = "applications/binder"
 hash = "0291dfd8736a43bb4e0f2b5e90ab9cecd97a801a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved native Binder dependencies"
+
+[[entries]]
+date = "2026-12-07T03:24:31.330505225+09:00"
+snapshot = "a84a187bb13c09f9bcb1cfc3"
+path = "libraries/viewkit"
+hash = "634219bb0f1ccaf56eeec41120b476a02f4dfb52"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Resolve button group overflow styling from the current theme"

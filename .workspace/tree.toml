@@ -17783,3 +17783,11 @@ path = "libraries/viewkit"
 hash = "98bce4435dff60c652ac18f6aff4ad13172df1cd"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Refresh shell controls when the focus feedback setting changes"
+
+[[entries]]
+date = "2026-12-06T17:51:16.904196776+09:00"
+snapshot = "89c6a3071ddaa515909cf56c"
+path = "applications/terminal"
+hash = "e3e3a1653fc321fe6e7423af62ad0d25708ddc9a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Make caption tabs keyboard accessible alongside the shell"

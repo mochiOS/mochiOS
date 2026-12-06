@@ -17719,3 +17719,11 @@ path = "libraries/viewkit"
 hash = "3d199e750881d6017c53460f91f33ce37e729415"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Draw keyboard focus around the actual tab"
+
+[[entries]]
+date = "2026-12-06T16:03:49.038782128+09:00"
+snapshot = "9b39bbe8b625295e3d127a3c"
+path = "libraries/viewkit"
+hash = "99455e375ce4730c5c66028b89d67400cdf18f11"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Fit tab labels to system text scaling"

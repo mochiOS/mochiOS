@@ -17951,3 +17951,11 @@ path = "applications/system-monitor"
 hash = "aec4ee2a6d27b52e643ab86600c9bf3774ada255"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved native category picker build locks"
+
+[[entries]]
+date = "2026-12-06T21:02:51.976348888+09:00"
+snapshot = "dde0393b7534db122832cbd8"
+path = "tools/devkit"
+hash = "cb7edc20c9aa13fef661e9c83412ce5ecc97ee51"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow application input behind hidden file panels"

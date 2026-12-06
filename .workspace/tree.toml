@@ -18183,3 +18183,11 @@ path = "libraries/viewkit"
 hash = "be540246192d96d928da5d23cd8d662dd201da99"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-07T05:41:56.548655662+09:00"
+snapshot = "c154c3c987a69f2a48f772c1"
+path = "applications/file"
+hash = "0d30765f235fafc26837e5877e147f1164d222ce"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Track the resolved Files Cargo dependency lock"

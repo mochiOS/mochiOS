@@ -18231,3 +18231,11 @@ path = "applications/keyboard"
 hash = "16d2d99f32b34e01c735164097f15bd0420295f3"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Localize keyboard layouts and distinguish their preview"
+
+[[entries]]
+date = "2026-12-07T07:17:44.935819810+09:00"
+snapshot = "a1fe10f402d1037039eb44e1"
+path = "applications/appstore"
+hash = "b9bfc86e53e78c8cb76e283acff64a5373806c10"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Update App Store setup only when progress changes"

@@ -17775,3 +17775,11 @@ path = "services"
 hash = "2c5389b72ba427632790ed8aae2ef083860ea0c9"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Allow private application storage to inspect its measured caller"
+
+[[entries]]
+date = "2026-12-06T17:37:53.012213308+09:00"
+snapshot = "12d20d0fa106c95f27f94df5"
+path = "libraries/viewkit"
+hash = "98bce4435dff60c652ac18f6aff4ad13172df1cd"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Refresh shell controls when the focus feedback setting changes"

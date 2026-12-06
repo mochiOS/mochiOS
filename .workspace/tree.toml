@@ -17727,3 +17727,11 @@ path = "libraries/viewkit"
 hash = "99455e375ce4730c5c66028b89d67400cdf18f11"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Fit tab labels to system text scaling"
+
+[[entries]]
+date = "2026-12-06T16:09:32.674253543+09:00"
+snapshot = "7bb4eb1f4030982f8f92e8da"
+path = "applications/terminal"
+hash = "9507a70c73cd0314d9f5ddc505a6dc9beb2e361d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved dependencies for native Terminal text scaling"

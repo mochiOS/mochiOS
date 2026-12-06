@@ -100,7 +100,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-calendar": {
-      "content_sha256": "87fed129e4b670a5f5e6eaf93c120b0e98496fc8936ace4e9fea4a1a96b60e7e",
+      "content_sha256": "cd39d9619ae3b0f55888ea3c2bf27097ec5684bd622e4d45713182cd91816afe",
       "resolution": {
         "Cargo.lock": "fb02db850041866784fd0b88b0ab4c90996ad49002711e4b1f3173ecabacc9ef",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
@@ -109,8 +109,8 @@
         "Cargo.lock": "3a0fa781ada884416793b0dd853ea59ba16530004209e4c392dcd5d24f4fb44e",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
-      "revision": "4bae40697143fab2db8d0a29aa275d23ab7ddc61",
-      "tracked_tree": "87fed129e4b670a5f5e6eaf93c120b0e98496fc8936ace4e9fea4a1a96b60e7e",
+      "revision": "0cc6a56ea55112518cedce6fe144456bb6a7842e",
+      "tracked_tree": "cd39d9619ae3b0f55888ea3c2bf27097ec5684bd622e4d45713182cd91816afe",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-disk-utility": {
@@ -378,27 +378,27 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "devkit-host": {
-      "content_sha256": "084a234104a37b1b62033da9633ceb9d1d9f028fa8d006d4fc3e4be63d06526d",
+      "content_sha256": "e79a2521015f88bd84d5864727ffb3b0e2e6c9247f4e7cac95065e235dade215",
       "resolution": {
-        "Cargo.lock": "d56311c819bc81c7aaaedb5f18333f099def811af3e9fe3eeb3193f1bff962f4"
+        "Cargo.lock": "4e5dfc9203c799250f22692b5a502b96bccc8dc012763a20a8fd3ba9eefc87a8"
       },
       "resolution_graph": {
         "Cargo.lock": "d40bb9ec99dae2fb5c169376d5e431ec95375eea1986ee28653054b03bb85b9f"
       },
-      "revision": "433de0f3b1472360ba48b6e68ff12f995479a1bb",
-      "tracked_tree": "084a234104a37b1b62033da9633ceb9d1d9f028fa8d006d4fc3e4be63d06526d",
+      "revision": "d984d5bfe2582118c219e364bc785e2d934cbdf5",
+      "tracked_tree": "e79a2521015f88bd84d5864727ffb3b0e2e6c9247f4e7cac95065e235dade215",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "devkit-native": {
-      "content_sha256": "084a234104a37b1b62033da9633ceb9d1d9f028fa8d006d4fc3e4be63d06526d",
+      "content_sha256": "e79a2521015f88bd84d5864727ffb3b0e2e6c9247f4e7cac95065e235dade215",
       "resolution": {
-        "Cargo.lock": "d56311c819bc81c7aaaedb5f18333f099def811af3e9fe3eeb3193f1bff962f4"
+        "Cargo.lock": "4e5dfc9203c799250f22692b5a502b96bccc8dc012763a20a8fd3ba9eefc87a8"
       },
       "resolution_graph": {
         "Cargo.lock": "d40bb9ec99dae2fb5c169376d5e431ec95375eea1986ee28653054b03bb85b9f"
       },
-      "revision": "433de0f3b1472360ba48b6e68ff12f995479a1bb",
-      "tracked_tree": "084a234104a37b1b62033da9633ceb9d1d9f028fa8d006d4fc3e4be63d06526d",
+      "revision": "d984d5bfe2582118c219e364bc785e2d934cbdf5",
+      "tracked_tree": "e79a2521015f88bd84d5864727ffb3b0e2e6c9247f4e7cac95065e235dade215",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "drivers": {
@@ -708,7 +708,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "services": {
-      "content_sha256": "66ab8cf671b3fce4bdc9726a8f78fea20a2042ca45c0f1856d409c0417025c9e",
+      "content_sha256": "ebdfa5fe24a64b0c04486b10f72db7379b662034b7c2b255be5f9943bb4807c2",
       "resolution": {
         "Cargo.lock": "daef34671765d6690c34c9668559bf5c7ffbd957b96bd75096ef5933656bce9f",
         "posix/tests/executable-reference/Cargo.lock": "77375e08d1e0b31a9920b072bc0f274761d22f136844bf56a4e7026eb2a66e2f",
@@ -721,8 +721,8 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "c2142875e25d0b0dadcce6409042dac05a505de8",
-      "tracked_tree": "66ab8cf671b3fce4bdc9726a8f78fea20a2042ca45c0f1856d409c0417025c9e",
+      "revision": "aefe206333a320b3c8ae63c3b4f548d32f510a99",
+      "tracked_tree": "ebdfa5fe24a64b0c04486b10f72db7379b662034b7c2b255be5f9943bb4807c2",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {

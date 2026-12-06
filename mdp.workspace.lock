@@ -762,17 +762,17 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "viewkit": {
-      "content_sha256": "4e6fd3ac24866d99e1ca1235661bf106d0743a1cf9430007b90fc63f2154dcc3",
+      "content_sha256": "af5ed9dbe2ff3878289a0a2f282af7c706b888f65242327ecf8aa06625c45da2",
       "resolution": {
-        "Cargo.lock": "a872965bb83aae86377ca0bda325a7aafecb483f52cb33200dfeee99271d75cb",
+        "Cargo.lock": "020e243b860cfb437784cd039dc618a1c99b837efbff22eb7a0ac1c3a3c2c655",
         "tools/ffi-gen/Cargo.lock": "80ee17db9559114cdb9d035f3dcdf30bf3947c9da658df60aa5f0806be6e4c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "b1b6e8b79e89eb94bb8596b7360977e6bd8f07015f53302c00a94d0c24a31ff9",
         "tools/ffi-gen/Cargo.lock": "a0b63153eb31e72e805a7f6390adb187d872cafd35026f076144a2b361e6f3e8"
       },
-      "revision": "ab365c63cd383d5edb14187870cb21d8060517d5",
-      "tracked_tree": "4e6fd3ac24866d99e1ca1235661bf106d0743a1cf9430007b90fc63f2154dcc3",
+      "revision": "55846c6af6e0f55f6e39b89abf7bb4c9c64f0325",
+      "tracked_tree": "af5ed9dbe2ff3878289a0a2f282af7c706b888f65242327ecf8aa06625c45da2",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   }

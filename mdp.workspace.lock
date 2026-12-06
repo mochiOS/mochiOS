@@ -544,7 +544,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "runtime": {
-      "content_sha256": "43b59acdd85d023bbbed4e1f62743f33c1f64a7dfa937e42b1f351456cbaee42",
+      "content_sha256": "4e05f6d53256e1f244e3da73e37d0e51f5763e76e155346f320ad29ef9e714f8",
       "resolution": {
         "Cargo.lock": "d00f27aa53487f92fbfaee3291297f0c4bc5968a9980482ebbedf50f9bf3ec69",
         "apps/rust-std-demo/Cargo.lock": "45d6ac3f4640625170e3c646c57f564a32dc2bf2447d9a44384dba1a1cb06c8a"
@@ -553,8 +553,8 @@
         "Cargo.lock": "c2f590a62f5589c610e5a9c48378e096f1e6d3a379790d1f510a097cd8eba133",
         "apps/rust-std-demo/Cargo.lock": "102eeb36c94d842e93886851d9ce3f14d26fb59ce8703ba2898218580b4f20b8"
       },
-      "revision": "055e0abd85cb2b9fc9f5db2f759051dd2776cb7b",
-      "tracked_tree": "43b59acdd85d023bbbed4e1f62743f33c1f64a7dfa937e42b1f351456cbaee42",
+      "revision": "3d91149c5a28bcf59881aaa56e0318ea6ffc8242",
+      "tracked_tree": "4e05f6d53256e1f244e3da73e37d0e51f5763e76e155346f320ad29ef9e714f8",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "rust-env": {
@@ -706,7 +706,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "services": {
-      "content_sha256": "3df04b3fb2c21790226f5ea4aa2dc5b7fbbf2b63d8abd13c3256bad8d32695e5",
+      "content_sha256": "aad8330f186ba053c3d51df0ac81f88f7a4f7f289060fa7ae4d52d356c0481f8",
       "resolution": {
         "Cargo.lock": "daef34671765d6690c34c9668559bf5c7ffbd957b96bd75096ef5933656bce9f",
         "posix/tests/executable-reference/Cargo.lock": "77375e08d1e0b31a9920b072bc0f274761d22f136844bf56a4e7026eb2a66e2f",
@@ -719,8 +719,8 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "80f69acdc22e186f14393db2127480d55beff0eb",
-      "tracked_tree": "3df04b3fb2c21790226f5ea4aa2dc5b7fbbf2b63d8abd13c3256bad8d32695e5",
+      "revision": "152d30dd93291bac1414e821c0e21541c1c84e0b",
+      "tracked_tree": "aad8330f186ba053c3d51df0ac81f88f7a4f7f289060fa7ae4d52d356c0481f8",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {

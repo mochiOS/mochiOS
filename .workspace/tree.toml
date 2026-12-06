@@ -17799,3 +17799,11 @@ path = "applications/terminal"
 hash = "03c3a38c1d41ac9d2ee7eafa578edfc42e4a9258"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Scroll focused Terminal tabs into view in narrow windows"
+
+[[entries]]
+date = "2026-12-06T18:13:16.223262004+09:00"
+snapshot = "d11c5c4762cc7e6d21f874ca"
+path = "applications/terminal"
+hash = "5ec5edb910b0a4d16f35a7a85ce1851c92ee9e91"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved native Terminal build locks"

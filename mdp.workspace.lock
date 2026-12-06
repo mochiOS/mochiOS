@@ -45,7 +45,7 @@
   "format": 1,
   "inputs": {
     ".cargo/config.toml": "670fa07f589939f6d6aa46bee787bd6fccd0cf96b679548037a8b707fe306c9e",
-    ".config": "f23ad310a426d6a9a9e692b3dcbc3608146001fcaeded287fdf2034a90420d6e",
+    ".config": "8bbb2ef25152301213c426b1ce5d57bd8dc9a2074bb3c1bc777bf58502f1d14b",
     "build/application-sets.toml": "ab021fb0ca11f109b2bfbd333106f6f922b5c6dfabf73ca33638efcd48b6a8c7",
     "libraries/rust/mdp/toolchain": "1e270a44ae60e20aad7616fbaeb0910562198efe5e8db33234b296d8bba11472",
     "tools/devkit/sdk/sources.lock.json": "e8ceb75e9473038887e7a240eef09a4bd40cd7dc41dfe534ed4c0740c4ed146f",

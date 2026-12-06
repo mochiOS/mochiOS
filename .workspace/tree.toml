@@ -17735,3 +17735,11 @@ path = "applications/terminal"
 hash = "9507a70c73cd0314d9f5ddc505a6dc9beb2e361d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved dependencies for native Terminal text scaling"
+
+[[entries]]
+date = "2026-12-06T16:29:55.405502869+09:00"
+snapshot = "9d4e1c7af2ddda66152294e0"
+path = "applications/binder"
+hash = "ba0a214c4145289f29dc24629d2134b6807bb015"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Show focused slider and splitter values in the status area"

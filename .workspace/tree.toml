@@ -17871,3 +17871,11 @@ path = "applications/terminal"
 hash = "a3968db70332c170b6d5ede1058dabc545205d72"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved native Terminal build locks"
+
+[[entries]]
+date = "2026-12-06T19:32:53.582322478+09:00"
+snapshot = "5ebb7c7e990d715a2ac6b51b"
+path = "applications/viewer"
+hash = "c7bf436ddda112c6b8088fefafff07ca374a6c3a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Preserve the Viewer Open button through view rebuilds"

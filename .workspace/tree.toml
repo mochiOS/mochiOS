@@ -17815,3 +17815,11 @@ path = "applications/calendar"
 hash = "c9451c6f6a8640c20e9c4df3bba2dd8bff872174"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Verify visible focus when navigating between calendar months"
+
+[[entries]]
+date = "2026-12-06T18:39:56.158175704+09:00"
+snapshot = "42e33ff87a946c7c6a97a975"
+path = "applications/calendar"
+hash = "a5cd5c65c3523f4544a4f56b003b10d8e66ca024"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved native Calendar build locks"

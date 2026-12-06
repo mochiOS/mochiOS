@@ -18247,3 +18247,11 @@ path = "applications/appstore"
 hash = "6709f618624c72509c01a9bc86ed5e18c8d6759f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record App Store native dependency resolution order"
+
+[[entries]]
+date = "2026-12-07T07:30:32.115081995+09:00"
+snapshot = "0f26aa6c99c849fa2e88df24"
+path = "libraries/viewkit"
+hash = "165d592a314d83c7f4d495ce52ae123bac0e6edc"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Style software keyboard keys through the design provider"

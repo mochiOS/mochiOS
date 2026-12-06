@@ -17615,3 +17615,11 @@ path = "applications/settings"
 hash = "09d652de36878c5af320eefa9fe37341dfcb4db2"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Use the ViewKit scrollbar space in Settings panes"
+
+[[entries]]
+date = "2026-12-06T12:07:17.489642329+09:00"
+snapshot = "5b2da0d597b3d61c9b6ef03c"
+path = "libraries/viewkit"
+hash = "c389e230a605fd0a6965d79d623488201613f6dd"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep accessible split button outlines on their connected faces"

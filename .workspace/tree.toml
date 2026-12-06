@@ -17711,3 +17711,11 @@ path = "applications/settings"
 hash = "139ceb49e29cddd1844beffd3ded6fce6f9a90ca"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep search focus when Settings updates results"
+
+[[entries]]
+date = "2026-12-06T15:50:20.013738602+09:00"
+snapshot = "56c557e781acb70c2fceb376"
+path = "libraries/viewkit"
+hash = "3d199e750881d6017c53460f91f33ce37e729415"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Draw keyboard focus around the actual tab"

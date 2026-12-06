@@ -18071,3 +18071,11 @@ path = "libraries/viewkit"
 hash = "9184c230a04dc2fa0154141e6e0c8c47f5b9e386"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Show keyboard focus after typeahead moves to another control"
+
+[[entries]]
+date = "2026-12-07T01:13:47.127491703+09:00"
+snapshot = "d2cfa220a52c602005e2f2e9"
+path = "libraries/viewkit"
+hash = "3e7a2db25255f514750e79b9aca4f182157653a6"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Focus active modal controls when the window gains focus"

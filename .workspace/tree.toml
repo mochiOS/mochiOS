@@ -18111,3 +18111,11 @@ path = "applications/binder"
 hash = "4cbe6e086292d8b4979f267f1ed308c4243141b7"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Use shared ViewKit press feedback for tablet icons"
+
+[[entries]]
+date = "2026-12-07T03:12:15.381470599+09:00"
+snapshot = "f426175d40eced2b19676548"
+path = "applications/binder"
+hash = "0291dfd8736a43bb4e0f2b5e90ab9cecd97a801a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved native Binder dependencies"

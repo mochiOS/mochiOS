@@ -17911,3 +17911,11 @@ path = "applications/calendar"
 hash = "c6563be07e2b00ec18bf128971daf56e952f1efe"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved native Calendar build locks"
+
+[[entries]]
+date = "2026-12-06T20:24:38.097274599+09:00"
+snapshot = "754a30a2cc48bac14981bc05"
+path = "services"
+hash = "d70be64ea3b98a29d78e0e69ac81bc100a3eb481"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Retry pointer button edges when a client receive queue is full"

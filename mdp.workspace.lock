@@ -254,14 +254,14 @@
     "app-terminal": {
       "content_sha256": "e3e06eed41a40be679a3f25720b9f0904f8fe9a86aafd1e1ed72547795bf4974",
       "resolution": {
-        "Cargo.lock": "b12cf2b3e1f2f6f26b622362c986f7d546d5e8558b6b51a541df61788fcc1a83",
+        "Cargo.lock": "718778492b7b6acc18f5cd26677747064fe357d260d866603b02a3fa697a27cc",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
       "resolution_graph": {
         "Cargo.lock": "d6ab7a2981a06d107dbc51bf8dd871824b8092250fb1a0bca7eca314e006d87e",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
-      "revision": "b1b675234ae218fc4a6cb8d232a853fdc3484fb9",
+      "revision": "9507a70c73cd0314d9f5ddc505a6dc9beb2e361d",
       "tracked_tree": "e3e06eed41a40be679a3f25720b9f0904f8fe9a86aafd1e1ed72547795bf4974",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },

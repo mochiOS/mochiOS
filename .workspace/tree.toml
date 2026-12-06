@@ -17647,3 +17647,11 @@ path = "applications/binder"
 hash = "4d32e1a8c98146549b78b4718ba0d458f6d2f8d0"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Read application identifiers from the package table in Binder"
+
+[[entries]]
+date = "2026-12-06T13:14:36.518597247+09:00"
+snapshot = "c1baa539526df42bb454c9ed"
+path = "applications/binder"
+hash = "9d12cee58be22d79fbb170e1d07c4b7a53448cd9"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Use the ViewKit search bar for Spotlight"

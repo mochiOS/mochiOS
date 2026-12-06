@@ -17663,3 +17663,11 @@ path = "services"
 hash = "2cb7cc51111c4339741ea133abc00e71d458287f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Preserve compositor surfaces when an IPC reply expires"
+
+[[entries]]
+date = "2026-12-06T13:59:55.993827228+09:00"
+snapshot = "1684ffcd310b9579e46b53d0"
+path = "applications/binder"
+hash = "5ea234603138dd21fe235b4f28ea05869d4ea6e4"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Separate the Spotlight search bar from its results"

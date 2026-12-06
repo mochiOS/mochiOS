@@ -17703,3 +17703,11 @@ path = "applications/file"
 hash = "d463bb8bc4a2687fc5e20a37e5c795761afc110f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Make the Files sidebar resizable"
+
+[[entries]]
+date = "2026-12-06T15:35:51.199534609+09:00"
+snapshot = "60d728d024845633ef078ac5"
+path = "applications/settings"
+hash = "139ceb49e29cddd1844beffd3ded6fce6f9a90ca"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep search focus when Settings updates results"

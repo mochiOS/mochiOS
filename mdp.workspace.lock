@@ -54,7 +54,7 @@
   },
   "projects": {
     "app-appstore": {
-      "content_sha256": "c58ca2d74d5f9ba36b3ba5694a78d6ce266a669498003d545124627c3e012adf",
+      "content_sha256": "ac7565ea6ec883874436890f976a440bb819c7255cd69f39238beb558d47268b",
       "resolution": {
         "Cargo.lock": "d71f66bddca7ec130953f6195342897ce8072985bd98471ced10f1e1c3751eac",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
@@ -63,8 +63,8 @@
         "Cargo.lock": "e79f2110dced600d947ec23c210f987a19d436a0c5b0b4971b7c32133957a149",
         "mdp.lock": "36fc97809abeb1039a996cd01cb24abe9507072c2365104e433230d63b551f23"
       },
-      "revision": "055201bb5af83f768d3f6914ff69e62ebafa39b1",
-      "tracked_tree": "c58ca2d74d5f9ba36b3ba5694a78d6ce266a669498003d545124627c3e012adf",
+      "revision": "f470a7b48606f0383d62e61f54f5d0517ce0a3aa",
+      "tracked_tree": "ac7565ea6ec883874436890f976a440bb819c7255cd69f39238beb558d47268b",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-binder": {

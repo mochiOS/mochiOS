@@ -17759,3 +17759,11 @@ path = "applications/file"
 hash = "56d5974a87274a0c6d2669a6488bea90508be67a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Restore keyboard traversal within the overwrite confirmation"
+
+[[entries]]
+date = "2026-12-06T17:10:20.834895196+09:00"
+snapshot = "e745c6237043cfd41a46dadb"
+path = "libraries/viewkit"
+hash = "65c37046c7df7432930e7f5811caec38c6e5bd96"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Deliver resolved keyboard focus when drawing the new layout"

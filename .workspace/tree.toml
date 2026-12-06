@@ -18127,3 +18127,11 @@ path = "libraries/viewkit"
 hash = "634219bb0f1ccaf56eeec41120b476a02f4dfb52"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Resolve button group overflow styling from the current theme"
+
+[[entries]]
+date = "2026-12-07T03:35:11.088940419+09:00"
+snapshot = "cc7ead0eab049771c3d0caf5"
+path = "applications/file"
+hash = "7e8030a1c2c97cfcca4a41c060e3c3287cb12be5"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Scale Files grid cells with accessible text"

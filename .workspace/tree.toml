@@ -18007,3 +18007,11 @@ path = "services"
 hash = "152d30dd93291bac1414e821c0e21541c1c84e0b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Track per-device touch contacts in the input service"
+
+[[entries]]
+date = "2026-12-06T22:05:36.582460434+09:00"
+snapshot = "5e3583b56924a1b454a1314c"
+path = "services"
+hash = "209453269e8e60e86531465a96ee125d4380f09f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Route native touch contacts to their owning surface"

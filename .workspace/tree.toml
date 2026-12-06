@@ -18239,3 +18239,11 @@ path = "applications/appstore"
 hash = "b9bfc86e53e78c8cb76e283acff64a5373806c10"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Update App Store setup only when progress changes"
+
+[[entries]]
+date = "2026-12-07T07:20:05.970947880+09:00"
+snapshot = "93b960786af7c8b892f36f87"
+path = "applications/appstore"
+hash = "6709f618624c72509c01a9bc86ed5e18c8d6759f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record App Store native dependency resolution order"

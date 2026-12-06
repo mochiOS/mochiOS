@@ -17983,3 +17983,11 @@ path = "applications/binder"
 hash = "adda5e661c07dfa8536148a55874c553f118d062"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Preserve application menu focus across desktop rebuilds"
+
+[[entries]]
+date = "2026-12-06T21:46:17.774799978+09:00"
+snapshot = "34e18772059070f5e06a5d67"
+path = "applications/binder"
+hash = "5075f9c798397b202e24734472d750bf25421e66"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved native Binder build locks"

@@ -18255,3 +18255,11 @@ path = "libraries/viewkit"
 hash = "165d592a314d83c7f4d495ce52ae123bac0e6edc"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Style software keyboard keys through the design provider"
+
+[[entries]]
+date = "2026-12-07T07:55:41.767430657+09:00"
+snapshot = "e20b16fcca3fd8cf5b6f561b"
+path = "libraries/viewkit"
+hash = "bbf92ab8bd273e787378a3497cfda0dd6e824b5a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Skip invisible triangles in ViewKit GPU scenes"

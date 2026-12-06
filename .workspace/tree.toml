@@ -18023,3 +18023,11 @@ path = "drivers"
 hash = "3401b2927b0eba4407fd043c12d1dccddec16d45"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Drive PCI VirtIO multitouch through PlugKit"
+
+[[entries]]
+date = "2026-12-06T23:07:36.537406962+09:00"
+snapshot = "e1435ee1dc0017a3b88f2f3b"
+path = "applications/binder"
+hash = "8cbfa7460ca4201d3125d76e951aed011fc42095"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow the primary touch gesture to activate Dock items"

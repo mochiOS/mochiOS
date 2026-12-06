@@ -17623,3 +17623,11 @@ path = "libraries/viewkit"
 hash = "c389e230a605fd0a6965d79d623488201613f6dd"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep accessible split button outlines on their connected faces"
+
+[[entries]]
+date = "2026-12-06T12:23:21.421548257+09:00"
+snapshot = "47edc86b4cfe897279d06111"
+path = "applications/binder"
+hash = "73da169f30255e2ecd04a255ef09b757f0125f31"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Focus running desktop applications from the Dock and launcher"

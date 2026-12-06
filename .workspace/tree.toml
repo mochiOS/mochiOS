@@ -18279,3 +18279,11 @@ path = "applications/binder"
 hash = "be25160c408fa21b938fde616b5ec15e5def7973"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved native keyboard accessibility build locks"
+
+[[entries]]
+date = "2026-12-07T08:57:49.563984566+09:00"
+snapshot = "740858c5e9ff519566875287"
+path = "libraries/viewkit"
+hash = "55846c6af6e0f55f6e39b89abf7bb4c9c64f0325"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Share decoded embedded fonts across live ViewKit databases"

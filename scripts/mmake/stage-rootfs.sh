@@ -190,6 +190,12 @@ if grep -qx 'DRIVER_VIRTIO_NET=y' "$config"; then
     install_manifest "$root/drivers/virtio-net-driver/manifest.toml" drivers/network/virtio-net.driver
 fi
 
+if grep -qx 'DRIVER_VIRTIO_TOUCH=y' "$config"; then
+    mkdir -p "$stage_new/system/bin/drivers/input/virtio-touch.driver"
+    install -m 0755 "$driver_bin/virtio-touch-driver" "$stage_new/system/bin/drivers/input/virtio-touch.driver/entry.elf"
+    install_manifest "$root/drivers/virtio-touch-driver/manifest.toml" drivers/input/virtio-touch.driver
+fi
+
 touch "$stage_new/.ready"
 rm -rf "$stage"
 mv "$stage_new" "$stage"

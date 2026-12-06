@@ -400,19 +400,21 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "drivers": {
-      "content_sha256": "2191fe59b4c7e981257c365f415dd07c0ffb7b3a8cd8c1b7ee0a0afd445567b7",
+      "content_sha256": "60a88dad3dbb783ef19e5414516d88524b00cfa4294ed19ff039c49b4488280d",
       "resolution": {
         "ps2/i8042-driver/Cargo.lock": "0a95bb21faa773618aa065e7063378c7b30e20bc0ef8d0cbf7ada7d3a83c6c00",
         "usb-driver/Cargo.lock": "235b07984045be0380f9a8c0621e0f4b5cade50c3beb8db935007400ae603002",
-        "virtio-net-driver/Cargo.lock": "3e4ab6ef606af49a012537018d47b998b9e38d13541b624a65e3908d74cf84a8"
+        "virtio-net-driver/Cargo.lock": "75a57777a156b76810c178b3c392d749fc9fe415cd75c86d2c0f750906dcc9d7",
+        "virtio-touch-driver/Cargo.lock": "706b0b675bcc8ccb260930a5cc45ac58a4967df45de5165a60f38fd9936dcba6"
       },
       "resolution_graph": {
         "ps2/i8042-driver/Cargo.lock": "5175cd60f1204b7319cf587bc2b2cd7e1240fad9306a5da8e1700b14ac5c291c",
         "usb-driver/Cargo.lock": "c5df40abcb0fbcccfcd77d183939029e85fe589906c062b2caf3a743a01443da",
-        "virtio-net-driver/Cargo.lock": "c400b66c3815a7353d38ece1453e215bab95e08d7a6f896966cd92c69dc80185"
+        "virtio-net-driver/Cargo.lock": "c400b66c3815a7353d38ece1453e215bab95e08d7a6f896966cd92c69dc80185",
+        "virtio-touch-driver/Cargo.lock": "82bbeca12cba65f2b04ad1307e275d51f6c30d033bdd60dd587bf9f194cf6cbc"
       },
-      "revision": "c289150ce511a50c87685144d494bb5d2beb09a9",
-      "tracked_tree": "2191fe59b4c7e981257c365f415dd07c0ffb7b3a8cd8c1b7ee0a0afd445567b7",
+      "revision": "3401b2927b0eba4407fd043c12d1dccddec16d45",
+      "tracked_tree": "60a88dad3dbb783ef19e5414516d88524b00cfa4294ed19ff039c49b4488280d",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "fonts": {
@@ -428,11 +430,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "image-data": {
-      "content_sha256": "831dfae99541aab835db0b1d51f3d03624fb63a2f0090ec756b2725d36b6706a",
+      "content_sha256": "9c516ab27d89312d4f1a7402d9ac8ebcdaf34828e73e00d05e0a5e6648724aa1",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "0420842096819689ae7ab93822fbe243dcae0f6e",
-      "tracked_tree": "831dfae99541aab835db0b1d51f3d03624fb63a2f0090ec756b2725d36b6706a",
+      "revision": "a6c8760b9253e80ac6b95afff519c87c28d0108d",
+      "tracked_tree": "9c516ab27d89312d4f1a7402d9ac8ebcdaf34828e73e00d05e0a5e6648724aa1",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {
@@ -706,7 +708,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "services": {
-      "content_sha256": "3199ddb9a0ed4be6ba7bb44e0406748e743e010f78622111cbfec6c3d3c71318",
+      "content_sha256": "fc326035f24b517e2ddf90c3445704ad4cec583805a57d105ab6399a34b37464",
       "resolution": {
         "Cargo.lock": "daef34671765d6690c34c9668559bf5c7ffbd957b96bd75096ef5933656bce9f",
         "posix/tests/executable-reference/Cargo.lock": "77375e08d1e0b31a9920b072bc0f274761d22f136844bf56a4e7026eb2a66e2f",
@@ -719,8 +721,8 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "209453269e8e60e86531465a96ee125d4380f09f",
-      "tracked_tree": "3199ddb9a0ed4be6ba7bb44e0406748e743e010f78622111cbfec6c3d3c71318",
+      "revision": "12785b11de10abd46a681792926f926004c9c652",
+      "tracked_tree": "fc326035f24b517e2ddf90c3445704ad4cec583805a57d105ab6399a34b37464",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {
@@ -750,11 +752,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "system-components": {
-      "content_sha256": "831dfae99541aab835db0b1d51f3d03624fb63a2f0090ec756b2725d36b6706a",
+      "content_sha256": "9c516ab27d89312d4f1a7402d9ac8ebcdaf34828e73e00d05e0a5e6648724aa1",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "0420842096819689ae7ab93822fbe243dcae0f6e",
-      "tracked_tree": "831dfae99541aab835db0b1d51f3d03624fb63a2f0090ec756b2725d36b6706a",
+      "revision": "a6c8760b9253e80ac6b95afff519c87c28d0108d",
+      "tracked_tree": "9c516ab27d89312d4f1a7402d9ac8ebcdaf34828e73e00d05e0a5e6648724aa1",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "viewkit": {

@@ -85,6 +85,8 @@ def stage(output, msign):
         ('DRIVER_I8042=y', 'ps2/i8042-driver', 'i8042-entry', 'ps2/i8042.driver/entry.elf', 'ps2/i8042.driver'),
         ('DRIVER_VIRTIO_NET=y', 'virtio-net-driver', 'virtio-net-driver',
          'network/virtio-net.driver/virtio-net.driver', 'network/virtio-net.driver'),
+        ('DRIVER_VIRTIO_TOUCH=y', 'virtio-touch-driver', 'virtio-touch-driver',
+         'input/virtio-touch.driver/entry.elf', 'input/virtio-touch.driver'),
     ]:
         if option in config:
             install(drivers / binary, output / 'system/bin/drivers' / destination, 0o755)

@@ -135,7 +135,7 @@ sub validate_value {
         return;
     }
 
-    if ($key =~ /^(DRIVER_XHCI|DRIVER_I8042|DRIVER_VIRTIO_NET)$/) {
+    if ($key =~ /^(DRIVER_XHCI|DRIVER_I8042|DRIVER_VIRTIO_NET|DRIVER_VIRTIO_TOUCH)$/) {
         validate_bool($key, $value);
         return;
     }

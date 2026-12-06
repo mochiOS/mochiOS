@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
         result = subprocess.run([str(self.binary), '--schema', str(ROOT / 'build/schema.conf'),
                                  '--config', str(self.directory / 'absent.config'), '--check'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('27 options validated', result.stdout)
+        self.assertIn('28 options validated', result.stdout)
         self.assertFalse((self.directory / 'absent.config').exists())
 
     def test_all_options_have_help_and_consistent_defaults(self):
@@ -88,6 +88,7 @@ int main(int argc, char **argv) {
                 self.assertGreater(len(words[1]), 30)
         self.assertEqual(help_count, len(options))
         self.assertIn('DRIVER_VIRTIO_NET', options)
+        self.assertIn('DRIVER_VIRTIO_TOUCH', options)
         self.assertNotIn('ENABLE_KPTI', options)  # No consumer currently implements this switch.
 
     def test_search_matches_keys_and_descriptions_and_wraps(self):

@@ -100,6 +100,7 @@ else
     ENABLE_XHCI="0"
 fi
 QEMU_NETWORK="${QEMU_NETWORK:-${DRIVER_VIRTIO_NET:-y}}"
+QEMU_TOUCH="${QEMU_TOUCH:-n}"
 QEMU_NETWORK_MAC="${QEMU_NETWORK_MAC:-52:54:00:12:34:56}"
 QEMU_NETWORK_PCAP="${QEMU_NETWORK_PCAP:-}"
 QEMU_TCP_ECHO_SERVER="${QEMU_TCP_ECHO_SERVER:-${QEMU_NETWORK}}"
@@ -403,6 +404,11 @@ if [[ "${QEMU_VIRTIO_GPU_ENABLED}" == "y" ]]; then
     else
         QEMU_ARGS+=(-device "virtio-gpu-pci,id=virtio-gpu,disable-legacy=on")
     fi
+fi
+
+if [[ "${QEMU_TOUCH}" == "y" ]]; then
+    [[ "${DRIVER_VIRTIO_TOUCH:-n}" == "y" ]] || die "QEMU_TOUCH requires DRIVER_VIRTIO_TOUCH=y"
+    QEMU_ARGS+=(-device "virtio-multitouch-pci,disable-legacy=on")
 fi
 
 if [[ "${ENABLE_XHCI}" == "1" ]]; then

@@ -18079,3 +18079,11 @@ path = "libraries/viewkit"
 hash = "3e7a2db25255f514750e79b9aca4f182157653a6"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Focus active modal controls when the window gains focus"
+
+[[entries]]
+date = "2026-12-07T01:54:55.404609532+09:00"
+snapshot = "be71e7baa67426f7992315dc"
+path = "applications/file"
+hash = "b87202624406f6160b0ad9627104faddfec0540b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Fit enlarged filename fields in the save dialog"

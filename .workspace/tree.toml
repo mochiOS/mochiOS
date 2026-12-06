@@ -18175,3 +18175,11 @@ path = "applications/appstore"
 hash = "f470a7b48606f0383d62e61f54f5d0517ce0a3aa"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Show indeterminate progress while the App Store catalog loads"
+
+[[entries]]
+date = "2026-12-07T05:37:20.104653546+09:00"
+snapshot = "129acda9b10b0535a15e694b"
+path = "libraries/viewkit"
+hash = "be540246192d96d928da5d23cd8d662dd201da99"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

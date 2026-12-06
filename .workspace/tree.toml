@@ -18215,3 +18215,11 @@ path = "services"
 hash = "2aca676c01e430c7e86e11b4f4509d78f28a5649"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Run pointer source regressions with Cargo tests"
+
+[[entries]]
+date = "2026-12-07T06:53:47.320538165+09:00"
+snapshot = "f28d9ed1f47f10a17fd2a717"
+path = "applications/terra"
+hash = "879ff7042a656582bcc8951d2c8cd077e966d6e3"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Follow the system language in the Terra browser"

@@ -17823,3 +17823,11 @@ path = "applications/calendar"
 hash = "a5cd5c65c3523f4544a4f56b003b10d8e66ca024"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved native Calendar build locks"
+
+[[entries]]
+date = "2026-12-06T18:47:09.755856672+09:00"
+snapshot = "8a2d7c69532ea25df736e78f"
+path = "applications/system-monitor"
+hash = "58156c65e81a355e16b7837d4031e23cea4ad3e5"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep selected process details visible at narrow widths"

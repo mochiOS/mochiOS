@@ -18303,3 +18303,11 @@ path = "applications/keyboard"
 hash = "d8ca81205f407568e070a7f3dfc62f11f543ab00"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved native keyboard save feedback build locks"
+
+[[entries]]
+date = "2026-12-07T09:19:39.602473114+09:00"
+snapshot = "a53aedaf25216c39cb453227"
+path = "libraries/viewkit"
+hash = "030b636f321ffda3dc5cecbf8f513632e93a01b0"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep scroll position when a picker handles Home and End"

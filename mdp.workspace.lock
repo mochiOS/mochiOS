@@ -710,7 +710,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "services": {
-      "content_sha256": "6ef40237a53bf4723467fe6bda5d6a6f26d86d29527c275125d655455ca79415",
+      "content_sha256": "d5979ec7c08fdc716b107af47862d27e9cc37adbb90e8c2c932aa3cdd9f51495",
       "resolution": {
         "Cargo.lock": "daef34671765d6690c34c9668559bf5c7ffbd957b96bd75096ef5933656bce9f",
         "posix/tests/executable-reference/Cargo.lock": "77375e08d1e0b31a9920b072bc0f274761d22f136844bf56a4e7026eb2a66e2f",
@@ -723,8 +723,8 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "2aca676c01e430c7e86e11b4f4509d78f28a5649",
-      "tracked_tree": "6ef40237a53bf4723467fe6bda5d6a6f26d86d29527c275125d655455ca79415",
+      "revision": "51ecd2746437d139eb81349a79d738cc42af860a",
+      "tracked_tree": "d5979ec7c08fdc716b107af47862d27e9cc37adbb90e8c2c932aa3cdd9f51495",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {

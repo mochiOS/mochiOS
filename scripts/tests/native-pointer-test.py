@@ -7,11 +7,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from testing.pointer import NativePointer
 
 class FakeQmp:
-    def __init__(self, mice='Mouse #3: QEMU HID Tablet (absolute)\n* Mouse #2: QEMU PS/2 Mouse\n'):
-        self.mice, self.calls = mice, []
-    def command(self, name, arguments):
+    tablet = {'name': 'QEMU HID Tablet', 'index': 3, 'current': True}
+    ps2 = {'name': 'QEMU PS/2 Mouse', 'index': 2, 'current': False}
+
+    def __init__(self, mice=None, error=''):
+        self.mice = [self.tablet, self.ps2] if mice is None else mice
+        self.error = error
+        self.calls = []
+
+    def command(self, name, arguments=None):
         self.calls.append((name, arguments))
-        return self.mice if arguments.get('command-line') == 'info mice' else None
+        if name == 'query-mice':
+            return self.mice
+        if name == 'human-monitor-command':
+            return self.error
 
 class Tests(unittest.TestCase):
     @patch('testing.pointer.time.sleep')
@@ -26,7 +35,27 @@ class Tests(unittest.TestCase):
         self.assertFalse(any(e['type'] == 'rel' for e in events))
     def test_missing_tablet_does_not_pass_by_falling_back_to_ps2(self):
         with self.assertRaises(RuntimeError):
-            NativePointer(FakeQmp('Mouse #2: QEMU PS/2 Mouse')).move(10, 10)
+            NativePointer(FakeQmp([FakeQmp.ps2])).move(10, 10)
+
+    def test_reselects_tablet_before_each_button_event_even_when_already_current(self):
+        q = FakeQmp()
+        pointer = NativePointer(q)
+        pointer.primary_button(True)
+        pointer.primary_button(False)
+        select = ('human-monitor-command', {'command-line': 'mouse_set 3'})
+        self.assertEqual(q.calls, [
+            ('query-mice', None), select,
+            ('input-send-event', {'events': [{'type': 'btn', 'data': {'down': True, 'button': 'left'}}]}),
+            ('query-mice', None), select,
+            ('input-send-event', {'events': [{'type': 'btn', 'data': {'down': False, 'button': 'left'}}]}),
+        ])
+
+    def test_selection_failure_does_not_send_button_to_another_device(self):
+        q = FakeQmp(error='Mouse at index 3 not found')
+        with self.assertRaisesRegex(RuntimeError, 'Could not select guest input device'):
+            NativePointer(q).primary_button(True)
+        self.assertFalse(any(name == 'input-send-event' for name, _ in q.calls))
+
     @patch('testing.pointer.time.sleep')
     def test_relative_device_is_explicit_and_accumulates_motion(self, _):
         q = FakeQmp()

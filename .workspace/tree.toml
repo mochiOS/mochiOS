@@ -18375,3 +18375,11 @@ path = "services"
 hash = "fcf7666cd11e8e3f4a9df17518c5c2257c5fb7cb"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Deliver window close requests with bounded backpressure retries"
+
+[[entries]]
+date = "2026-12-07T22:13:40.159913110+09:00"
+snapshot = "c255facb52c89cd665452bb2"
+path = "applications/binder"
+hash = "aab0a7716661c3275f59d79d1b22105d54c81ce6"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Poll network status outside the desktop UI thread"

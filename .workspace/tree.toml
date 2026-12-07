@@ -18351,3 +18351,11 @@ path = "libraries/viewkit"
 hash = "593e9503f201ccebd0a9cbfc370bf57e71c8a01f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-07T16:49:54.645516561+09:00"
+snapshot = "167f21401261dbf5a6c2de97"
+path = "applications/binder"
+hash = "15705634cf33be45dd9aab07651881bd2e495726"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Retain status hit geometry across desktop rebuilds"

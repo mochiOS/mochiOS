@@ -18311,3 +18311,11 @@ path = "libraries/viewkit"
 hash = "030b636f321ffda3dc5cecbf8f513632e93a01b0"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep scroll position when a picker handles Home and End"
+
+[[entries]]
+date = "2026-12-07T09:48:41.687500597+09:00"
+snapshot = "26d4d5838ecb396ec9998a83"
+path = "libraries/viewkit"
+hash = "09faabae00e1d09b056f36c0989ce877dcdfeb49"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep Page Up and Page Down out of text selection"

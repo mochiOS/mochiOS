@@ -63,5 +63,44 @@ class BoundaryTests(unittest.TestCase):
             self.assertEqual(len(guard.dependency_issues(project, root, viewkit=True)), 3)
 
 
+    def test_audit_rejects_a_fixed_theme_in_managed_application_code(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for relative in ("libraries/viewkit", "tools/devkit/crates/appcore",
+                             "services/compositor"):
+                project = root / relative
+                (project / "src" / "theme").mkdir(parents=True)
+                (project / "Cargo.toml").write_text("[dependencies]\n")
+            (root / "libraries/viewkit/src/theme/window_elevation.rs").touch()
+            (root / "services/compositor/src/window_elevation.rs").touch()
+            (root / "mdp.workspace.toml").write_text(
+                '[[projects]]\nname = "app-first"\npath = "applications/first"\n'
+            )
+            app = root / "applications/first"
+            (app / "src").mkdir(parents=True)
+            source = app / "src/main.rs"
+            source.write_text("""
+#[cfg(test)]
+mod checks {
+    fn explicit_theme_is_allowed_in_a_fixture() { use viewkit::Theme; let _ = Theme::MATERIAL_DARK; }
+}
+#[cfg(test)]
+const FIXTURE_THEME: Theme = Theme::LIGHT;
+fn normal_view() { let _ = Theme::current(); }
+fn raw_text() { let _ = r#"Theme::MATERIAL_LIGHT #[cfg(test)] { }"#; }
+/* Theme::DARK /* nested { } */ still a comment */
+#[test]
+fn official_palette_fixture() { let _ = Theme::DARK; }
+fn fixed_view() {
+    let _ = Theme
+        :: MATERIAL_LIGHT;
+}
+""")
+            self.assertEqual(guard.audit(root), [
+                f"{source}:14: fixed theme MATERIAL_LIGHT in application source; use the current theme"
+            ])
+            source.write_text("#![cfg(test)]\nfn fixture() { let _ = Theme::MATERIAL_LIGHT; }\n")
+            self.assertEqual(guard.audit(root), [])
+
 if __name__ == "__main__":
     unittest.main()

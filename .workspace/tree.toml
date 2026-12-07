@@ -18359,3 +18359,11 @@ path = "applications/binder"
 hash = "15705634cf33be45dd9aab07651881bd2e495726"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Retain status hit geometry across desktop rebuilds"
+
+[[entries]]
+date = "2026-12-07T17:48:57.768601538+09:00"
+snapshot = "17c4dbbf948ac41fe64242cd"
+path = "applications/binder"
+hash = "983811d4f24b14dec2160f722948d47180c5e6e4"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

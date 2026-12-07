@@ -18367,3 +18367,11 @@ path = "applications/binder"
 hash = "983811d4f24b14dec2160f722948d47180c5e6e4"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved MDP image build locks"
+
+[[entries]]
+date = "2026-12-07T20:57:47.904150986+09:00"
+snapshot = "619d2cbda511d0481492b3d5"
+path = "services"
+hash = "fcf7666cd11e8e3f4a9df17518c5c2257c5fb7cb"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Deliver window close requests with bounded backpressure retries"

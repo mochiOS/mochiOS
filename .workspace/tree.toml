@@ -18327,3 +18327,11 @@ path = "libraries/viewkit"
 hash = "0927afe6c0c40f61f8e7a2b08e7a398d9da11cbd"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Render primary navigation tabs with the Material design provider"
+
+[[entries]]
+date = "2026-12-07T11:48:57.766309507+09:00"
+snapshot = "2551a2d23ebe51dff931fd37"
+path = "services"
+hash = "51ecd2746437d139eb81349a79d738cc42af860a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Fit new native desktop windows inside the display"

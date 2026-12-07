@@ -18335,3 +18335,11 @@ path = "services"
 hash = "51ecd2746437d139eb81349a79d738cc42af860a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Fit new native desktop windows inside the display"
+
+[[entries]]
+date = "2026-12-07T12:38:06.188951224+09:00"
+snapshot = "0efd070b77441c1f6005f753"
+path = "libraries/viewkit"
+hash = "5674140669d87254ee9c92b6e7cc639c76b2120d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Require reviewed image evidence and check primary Material tabs"

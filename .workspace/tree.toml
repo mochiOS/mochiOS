@@ -18383,3 +18383,11 @@ path = "applications/binder"
 hash = "aab0a7716661c3275f59d79d1b22105d54c81ce6"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Poll network status outside the desktop UI thread"
+
+[[entries]]
+date = "2026-12-07T22:21:16.210747914+09:00"
+snapshot = "e4a252f02c35d7eac4dfc01b"
+path = "tools/devkit"
+hash = "8b64cfac01f9e6ecdbfe4abaae1c778c9c61a053"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep the shared SDK linker with its workspace runtime"

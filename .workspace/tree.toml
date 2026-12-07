@@ -18343,3 +18343,11 @@ path = "libraries/viewkit"
 hash = "5674140669d87254ee9c92b6e7cc639c76b2120d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Require reviewed image evidence and check primary Material tabs"
+
+[[entries]]
+date = "2026-12-07T13:39:17.978814737+09:00"
+snapshot = "a7d544742fa5b7bd5fd4d5af"
+path = "libraries/viewkit"
+hash = "593e9503f201ccebd0a9cbfc370bf57e71c8a01f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved MDP image build locks"

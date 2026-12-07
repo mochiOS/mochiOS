@@ -18319,3 +18319,11 @@ path = "libraries/viewkit"
 hash = "09faabae00e1d09b056f36c0989ce877dcdfeb49"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep Page Up and Page Down out of text selection"
+
+[[entries]]
+date = "2026-12-07T11:33:37.824968678+09:00"
+snapshot = "04aff3d0dbd16384d2842e2a"
+path = "libraries/viewkit"
+hash = "0927afe6c0c40f61f8e7a2b08e7a398d9da11cbd"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Render primary navigation tabs with the Material design provider"

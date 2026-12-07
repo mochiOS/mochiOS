@@ -18391,3 +18391,11 @@ path = "tools/devkit"
 hash = "8b64cfac01f9e6ecdbfe4abaae1c778c9c61a053"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep the shared SDK linker with its workspace runtime"
+
+[[entries]]
+date = "2026-12-07T23:47:49.705535350+09:00"
+snapshot = "4b4b464e4f385744bf906d74"
+path = "tools/devkit"
+hash = "8b64cfac01f9e6ecdbfe4abaae1c778c9c61a053"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep the shared SDK linker with its workspace runtime"

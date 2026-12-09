@@ -17239,3 +17239,11 @@ path = "services"
 hash = "6b3e36a4eb28c2d97ee1db2ad3f6eb21eab64a90"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Allow partial file backing for the 6 GiB native test VM"
+
+[[entries]]
+date = "2026-12-09T17:14:49.384689353+09:00"
+snapshot = "f8371bf6227fff55d673d664"
+path = "core"
+hash = "06bf8a54d2a9d7cb5158e7dce2c0c7475892cd61"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Avoid duplicate usercopy walks and defer the fault root lookup"

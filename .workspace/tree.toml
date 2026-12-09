@@ -17255,3 +17255,11 @@ path = "services"
 hash = "6ea8e1d7251702ec91a2553779d246564bf9ee7f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Size socket connect requests from the namespace policy encoding"
+
+[[entries]]
+date = "2026-12-09T18:07:42.740613808+09:00"
+snapshot = "21ab4a8adb15eb947f3356b0"
+path = "core"
+hash = "81b5aeb8dd049afb141e19e39363859bc26123f3"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Support 128 kernel thread slots and skip non-runnable slots during scheduling"

@@ -18407,3 +18407,83 @@ path = "core"
 hash = "706ac20aed3b0e98dab6f6bb531bca298f64d11a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep queued notification order when receiving kernel IPC replies"
+
+[[entries]]
+date = "2026-12-09T15:03:12.797938456+09:00"
+snapshot = "474c3b48fa45f740c6148c82"
+path = "core"
+hash = "b0cd1b4e1f7c8ca28aaf09a36d59da3fd6b260fb"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Batch sustained private first writes in empty x86_64 user leaves"
+
+[[entries]]
+date = "2026-12-09T15:03:13.930279341+09:00"
+snapshot = "9831a5b16f50bfdbe03548f1"
+path = "user"
+hash = "6aea1d3a82fb5ce4b2ff9b662b9e09f6b104ac41"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Size final loader images and replay captures from known lengths"
+
+[[entries]]
+date = "2026-12-09T15:34:07.943583505+09:00"
+snapshot = "dbc820d1521da92467f938af"
+path = "core"
+hash = "7c25bd307f816f2fc5a6f6c8ebf091d30b160718"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reuse private leaf tables and batch residency updates on first write"
+
+[[entries]]
+date = "2026-12-09T15:34:10.358383829+09:00"
+snapshot = "ccdc9f4f1166ed55c5b8cdc5"
+path = "user"
+hash = "09f50f2f1d6837afce962e7615c1ba4dc5076d74"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Replay captured dependencies without temporary image I/O"
+
+[[entries]]
+date = "2026-12-09T15:34:12.342578729+09:00"
+snapshot = "199ccf43baad1db5b64379fe"
+path = "services"
+hash = "7818f8bcd2cac2836dc2c1720ada04d67c0be781"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Test replay snapshot validation and batched resident page counts"
+
+[[entries]]
+date = "2026-12-09T16:38:36.070089662+09:00"
+snapshot = "d481d4e0af22afa2cafb0a5b"
+path = "core"
+hash = "43ecdd91addbb88407c35f671526b3550fc44ae0"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Cache the last validated usable frame range"
+
+[[entries]]
+date = "2026-12-09T16:38:36.984654355+09:00"
+snapshot = "d8e7c8ae0bf9c9b63ad3ea27"
+path = "services"
+hash = "6b3e36a4eb28c2d97ee1db2ad3f6eb21eab64a90"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow partial file backing for the 6 GiB native test VM"
+
+[[entries]]
+date = "2026-12-09T17:14:49.384689353+09:00"
+snapshot = "f8371bf6227fff55d673d664"
+path = "core"
+hash = "06bf8a54d2a9d7cb5158e7dce2c0c7475892cd61"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Avoid duplicate usercopy walks and defer the fault root lookup"
+
+[[entries]]
+date = "2026-12-09T17:45:57.696039861+09:00"
+snapshot = "cbf81c1490b4aa13beb4d9c8"
+path = "services"
+hash = "6ea8e1d7251702ec91a2553779d246564bf9ee7f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Size socket connect requests from the namespace policy encoding"
+
+[[entries]]
+date = "2026-12-09T18:07:42.740613808+09:00"
+snapshot = "21ab4a8adb15eb947f3356b0"
+path = "core"
+hash = "81b5aeb8dd049afb141e19e39363859bc26123f3"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Support 128 kernel thread slots and skip non-runnable slots during scheduling"

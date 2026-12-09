@@ -17223,3 +17223,11 @@ path = "services"
 hash = "7818f8bcd2cac2836dc2c1720ada04d67c0be781"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Test replay snapshot validation and batched resident page counts"
+
+[[entries]]
+date = "2026-12-09T16:38:36.070089662+09:00"
+snapshot = "d481d4e0af22afa2cafb0a5b"
+path = "core"
+hash = "43ecdd91addbb88407c35f671526b3550fc44ae0"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Cache the last validated usable frame range"

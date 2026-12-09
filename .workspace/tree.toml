@@ -17207,3 +17207,11 @@ path = "core"
 hash = "7c25bd307f816f2fc5a6f6c8ebf091d30b160718"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reuse private leaf tables and batch residency updates on first write"
+
+[[entries]]
+date = "2026-12-09T15:34:10.358383829+09:00"
+snapshot = "ccdc9f4f1166ed55c5b8cdc5"
+path = "user"
+hash = "09f50f2f1d6837afce962e7615c1ba4dc5076d74"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Replay captured dependencies without temporary image I/O"

@@ -401,9 +401,9 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {
-      "content_sha256": "5fcf3ba5207299f4c8f7f333698d7e4e4a6bb74804fd1fe5c320b8863db4bbdc",
+      "content_sha256": "88302fe5b61d3dffd9ff448240e8f0d2b443eb77967f4b43bfd610e24bcd28b3",
       "resolution": {
-        "Cargo.lock": "4c6e5a2d05056dd416768856c80f8f37d9955f7de487534a9fb9202e4b387aa6",
+        "Cargo.lock": "d19d38d1c45ab69b3e7ce978d4dc93e13577d5328bc04bbff5de2b027a35b7d1",
         "examples/boot/Cargo.lock": "cee2fe7462c86f77f07cbbc3634985c9071956d502a5c21d849b31856fb7a877",
         "examples/user/Cargo.lock": "cc8d246ac8749095f41bed59dbdf285c4513cd0f26b27d35ebdef3fa33a3ce51",
         "modules/fs_cext/Cargo.lock": "7905d6481eb83c511758aa3c150cfac22577689a243998f02b0f320c22635155",
@@ -416,8 +416,8 @@
         "modules/fs_cext/Cargo.lock": "0f02b89ae4750e5346ce7f55ea8a15ab498aa5a6368e287366e05fb2a097380d",
         "scripts/heap-layout-bench/Cargo.lock": "e3b0bcb1557c70a0a7e7e29c2d932563f657456377ee88ff7c2c1b820ebee996"
       },
-      "revision": "43ecdd91addbb88407c35f671526b3550fc44ae0",
-      "tracked_tree": "5fcf3ba5207299f4c8f7f333698d7e4e4a6bb74804fd1fe5c320b8863db4bbdc",
+      "revision": "06bf8a54d2a9d7cb5158e7dce2c0c7475892cd61",
+      "tracked_tree": "88302fe5b61d3dffd9ff448240e8f0d2b443eb77967f4b43bfd610e24bcd28b3",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "libc-source": {

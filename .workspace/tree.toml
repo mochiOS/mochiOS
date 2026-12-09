@@ -18487,3 +18487,11 @@ path = "core"
 hash = "81b5aeb8dd049afb141e19e39363859bc26123f3"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Support 128 kernel thread slots and skip non-runnable slots during scheduling"
+
+[[entries]]
+date = "2026-12-09T19:16:43.163042845+09:00"
+snapshot = "f2f4117ac57e0cc7645fee2b"
+path = "core"
+hash = "5de6eae94f6c212d3ad63d8ed0db8b2976a0752d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Merge first-write, usercopy and run queue improvements"

@@ -17199,3 +17199,11 @@ path = "user"
 hash = "6aea1d3a82fb5ce4b2ff9b662b9e09f6b104ac41"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Size final loader images and replay captures from known lengths"
+
+[[entries]]
+date = "2026-12-09T15:34:07.943583505+09:00"
+snapshot = "dbc820d1521da92467f938af"
+path = "core"
+hash = "7c25bd307f816f2fc5a6f6c8ebf091d30b160718"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reuse private leaf tables and batch residency updates on first write"

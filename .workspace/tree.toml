@@ -17191,3 +17191,11 @@ path = "core"
 hash = "b0cd1b4e1f7c8ca28aaf09a36d59da3fd6b260fb"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Batch sustained private first writes in empty x86_64 user leaves"
+
+[[entries]]
+date = "2026-12-09T15:03:13.930279341+09:00"
+snapshot = "9831a5b16f50bfdbe03548f1"
+path = "user"
+hash = "6aea1d3a82fb5ce4b2ff9b662b9e09f6b104ac41"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Size final loader images and replay captures from known lengths"

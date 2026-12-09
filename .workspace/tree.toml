@@ -17215,3 +17215,11 @@ path = "user"
 hash = "09f50f2f1d6837afce962e7615c1ba4dc5076d74"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Replay captured dependencies without temporary image I/O"
+
+[[entries]]
+date = "2026-12-09T15:34:12.342578729+09:00"
+snapshot = "199ccf43baad1db5b64379fe"
+path = "services"
+hash = "7818f8bcd2cac2836dc2c1720ada04d67c0be781"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Test replay snapshot validation and batched resident page counts"

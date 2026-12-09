@@ -17247,3 +17247,11 @@ path = "core"
 hash = "06bf8a54d2a9d7cb5158e7dce2c0c7475892cd61"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Avoid duplicate usercopy walks and defer the fault root lookup"
+
+[[entries]]
+date = "2026-12-09T17:45:57.696039861+09:00"
+snapshot = "cbf81c1490b4aa13beb4d9c8"
+path = "services"
+hash = "6ea8e1d7251702ec91a2553779d246564bf9ee7f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Size socket connect requests from the namespace policy encoding"

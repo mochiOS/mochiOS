@@ -17231,3 +17231,11 @@ path = "core"
 hash = "43ecdd91addbb88407c35f671526b3550fc44ae0"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Cache the last validated usable frame range"
+
+[[entries]]
+date = "2026-12-09T16:38:36.984654355+09:00"
+snapshot = "d8e7c8ae0bf9c9b63ad3ea27"
+path = "services"
+hash = "6b3e36a4eb28c2d97ee1db2ad3f6eb21eab64a90"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow partial file backing for the 6 GiB native test VM"

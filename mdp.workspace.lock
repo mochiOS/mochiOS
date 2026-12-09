@@ -401,9 +401,9 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {
-      "content_sha256": "2064008d4d8c3d3917eb8147eef748e0e5471f14fdca541415498d105e044d7d",
+      "content_sha256": "64aac6273f5c3280479116852a8c1a2e53601f531f49ee7241449acabecd1152",
       "resolution": {
-        "Cargo.lock": "a7f40aa8ae5d63922b382a037d43e46cf57ac0c4cccc8063a1f93431ba933044",
+        "Cargo.lock": "2dc3dc87f1c18c8de7fbfc49521353f7435d99f78f643d014b7b6f8c5fa81fec",
         "examples/boot/Cargo.lock": "cee2fe7462c86f77f07cbbc3634985c9071956d502a5c21d849b31856fb7a877",
         "examples/user/Cargo.lock": "cc8d246ac8749095f41bed59dbdf285c4513cd0f26b27d35ebdef3fa33a3ce51",
         "modules/fs_cext/Cargo.lock": "7905d6481eb83c511758aa3c150cfac22577689a243998f02b0f320c22635155",
@@ -416,8 +416,8 @@
         "modules/fs_cext/Cargo.lock": "0f02b89ae4750e5346ce7f55ea8a15ab498aa5a6368e287366e05fb2a097380d",
         "scripts/heap-layout-bench/Cargo.lock": "e3b0bcb1557c70a0a7e7e29c2d932563f657456377ee88ff7c2c1b820ebee996"
       },
-      "revision": "fe4520c03f06aa8d0d7f87d6111ea63802a1de3a",
-      "tracked_tree": "2064008d4d8c3d3917eb8147eef748e0e5471f14fdca541415498d105e044d7d",
+      "revision": "b0cd1b4e1f7c8ca28aaf09a36d59da3fd6b260fb",
+      "tracked_tree": "64aac6273f5c3280479116852a8c1a2e53601f531f49ee7241449acabecd1152",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "libc-source": {
@@ -517,17 +517,17 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "runtime": {
-      "content_sha256": "fb596778b59126999a9030ca0cc17fb11619e0c0e2597ca7626a3df4e44284b5",
+      "content_sha256": "6f8c6a756300c594989794fd041f4b4cca2a2d01252afc94b3a602696edf77fe",
       "resolution": {
-        "Cargo.lock": "f4a3fd27febd4d852d74e1892083f7e6ef9206f12057cc9aa60c88d791ae3ebc",
+        "Cargo.lock": "82c75d0cf3168c1685f30c3fcede52dfaf8d8f9b1dab54462440bc69c8fde936",
         "apps/rust-std-demo/Cargo.lock": "45d6ac3f4640625170e3c646c57f564a32dc2bf2447d9a44384dba1a1cb06c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "c2f590a62f5589c610e5a9c48378e096f1e6d3a379790d1f510a097cd8eba133",
         "apps/rust-std-demo/Cargo.lock": "102eeb36c94d842e93886851d9ce3f14d26fb59ce8703ba2898218580b4f20b8"
       },
-      "revision": "29ac9385294e9e1e965c2c65abdbd470e0e0bcd1",
-      "tracked_tree": "fb596778b59126999a9030ca0cc17fb11619e0c0e2597ca7626a3df4e44284b5",
+      "revision": "6aea1d3a82fb5ce4b2ff9b662b9e09f6b104ac41",
+      "tracked_tree": "6f8c6a756300c594989794fd041f4b4cca2a2d01252afc94b3a602696edf77fe",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "rust-env": {
@@ -709,17 +709,17 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "std-demo": {
-      "content_sha256": "fb596778b59126999a9030ca0cc17fb11619e0c0e2597ca7626a3df4e44284b5",
+      "content_sha256": "6f8c6a756300c594989794fd041f4b4cca2a2d01252afc94b3a602696edf77fe",
       "resolution": {
-        "Cargo.lock": "f4a3fd27febd4d852d74e1892083f7e6ef9206f12057cc9aa60c88d791ae3ebc",
+        "Cargo.lock": "82c75d0cf3168c1685f30c3fcede52dfaf8d8f9b1dab54462440bc69c8fde936",
         "apps/rust-std-demo/Cargo.lock": "45d6ac3f4640625170e3c646c57f564a32dc2bf2447d9a44384dba1a1cb06c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "c2f590a62f5589c610e5a9c48378e096f1e6d3a379790d1f510a097cd8eba133",
         "apps/rust-std-demo/Cargo.lock": "102eeb36c94d842e93886851d9ce3f14d26fb59ce8703ba2898218580b4f20b8"
       },
-      "revision": "29ac9385294e9e1e965c2c65abdbd470e0e0bcd1",
-      "tracked_tree": "fb596778b59126999a9030ca0cc17fb11619e0c0e2597ca7626a3df4e44284b5",
+      "revision": "6aea1d3a82fb5ce4b2ff9b662b9e09f6b104ac41",
+      "tracked_tree": "6f8c6a756300c594989794fd041f4b4cca2a2d01252afc94b3a602696edf77fe",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "system-components": {

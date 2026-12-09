@@ -17183,3 +17183,11 @@ path = "services"
 hash = "8ccbc9d1053c7974385c610d1e4b1f561285855a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record the resolved Cargo lock ordering"
+
+[[entries]]
+date = "2026-12-09T15:03:12.797938456+09:00"
+snapshot = "474c3b48fa45f740c6148c82"
+path = "core"
+hash = "b0cd1b4e1f7c8ca28aaf09a36d59da3fd6b260fb"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Batch sustained private first writes in empty x86_64 user leaves"

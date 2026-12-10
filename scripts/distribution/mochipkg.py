@@ -7,6 +7,8 @@ build/pack/sign/verify/release pipeline used locally and by CI.
 
 Only the test signing material from ``tools/devkit/fixtures/development`` is
 used by default. Production keys are intentionally not part of this tool.
+
+Requires Python 3.11 or newer (``tomllib``).
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import io
 import json
 import os
 import re
@@ -21,6 +24,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import tomllib
@@ -28,12 +32,20 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 FORMAT_VERSION = 1
+DEFAULT_MIN_OS_VERSION = "0.0.0"
+MAX_METADATA_LEN = 1024 * 1024
+MAX_PACKAGE_LEN = 256 * 1024 * 1024
+MPKG_HEADER_LEN = 32
 
 DEFAULT_CERTIFICATE = "tools/devkit/fixtures/development/developer.cert.b64"
 DEFAULT_SIGNING_KEY = "tools/devkit/fixtures/development/developer.key"
 DEFAULT_ROOT_PUBLIC_KEY = "tools/devkit/fixtures/development/root.pub"
 
 _PLACEHOLDER = re.compile(r"\{([a-z_][a-z0-9_]*)\}")
+_RELEASE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+_REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+_VERSION = re.compile(r"^[A-Za-z0-9._+-]+$")
+_PATH_SUFFIXES = (".cert", ".key", ".pub", ".pem", ".b64", ".txt", ".der", ".json")
 
 
 class DistributionError(RuntimeError):
@@ -94,6 +106,29 @@ def payload_capabilities(entry: Mapping[str, Any]) -> list[str]:
     return requires
 
 
+def release_repository(config: Mapping[str, Any]) -> str | None:
+    release = config.get("release")
+    if isinstance(release, dict):
+        repository = release.get("repository")
+        if isinstance(repository, str) and repository:
+            return repository
+    return None
+
+
+def validate_repository(repository: str) -> str:
+    if not _REPOSITORY.fullmatch(repository):
+        raise DistributionError(
+            f"repository must be owner/repository with safe characters: {repository!r}"
+        )
+    return repository
+
+
+def validate_release_name(label: str, value: str) -> str:
+    if not _RELEASE_NAME.fullmatch(value) or ".." in value:
+        raise DistributionError(f"{label} contains unsupported characters: {value!r}")
+    return value
+
+
 def expand(template: str, values: Mapping[str, str], context: str) -> str:
     def replace(match: re.Match[str]) -> str:
         key = match.group(1)
@@ -146,21 +181,200 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def require_mpkg(path: Path, option: str) -> None:
+def atomic_write(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", dir=path.parent
+    )
+    temporary = Path(temporary_name)
     try:
-        with path.open("rb") as handle:
-            header = handle.read(12)
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def atomic_copy(source: Path, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{target.name}.", dir=target.parent
+    )
+    os.close(descriptor)
+    temporary = Path(temporary_name)
+    try:
+        shutil.copyfile(source, temporary)
+        os.replace(temporary, target)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def validate_mpkg_entry_path(path: str) -> None:
+    if (
+        not path
+        or path.startswith("/")
+        or path.endswith("/")
+        or "\\" in path
+        or "\x00" in path
+        or "//" in path
+        or any(segment in {"", ".", ".."} for segment in path.split("/"))
+    ):
+        raise DistributionError(f"invalid MPKG entry path: {path!r}")
+    if path != "manifest.toml" and not path.startswith(("signatures/", "payload/")):
+        raise DistributionError(f"MPKG entry is outside the allowed roots: {path}")
+
+
+def read_mpkg_entries(path: Path) -> dict[str, bytes]:
+    try:
+        length = path.stat().st_size
     except OSError as error:
-        raise DistributionError(f"failed to read {option}: {path}: {error}") from error
-    if len(header) < 12 or header[:4] != b"MPKG":
-        raise DistributionError(f"{option} is not an MPKG archive: {path}")
-    if header[4:6] != b"\x01\x00" or header[8:10] != b"\x20\x00":
-        raise DistributionError(f"{option} is not an MPKG v1 archive: {path}")
+        raise DistributionError(f"failed to stat {path}: {error}") from error
+    if length > MAX_PACKAGE_LEN:
+        raise DistributionError(f"MPKG exceeds the supported size limit: {path}")
+    try:
+        data = path.read_bytes()
+    except OSError as error:
+        raise DistributionError(f"failed to read {path}: {error}") from error
+    if len(data) < MPKG_HEADER_LEN or data[:4] != b"MPKG":
+        raise DistributionError(f"not an MPKG archive: {path}")
+    if int.from_bytes(data[4:6], "little") != 1:
+        raise DistributionError(f"unsupported MPKG major version: {path}")
+    if int.from_bytes(data[6:8], "little") != 0:
+        raise DistributionError(f"unsupported MPKG minor version: {path}")
+    if int.from_bytes(data[8:10], "little") != MPKG_HEADER_LEN:
+        raise DistributionError(f"invalid MPKG header length: {path}")
+    if data[10] != 0:
+        raise DistributionError(f"compressed MPKG is not supported: {path}")
+    if data[11] != 0 or any(data[20:MPKG_HEADER_LEN]):
+        raise DistributionError(f"unknown MPKG flags or reserved field: {path}")
+    tar_bytes = data[MPKG_HEADER_LEN:]
+    if int.from_bytes(data[12:20], "little") != len(tar_bytes):
+        raise DistributionError(f"MPKG expanded size does not match its payload: {path}")
+
+    entries: dict[str, bytes] = {}
+    try:
+        with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:") as archive:
+            for member in archive:
+                if member.isdir():
+                    continue
+                if not member.isfile():
+                    raise DistributionError(
+                        f"MPKG contains an unsupported tar entry type: {member.name}"
+                    )
+                validate_mpkg_entry_path(member.name)
+                if member.name in entries:
+                    raise DistributionError(
+                        f"MPKG contains a duplicate entry: {member.name}"
+                    )
+                if member.size > MAX_PACKAGE_LEN:
+                    raise DistributionError(
+                        f"MPKG entry is too large: {member.name}"
+                    )
+                extracted = archive.extractfile(member)
+                if extracted is None:
+                    raise DistributionError(
+                        f"failed to read MPKG entry: {member.name}"
+                    )
+                entries[member.name] = extracted.read()
+    except (tarfile.TarError, EOFError) as error:
+        raise DistributionError(f"invalid MPKG tar stream in {path}: {error}") from error
+    return entries
+
+
+def read_mpkg_manifest(entries: Mapping[str, bytes]) -> dict[str, Any]:
+    data = entries.get("manifest.toml")
+    if data is None:
+        raise DistributionError("MPKG is missing manifest.toml")
+    if len(data) > MAX_METADATA_LEN:
+        raise DistributionError("MPKG manifest.toml is too large")
+    try:
+        return tomllib.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        raise DistributionError(f"MPKG manifest.toml is invalid: {error}") from error
+
+
+def mpkg_certificate(entries: Mapping[str, bytes]) -> bytes | None:
+    return entries.get("signatures/developer.cert")
+
+
+def fixture_certificate() -> bytes:
+    path = repository_root() / DEFAULT_CERTIFICATE
+    if not path.is_file():
+        raise DistributionError(f"test signing fixture not found: {path}")
+    try:
+        certificate = base64.b64decode(path.read_bytes(), validate=False)
+    except ValueError as error:
+        raise DistributionError(
+            f"test certificate fixture is not valid base64: {path}: {error}"
+        ) from error
+    if not certificate.startswith(b"MCER"):
+        raise DistributionError(f"test certificate fixture is not an MCER certificate: {path}")
+    return certificate
+
+
+def is_test_certificate(certificate: bytes | None) -> bool:
+    return certificate is not None and certificate == fixture_certificate()
+
+
+def require_test_identity_allowed(repository: str | None, allow: bool) -> None:
+    if allow:
+        return
+    if repository is not None and repository.endswith("-test"):
+        return
+    raise DistributionError(
+        "the public development test identity may only be used with a "
+        f"[release].repository ending in '-test' (got {repository!r}); "
+        "pass --allow-test-identity to override"
+    )
+
+
+def default_unix_time() -> int:
+    source_date_epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    if not source_date_epoch:
+        return int(time.time())
+    try:
+        return int(source_date_epoch)
+    except ValueError as error:
+        raise DistributionError(
+            f"SOURCE_DATE_EPOCH is not an integer: {source_date_epoch}"
+        ) from error
+
+
+def verify_package(
+    package: Path,
+    root_public_key: Path,
+    msign: str | None,
+    unix_time: int | None,
+) -> None:
+    for name, value in [
+        ("--package", package),
+        ("--root-public-key", root_public_key),
+    ]:
+        if not value.is_file():
+            raise DistributionError(f"{name} is not a file: {value}")
+    tool = resolve_tool(msign, "MOCHIOS_MSIGN", "msign", "--msign")
+    run(
+        [
+            tool,
+            "package",
+            "verify",
+            str(package),
+            "--root-public-key",
+            str(root_public_key),
+            "--unix-time",
+            str(unix_time if unix_time is not None else default_unix_time()),
+        ]
+    )
 
 
 def command_build(args: argparse.Namespace) -> None:
-    config = load_config(args.config)
-    project_dir = args.config.resolve().parent
+    config_path = Path(args.config).resolve()
+    config = load_config(config_path)
+    project_dir = config_path.parent
     build = require_table(config, "build")
     source = require_string(build, "source", "build")
     output = require_string(build, "output", "build")
@@ -198,7 +412,7 @@ def command_build(args: argparse.Namespace) -> None:
     if not built.is_file():
         raise DistributionError(f"build command did not produce {built}")
     if args.output:
-        destination_dir = Path(args.output)
+        destination_dir = Path(args.output).resolve()
         destination_dir.mkdir(parents=True, exist_ok=True)
         destination = destination_dir / built.name
         shutil.copy2(built, destination)
@@ -208,32 +422,32 @@ def command_build(args: argparse.Namespace) -> None:
 
 
 def command_pack(args: argparse.Namespace) -> None:
-    config = load_config(args.config)
-    project_dir = args.config.resolve().parent
+    config_path = Path(args.config).resolve()
+    config = load_config(config_path)
+    project_dir = config_path.parent
     entries = payload_entries(config)
 
-    elf = Path(args.elf)
+    elf = Path(args.elf).resolve()
     if not elf.is_file():
         raise DistributionError(f"--elf is not a file: {elf}")
-    resolved_elf = elf.resolve()
     sources = {
         (project_dir / require_string(entry, "source", "payload")).resolve()
         for entry in entries
     }
-    if resolved_elf not in sources:
+    if elf not in sources:
         raise DistributionError(
             f"--elf is not one of the declared [[payload]].source files: {elf}"
         )
 
     mpack = resolve_tool(args.mpack, "MOCHIOS_MPACK", "mpack", "--mpack")
-    output = Path(args.output)
+    output = Path(args.output).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     run(
         [
             mpack,
             "project",
             "--config",
-            str(args.config),
+            str(config_path),
             "--output",
             str(output),
             "--force",
@@ -243,25 +457,39 @@ def command_pack(args: argparse.Namespace) -> None:
 
 
 def command_sign(args: argparse.Namespace) -> None:
+    input_path = Path(args.input).resolve()
+    certificate = Path(args.certificate).resolve()
+    key = Path(args.key).resolve()
+    output = Path(args.output).resolve()
     for name, value in [
-        ("--input", args.input),
-        ("--certificate", args.certificate),
-        ("--key", args.key),
+        ("--input", input_path),
+        ("--certificate", certificate),
+        ("--key", key),
     ]:
-        if not Path(value).is_file():
+        if not value.is_file():
             raise DistributionError(f"{name} is not a file: {value}")
+
+    try:
+        certificate_bytes = certificate.read_bytes()
+    except OSError as error:
+        raise DistributionError(f"failed to read {certificate}: {error}") from error
+    if is_test_certificate(certificate_bytes):
+        repository = None
+        if args.config:
+            repository = release_repository(load_config(Path(args.config).resolve()))
+        require_test_identity_allowed(repository, args.allow_test_identity)
+
     msign = resolve_tool(args.msign, "MOCHIOS_MSIGN", "msign", "--msign")
-    output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     command = [
         msign,
         "package",
         "sign",
-        str(args.input),
+        str(input_path),
         "--certificate",
-        str(args.certificate),
+        str(certificate),
         "--key",
-        str(args.key),
+        str(key),
         "--output",
         str(output),
     ]
@@ -271,45 +499,24 @@ def command_sign(args: argparse.Namespace) -> None:
 
 
 def command_verify(args: argparse.Namespace) -> None:
-    for name, value in [
-        ("--package", args.package),
-        ("--root-public-key", args.root_public_key),
-    ]:
-        if not Path(value).is_file():
-            raise DistributionError(f"{name} is not a file: {value}")
-    msign = resolve_tool(args.msign, "MOCHIOS_MSIGN", "msign", "--msign")
-    unix_time = args.unix_time
-    if unix_time is None:
-        source_date_epoch = os.environ.get("SOURCE_DATE_EPOCH")
-        if source_date_epoch:
-            try:
-                unix_time = int(source_date_epoch)
-            except ValueError as error:
-                raise DistributionError(
-                    f"SOURCE_DATE_EPOCH is not an integer: {source_date_epoch}"
-                ) from error
-        else:
-            unix_time = int(time.time())
-    run(
-        [
-            msign,
-            "package",
-            "verify",
-            str(args.package),
-            "--root-public-key",
-            str(args.root_public_key),
-            "--unix-time",
-            str(unix_time),
-        ]
+    verify_package(
+        Path(args.package).resolve(),
+        Path(args.root_public_key).resolve(),
+        args.msign,
+        args.unix_time,
     )
 
 
 def command_release(args: argparse.Namespace) -> None:
-    config = load_config(args.config)
-    package = Path(args.package)
+    config_path = Path(args.config).resolve()
+    config = load_config(config_path)
+    package = Path(args.package).resolve()
     if not package.is_file():
         raise DistributionError(f"--package is not a file: {package}")
-    require_mpkg(package, "--package")
+
+    entries = read_mpkg_entries(package)
+    manifest = read_mpkg_manifest(entries)
+    manifest_package = require_table(manifest, "package")
 
     package_table = require_table(config, "package")
     package_id = require_string(package_table, "id", "package")
@@ -317,6 +524,21 @@ def command_release(args: argparse.Namespace) -> None:
     version = require_string(package_table, "version", "package")
     architecture = require_string(package_table, "architecture", "package")
     abi = require_string(package_table, "abi", "package")
+
+    expected = {
+        "id": package_id,
+        "name": name,
+        "version": version,
+        "architecture": architecture,
+        "abi": abi,
+    }
+    for key, expected_value in expected.items():
+        actual_value = manifest_package.get(key)
+        if actual_value != expected_value:
+            raise DistributionError(
+                f"MPKG manifest package.{key} does not match the configuration: "
+                f"{actual_value!r} != {expected_value!r}"
+            )
 
     release = config.get("release", {})
     if not isinstance(release, dict):
@@ -332,70 +554,109 @@ def command_release(args: argparse.Namespace) -> None:
     tag_template = release.get("tag", "v{version}")
     if not isinstance(asset_template, str) or not isinstance(tag_template, str):
         raise DistributionError("release.asset and release.tag must be strings")
-    asset = expand(asset_template, values, "release.asset")
-    tag = expand(tag_template, values, "release.tag")
-    if (
-        not asset
-        or "/" in asset
-        or "\\" in asset
-        or asset in {".", ".."}
-        or not tag
-        or "/" in tag
-        or "\\" in tag
-    ):
-        raise DistributionError(f"invalid release asset or tag: {asset!r}, {tag!r}")
+    asset = validate_release_name("release.asset", expand(asset_template, values, "release.asset"))
+    tag = validate_release_name("release.tag", expand(tag_template, values, "release.tag"))
 
-    output = Path(args.output)
+    repository = args.repository or release_repository(config)
+    if repository is not None:
+        validate_repository(repository)
+
+    certificate = mpkg_certificate(entries)
+    test_identity = is_test_certificate(certificate)
+    if test_identity:
+        require_test_identity_allowed(repository, args.allow_test_identity)
+
+    if args.root_public_key:
+        verify_package(package, Path(args.root_public_key).resolve(), args.msign, args.unix_time)
+
+    output = Path(args.output).resolve()
     output.mkdir(parents=True, exist_ok=True)
     target = output / asset
-    if package.resolve() != target.resolve():
-        shutil.copyfile(package, target)
+    target_preexisting = target.exists()
+    if not (target_preexisting and package.samefile(target)):
+        atomic_copy(package, target)
 
-    digest = sha256_file(target)
-    size = target.stat().st_size
     checksum_path = output / f"{asset}.sha256"
-    checksum_path.write_text(
-        f"{digest}  {asset}\n", encoding="utf-8", newline="\n"
-    )
-
-    requires = sorted(
-        {
-            capability
-            for entry in payload_entries(config)
-            if entry.get("binary") is True
-            for capability in payload_capabilities(entry)
-        }
-    )
-    metadata: dict[str, Any] = {
-        "format": FORMAT_VERSION,
-        "package_id": package_id,
-        "name": name,
-        "version": version,
-        "architecture": architecture,
-        "abi": abi,
-        "sha256": digest,
-        "size": size,
-        "tag": tag,
-        "asset": asset,
-        "requires": requires,
-        "min_os_version": os.environ.get("MOCHIOS_MIN_OS_VERSION", "0.0.0"),
-    }
-    if isinstance(release.get("repository"), str) and release["repository"]:
-        metadata["repository"] = release["repository"]
-    if args.base_url:
-        base_url = args.base_url.rstrip("/")
-        metadata["download_url"] = f"{base_url}/{tag}/{asset}"
-        metadata["checksum_url"] = f"{base_url}/{tag}/{asset}.sha256"
-
     release_json = output / "release.json"
-    release_json.write_text(
-        json.dumps(metadata, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+    try:
+        digest = sha256_file(target)
+        size = target.stat().st_size
+        atomic_write(checksum_path, f"{digest}  {asset}\n".encode("utf-8"))
+
+        requires = sorted(
+            {
+                capability
+                for entry in payload_entries(config)
+                if entry.get("binary") is True
+                for capability in payload_capabilities(entry)
+            }
+        )
+        min_os_version = resolve_min_os_version(args.min_os_version, release)
+        metadata: dict[str, Any] = {
+            "format": FORMAT_VERSION,
+            "package_id": package_id,
+            "name": name,
+            "version": version,
+            "architecture": architecture,
+            "abi": abi,
+            "sha256": digest,
+            "size": size,
+            "tag": tag,
+            "asset": asset,
+            "requires": requires,
+            "min_os_version": min_os_version,
+            "test_identity": test_identity,
+        }
+        if repository is not None:
+            metadata["repository"] = repository
+        base_url = args.base_url or (
+            f"https://github.com/{repository}/releases/download"
+            if repository is not None
+            else None
+        )
+        if base_url:
+            base = base_url.rstrip("/")
+            metadata["download_url"] = f"{base}/{tag}/{asset}"
+            metadata["checksum_url"] = f"{base}/{tag}/{asset}.sha256"
+
+        release_json = output / "release.json"
+        atomic_write(
+            release_json,
+            (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode("utf-8"),
+        )
+    except BaseException:
+        if not target_preexisting:
+            target.unlink(missing_ok=True)
+        checksum_path.unlink(missing_ok=True)
+        release_json.unlink(missing_ok=True)
+        raise
     print(f"release asset: {target}")
     print(f"release checksum: {checksum_path}")
     print(f"release metadata: {release_json}")
+
+
+def resolve_min_os_version(explicit: str | None, release: Mapping[str, Any]) -> str:
+    if explicit:
+        value = explicit
+    elif isinstance(release.get("min_os_version"), str):
+        value = release["min_os_version"]
+    else:
+        value = DEFAULT_MIN_OS_VERSION
+    if not value or not _VERSION.fullmatch(value) or ".." in value:
+        raise DistributionError(f"min_os_version is invalid: {value!r}")
+    return value
+
+
+def _looks_like_path(value: str) -> bool:
+    if "\n" in value or "\r" in value:
+        return False
+    if value.startswith(("/", "./", "../", "~")) or re.match(
+        r"^[A-Za-z]:[\\/]", value
+    ):
+        return True
+    if value.lower().endswith(_PATH_SUFFIXES):
+        return True
+    return "=" not in value and ("/" in value or "\\" in value)
 
 
 def _materialize(
@@ -407,7 +668,12 @@ def _materialize(
 ) -> Path:
     if value:
         source = Path(value)
-        data = source.read_bytes() if source.is_file() else value.encode("utf-8")
+        if source.is_file():
+            data = source.read_bytes()
+        elif _looks_like_path(value):
+            raise DistributionError(f"test material file does not exist: {value}")
+        else:
+            data = value.encode("utf-8")
     else:
         if not fixture.is_file():
             raise DistributionError(f"test signing fixture not found: {fixture}")
@@ -456,64 +722,96 @@ def resolve_test_material(directory: Path) -> tuple[Path, Path, Path]:
         root / DEFAULT_ROOT_PUBLIC_KEY,
         decode_base64=False,
     )
+    signing_key.chmod(0o600)
     return certificate, signing_key, root_public_key
 
 
+def command_materialize_test_identity(args: argparse.Namespace) -> None:
+    directory = Path(args.output).resolve()
+    certificate, signing_key, root_public_key = resolve_test_material(directory)
+    assignments = [
+        f"MOCHIOS_TEST_CERTIFICATE={certificate}",
+        f"MOCHIOS_TEST_SIGNING_KEY={signing_key}",
+        f"MOCHIOS_TEST_ROOT_PUBLIC_KEY={root_public_key}",
+    ]
+    for assignment in assignments:
+        print(assignment)
+    if args.github_env:
+        with Path(args.github_env).open(
+            "a", encoding="utf-8", newline="\n"
+        ) as handle:
+            for assignment in assignments:
+                handle.write(assignment + "\n")
+
+
 def command_all(args: argparse.Namespace) -> None:
-    config = load_config(args.config)
-    project_dir = args.config.resolve().parent
-    output = Path(args.output)
+    config_path = Path(args.config).resolve()
+    config = load_config(config_path)
+    project_dir = config_path.parent
+    output = Path(args.output).resolve()
     output.mkdir(parents=True, exist_ok=True)
 
-    build_args = argparse.Namespace(config=args.config, sdk=args.sdk, output=None)
-    command_build(build_args)
-    build = require_table(config, "build")
-    elf = project_dir / require_string(build, "output", "build")
-
-    unsigned = output / "unsigned.mpkg"
-    signed = output / "signed.mpkg"
-    command_pack(
-        argparse.Namespace(
-            config=args.config,
-            elf=str(elf),
-            output=str(unsigned),
-            mpack=args.mpack,
+    work_dir = output / ".mochipkg-work"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    unsigned = work_dir / "unsigned.mpkg"
+    signed = work_dir / "signed.mpkg"
+    try:
+        command_build(
+            argparse.Namespace(config=config_path, sdk=args.sdk, output=None)
         )
-    )
+        build = require_table(config, "build")
+        elf = project_dir / require_string(build, "output", "build")
 
-    with tempfile.TemporaryDirectory(prefix="mochipkg-signing-") as material_dir:
-        certificate, signing_key, root_public_key = resolve_test_material(
-            Path(material_dir)
-        )
-        command_sign(
+        command_pack(
             argparse.Namespace(
-                input=unsigned,
-                certificate=certificate,
-                key=signing_key,
-                output=signed,
-                msign=args.msign,
-                unix_time=args.unix_time,
+                config=config_path,
+                elf=str(elf),
+                output=str(unsigned),
+                mpack=args.mpack,
             )
         )
-        command_verify(
+
+        with tempfile.TemporaryDirectory(prefix="mochipkg-signing-") as material_dir:
+            certificate, signing_key, root_public_key = resolve_test_material(
+                Path(material_dir)
+            )
+            command_sign(
+                argparse.Namespace(
+                    input=unsigned,
+                    certificate=certificate,
+                    key=signing_key,
+                    output=signed,
+                    msign=args.msign,
+                    unix_time=args.unix_time,
+                    config=config_path,
+                    allow_test_identity=False,
+                )
+            )
+            command_verify(
+                argparse.Namespace(
+                    package=signed,
+                    root_public_key=root_public_key,
+                    msign=args.msign,
+                    unix_time=args.unix_time,
+                )
+            )
+
+        command_release(
             argparse.Namespace(
+                config=config_path,
                 package=signed,
-                root_public_key=root_public_key,
-                msign=args.msign,
-                unix_time=args.unix_time,
+                output=output,
+                base_url=args.base_url,
+                repository=args.repository,
+                allow_test_identity=False,
+                min_os_version=args.min_os_version,
+                root_public_key=None,
+                unix_time=None,
+                msign=None,
             )
         )
-
-    command_release(
-        argparse.Namespace(
-            config=args.config,
-            package=signed,
-            output=output,
-            base_url=args.base_url,
-        )
-    )
-    unsigned.unlink(missing_ok=True)
-    signed.unlink(missing_ok=True)
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -542,6 +840,8 @@ def build_parser() -> argparse.ArgumentParser:
     sign.add_argument("--key", type=Path, required=True)
     sign.add_argument("--output", type=Path, required=True)
     sign.add_argument("--msign")
+    sign.add_argument("--config", type=Path, help="project configuration for test-identity checks")
+    sign.add_argument("--allow-test-identity", action="store_true")
     sign.add_argument("--unix-time", type=int)
     sign.set_defaults(handler=command_sign)
 
@@ -557,7 +857,21 @@ def build_parser() -> argparse.ArgumentParser:
     release.add_argument("--package", type=Path, required=True)
     release.add_argument("--output", type=Path, required=True)
     release.add_argument("--base-url")
+    release.add_argument("--repository", help="distribution repository (owner/repository)")
+    release.add_argument("--allow-test-identity", action="store_true")
+    release.add_argument("--min-os-version")
+    release.add_argument("--root-public-key")
+    release.add_argument("--unix-time", type=int)
+    release.add_argument("--msign")
     release.set_defaults(handler=command_release)
+
+    materialize = subcommands.add_parser(
+        "materialize-test-identity",
+        help="write the test certificate, key and Root public key to files",
+    )
+    materialize.add_argument("--output", type=Path, required=True)
+    materialize.add_argument("--github-env", type=Path)
+    materialize.set_defaults(handler=command_materialize_test_identity)
 
     all_command = subcommands.add_parser("all", help="build, pack, sign, verify and release")
     all_command.add_argument("--config", type=Path, required=True)
@@ -567,6 +881,8 @@ def build_parser() -> argparse.ArgumentParser:
     all_command.add_argument("--msign")
     all_command.add_argument("--unix-time", type=int)
     all_command.add_argument("--base-url")
+    all_command.add_argument("--repository")
+    all_command.add_argument("--min-os-version")
     all_command.set_defaults(handler=command_all)
 
     return parser

@@ -13,7 +13,7 @@ on:
       - package-test-v*
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: package-distribution-${{ github.ref }}
@@ -28,41 +28,41 @@ jobs:
   package:
     name: Pack, sign and verify
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout manifest repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Configure Git authentication
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Resolve devkit revision
+        id: devkit
         run: |
           set -euo pipefail
-          if [ -n "${GITHUB_TOKEN:-}" ]; then
-            authorization="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 -w0)"
-            git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic ${authorization}"
-          fi
-
-      - name: Checkout devkit at the recorded gitlink
-        run: |
-          set -euo pipefail
-
           if [ -f tools/devkit/Cargo.toml ]; then
-            echo "tools/devkit is already checked out"
+            echo "present=true" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
-
           gitlink="$(git ls-tree HEAD tools/devkit | awk '{print $3}')"
           if [ -z "${gitlink}" ]; then
             echo "tools/devkit is not recorded in this commit" >&2
             exit 1
           fi
-
+          echo "present=false" >> "${GITHUB_OUTPUT}"
+          echo "revision=${gitlink}" >> "${GITHUB_OUTPUT}"
           rm -rf tools/devkit
-          git clone --no-checkout "https://github.com/${DEVKIT_REPOSITORY}.git" tools/devkit
-          git -C tools/devkit -c advice.detachedHead=false checkout --detach "${gitlink}"
+
+      - name: Checkout devkit
+        if: steps.devkit.outputs.present == 'false'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DEVKIT_REPOSITORY }}
+          ref: ${{ steps.devkit.outputs.revision }}
+          path: tools/devkit
+          persist-credentials: false
 
       - name: Install Rust toolchain
         run: |
@@ -107,56 +107,9 @@ jobs:
           MOCHIOS_TEST_ROOT_PUBLIC_KEY: ${{ secrets.MOCHIOS_TEST_ROOT_PUBLIC_KEY }}
         run: |
           set -euo pipefail
-          material="${RUNNER_TEMP}/test-material"
-          mkdir -p "${material}"
-
-          materialize_text() {
-            value="$1"
-            fixture="$2"
-            destination="$3"
-            if [ -n "${value}" ] && [ -f "${value}" ]; then
-              cp "${value}" "${destination}"
-            elif [ -n "${value}" ]; then
-              printf '%s\n' "${value}" > "${destination}"
-            else
-              cp "${fixture}" "${destination}"
-            fi
-            test -s "${destination}"
-          }
-
-          materialize_certificate() {
-            value="$1"
-            destination="$2"
-            source="${RUNNER_TEMP}/certificate.input"
-            if [ -n "${value}" ] && [ -f "${value}" ]; then
-              source="${value}"
-            elif [ -n "${value}" ]; then
-              printf '%s' "${value}" > "${source}"
-            else
-              source="tools/devkit/fixtures/development/developer.cert.b64"
-            fi
-            if [ "$(head -c 4 "${source}")" = "MCER" ]; then
-              cp "${source}" "${destination}"
-            else
-              tr -d '\r' < "${source}" | base64 --decode > "${destination}"
-            fi
-            test -s "${destination}"
-          }
-
-          materialize_certificate "${MOCHIOS_TEST_CERTIFICATE:-}" \
-            "${material}/developer.cert"
-          materialize_text "${MOCHIOS_TEST_SIGNING_KEY:-}" \
-            tools/devkit/fixtures/development/developer.key \
-            "${material}/developer.key"
-          materialize_text "${MOCHIOS_TEST_ROOT_PUBLIC_KEY:-}" \
-            tools/devkit/fixtures/development/root.pub \
-            "${material}/root.pub"
-
-          {
-            echo "MOCHIOS_TEST_CERTIFICATE=${material}/developer.cert"
-            echo "MOCHIOS_TEST_SIGNING_KEY=${material}/developer.key"
-            echo "MOCHIOS_TEST_ROOT_PUBLIC_KEY=${material}/root.pub"
-          } >> "${GITHUB_ENV}"
+          python3 scripts/distribution/mochipkg.py materialize-test-identity \
+            --output "${RUNNER_TEMP}/test-material" \
+            --github-env "${GITHUB_ENV}"
 
       - name: Build CI smoke payload
         run: |
@@ -179,6 +132,7 @@ jobs:
             --input dist/ci-smoke-unsigned.mpkg \
             --certificate "${MOCHIOS_TEST_CERTIFICATE}" \
             --key "${MOCHIOS_TEST_SIGNING_KEY}" \
+            --config "${PACKAGE_CONFIG}" \
             --output dist/ci-smoke-signed.mpkg
 
           python3 scripts/distribution/mochipkg.py verify \
@@ -189,7 +143,7 @@ jobs:
             --config "${PACKAGE_CONFIG}" \
             --package dist/ci-smoke-signed.mpkg \
             --output dist/release \
-            --base-url "https://github.com/${DISTRIBUTION_REPOSITORY}/releases/download"
+            --repository "${DISTRIBUTION_REPOSITORY}"
 
       - name: Upload distribution artifact
         uses: actions/upload-artifact@v4
@@ -199,10 +153,26 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  publish:
+    name: Publish test release
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download distribution artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: mochios-package-distribution
+          path: dist/release
+
       - name: Publish to test distribution repository
-        if: startsWith(github.ref, 'refs/tags/') || inputs.publish
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          # Cross-repository publishing needs a token with access to the test
+          # distribution repository; the default token only covers this one.
+          GH_TOKEN: ${{ secrets.DISTRIBUTION_TOKEN || github.token }}
         run: |
           set -euo pipefail
 

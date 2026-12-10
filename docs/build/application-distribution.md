@@ -61,19 +61,24 @@ source = "hello"
 path = "/bin/hello"
 mode = "0755"
 binary = true
+kind = "application"         # optional: application (default), library or service
 requires = ["process.basic"]
 
 [release]
 repository = "mochiOS/app-distribution-test"
 tag = "v{version}"
 asset = "{id}-{version}-{architecture}.mpkg"
+min_os_version = "26.0.0"     # optional, default "0.0.0"
 ```
 
 The project format is validated strictly. Unknown keys, a missing or duplicate
-payload path, a payload source that is not an existing regular file, a mode
-outside `0o001`-`0o777`, a relative payload path, a path outside the install
-roots, a path that is both a file and a directory, and `requires` without
-`binary = true` are all rejected.
+payload path, a payload source that is not an existing regular file (or that
+escapes the project directory through a symlink), a mode outside
+`0o001`-`0o777`, a relative payload path, a path outside the install roots, a
+path that is both a file and a directory, `requires`/`kind` without
+`binary = true`, and an unknown `binary` kind are all rejected. Payload files
+are hashed before staging and re-hashed after copying; a changed file aborts the
+package.
 
 Payload mapping follows the signed manifest rules in `docs/mpkg.md`:
 
@@ -87,9 +92,11 @@ Payload mapping follows the signed manifest rules in `docs/mpkg.md`:
 The first payload with `binary = true` becomes `[application].entry`; an
 `appicon.png` payload is also recorded as `[application].icon`. Every payload
 with `binary = true` is emitted as a `[[binary]]` entry carrying its `requires`
-list.
+list and its `kind` (`application` by default, or `library`/`service`).
 
 ### Local CLI
+
+The distribution helper requires Python 3.11 or newer.
 
 ```sh
 mpack project --config mochios-package.toml --output dist/hello-unsigned.mpkg
@@ -98,7 +105,8 @@ python3 scripts/distribution/mochipkg.py build  --config mochios-package.toml --
 python3 scripts/distribution/mochipkg.py pack   --config mochios-package.toml \
   --elf hello --output dist/hello-unsigned.mpkg
 python3 scripts/distribution/mochipkg.py sign   --input dist/hello-unsigned.mpkg \
-  --certificate developer.cert --key developer.key --output dist/hello-signed.mpkg
+  --certificate developer.cert --key developer.key \
+  --config mochios-package.toml --output dist/hello-signed.mpkg
 python3 scripts/distribution/mochipkg.py verify --package dist/hello-signed.mpkg \
   --root-public-key root.pub
 python3 scripts/distribution/mochipkg.py release --config mochios-package.toml \
@@ -119,33 +127,47 @@ is omitted, because `msign` requires an explicit verification time.
 release.json
 ```
 
-`release.json` uses `format = 1` and records the package metadata, SHA-256,
-size, tag, asset name, required capabilities and `min_os_version`
-(`MOCHIOS_MIN_OS_VERSION`, default `0.0.0`). When `--base-url` is given, the
-download and checksum URLs are included.
+Before writing anything, `release` parses the MPKG header and ustar stream and
+requires the embedded `[package]` `id`, `name`, `version`, `architecture` and
+`abi` to match `mochios-package.toml`. `release.json` uses `format = 1` and
+records the package metadata, SHA-256, size, tag, asset name, required
+capabilities, `min_os_version` and `test_identity`. `min_os_version` comes from
+`--min-os-version`, then `[release].min_os_version`, then `0.0.0`. The
+distribution repository comes from `--repository` and falls back to
+`[release].repository`; when set, `release.json` records it and derives the
+download/checksum URLs (`--base-url` can override the URL prefix). The three
+output files are written through temporary files and renamed into place.
+
+The public development identity may only be used when the repository ends in
+`-test`; `--allow-test-identity` is required otherwise. `sign` performs the same
+check using `--config`, and `release.json` records the result as
+`test_identity`.
 
 ### CI workflow
 
 `.github/workflows/package-distribution.yml` runs on `workflow_dispatch` and on
-`package-test-v*` tags. It builds `mpack` and `msign` from `tools/devkit`, runs
-the `mpack` tests, compiles the small host smoke payload in
+`package-test-v*` tags. The `package` job checks out `tools/devkit` at the
+recorded gitlink with `persist-credentials: false`, builds `mpack` and `msign`,
+runs the `mpack` tests, compiles the small host smoke payload in
 `scripts/distribution/ci/`, and then packs, signs, verifies and prepares the
 release asset set with `mochipkg.py`. The asset set is uploaded as a workflow
-artifact.
+artifact. The job has `contents: read`.
 
 Signing material defaults to the public development fixture in
 `tools/devkit/fixtures/development/`. `MOCHIOS_TEST_CERTIFICATE`,
 `MOCHIOS_TEST_SIGNING_KEY` and `MOCHIOS_TEST_ROOT_PUBLIC_KEY` override it and may
-be either an existing file path or the literal file contents. These are test
+be either an existing file path or the literal file contents. The
+`materialize-test-identity` subcommand writes the material and is the single
+implementation used by both the workflow and local runs. These are test
 identities only; the workflow never requests or uses a production key.
 
-Publishing uses the GitHub Release API with `GITHUB_TOKEN` and the workflow's
-explicit `contents: write` permission. It targets `mochiOS/app-distribution-test`
-by default and can be overridden with the `DISTRIBUTION_REPOSITORY` repository
-variable. Publishing runs on tag pushes or when the `publish` dispatch input is
-enabled. If the repository does not exist or the token cannot access it, the
-publish step fails explicitly; a successful signature verification is never
-reported as a successful publication.
+The separate `publish` job runs on tag pushes or when the `publish` dispatch
+input is enabled. It has `contents: write`, receives `GH_TOKEN` only for the
+publish step, and uses the GitHub Release API. It targets
+`mochiOS/app-distribution-test` by default and can be overridden with the
+`DISTRIBUTION_REPOSITORY` repository variable. If the repository does not exist
+or the token cannot access it, the publish step fails explicitly; a successful
+signature verification is never reported as a successful publication.
 
 ### Not provided yet
 

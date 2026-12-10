@@ -76,7 +76,7 @@ install -m 0644 "$root/build/ime/ja.mime.sha256" "$stage_new/system/libraries/im
 
 install -m 0755 "$root/out/cache/newlib/hello/hello.elf" "$stage_new/system/bin/hello"
 for program in rust-std-demo msh; do install -m 0755 "$bin/$program" "$stage_new/system/bin/$program"; done
-coreutils=(sudo echo ls pwd true false cat touch rm id useradd userdel userlist mpk net gcc os-test test_gui test_desktop)
+coreutils=(sudo echo ls pwd true false cat touch rm id useradd userdel userlist mpk net gcc os-test test_gui test_desktop pkg)
 grep -qx 'KERNEL_PERFORMANCE_INSTRUMENTATION=y' "$config" && coreutils+=(mperf) || true
 grep -qx 'USER_BUILD_SELFTESTS=y' "$config" && coreutils+=(selftest-capability selftest-process selftest-ext2-write selftest-system-layout) || true
 for program in "${coreutils[@]}"; do install -m 0755 "$bin/$program" "$stage_new/system/bin/$program"; done
@@ -85,7 +85,9 @@ if grep -qx 'USER_INSTALL_DEVELOPER_TOOLS=y' "$config"; then
     python3 "$root/scripts/mmake/stage-development-tools.py" "$stage_new" \
         --sdk "$root/out/cache/newlib/sdk" \
         --llvm "$root/out/cache/llvm/build-target" \
-        --rust-tools "$bin"
+        --rust-tools "$bin" \
+        --samples "$root/tools/devkit/samples" \
+        --test-identity "$root/tools/devkit/fixtures/development"
     vim_stage=$root/out/cache/vim/release/stage/system
     test -s "$root/out/cache/vim/release/.ready"
     printf '%s  %s\n' "$(cat "$root/out/cache/vim/release/.ready")" "$vim_stage/bin/vim" | sha256sum -c -

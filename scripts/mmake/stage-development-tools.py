@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Install supplied native tools and SDK inputs; never build or regenerate them."""
 import argparse
+import base64
+import binascii
 import hashlib
 import os
 from pathlib import Path
@@ -11,6 +13,29 @@ import tomllib
 
 
 TOOLS = ("clang", "ld.lld", "ld", "msign")
+SAMPLE_DIRECTORY = Path("samples")
+IDENTITY_DIRECTORY = Path("test-identity")
+TEST_IDENTITY_README = """\
+# Development test identity
+
+This is the public development signing fixture from
+`tools/devkit/fixtures/development`. It provides no production identity or
+security boundary. Never configure a production image to trust `root.pub`.
+
+- `developer.cert`: canonical Developer Certificate (raw bytes)
+- `developer.key`: matching Ed25519 private key
+- `root.pub`: development Root public key, for local verification only
+
+Import the identity into a private signing store, then sign an unsigned MPKG:
+
+    msign identity import test-dev \\
+      --certificate /system/developer/test-identity/developer.cert \\
+      --key /system/developer/test-identity/developer.key
+    msign package sign-auto /tmp/Example.mpkg --identity test-dev
+
+`msign identity import` verifies that the private key matches the certificate.
+The fixture keys are public test material, not production trust roots.
+"""
 # Explicit requirements of the native compiler pipeline verified from msh.
 # This package has its own identity; no trusted shell/prompt role is assigned.
 CAPABILITIES = (
@@ -73,6 +98,61 @@ def headers(source: Path, destination: Path) -> dict[Path, Path]:
     return result
 
 
+def tree_files(source: Path, destination: Path, kind: str) -> dict[Path, Path]:
+    """Collect a checked-in sample tree without following links."""
+    if not source.is_dir():
+        raise ValueError(f"required {kind} directory is missing: {source}")
+    result = {}
+    for path in sorted(source.rglob("*")):
+        if path.is_symlink():
+            raise ValueError(f"{kind} input must not be a symbolic link: {path}")
+        if path.is_file():
+            result[destination / path.relative_to(source)] = path
+        elif not path.is_dir():
+            raise ValueError(f"unsupported {kind} input: {path}")
+    if not result:
+        raise ValueError(f"{kind} directory is empty: {source}")
+    return result
+
+
+def decoded_base64(path: Path, description: str) -> bytes:
+    encoded = "".join(required(path).read_text(encoding="ascii").split())
+    try:
+        return base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as error:
+        raise ValueError(f"{description} is not valid base64: {error}") from error
+
+
+def test_identity_files(source: Path) -> dict[Path, Path | bytes]:
+    """Stage the public development identity for in-guest signing tests."""
+    if not source.is_dir():
+        raise ValueError(f"required test identity directory is missing: {source}")
+    certificate = decoded_base64(source / "developer.cert.b64", "test identity certificate")
+    key = decoded_base64(source / "developer.key", "test identity key")
+    if len(key) != 32:
+        raise ValueError("test identity key must contain 32 bytes")
+    if len(certificate) < 144 + 64 or certificate[:4] != b"MCER":
+        raise ValueError("test identity certificate is not a Developer Certificate v1")
+    version, header_length, total_length = struct.unpack_from("<HHI", certificate, 4)
+    if version != 1 or header_length != 144 or total_length != len(certificate):
+        raise ValueError("test identity certificate has an inconsistent header")
+    return {
+        IDENTITY_DIRECTORY / "developer.cert": certificate,
+        IDENTITY_DIRECTORY / "developer.key": required(source / "developer.key"),
+        IDENTITY_DIRECTORY / "root.pub": required(source / "root.pub"),
+        IDENTITY_DIRECTORY / "readme.md": TEST_IDENTITY_README.encode(),
+    }
+
+
+def staged_mode(relative: Path) -> int:
+    """Private keys stay owner-only; command and script entry points stay executable."""
+    if relative.suffix == ".key":
+        return 0o600
+    if relative.parent == Path("bin") or relative.suffix == ".sh":
+        return 0o755
+    return 0o644
+
+
 def package_manifest(prefix: Path) -> str:
     """Bind the actual staged tools, without changing the supplied SDK metadata."""
     lines = [
@@ -99,7 +179,14 @@ def package_manifest(prefix: Path) -> str:
     return "\n".join(lines) + "\n"
 
 
-def stage_tools(stage: Path, sdk: Path, llvm: Path, rust_tools: Path) -> None:
+def stage_tools(
+    stage: Path,
+    sdk: Path,
+    llvm: Path,
+    rust_tools: Path,
+    samples: Path | None = None,
+    test_identity: Path | None = None,
+) -> None:
     manifest = sdk / "manifest.toml"
     metadata = tomllib.loads(manifest.read_text()) if manifest.exists() else {}
     if metadata.get("architecture", "x86_64") != "x86_64":
@@ -121,6 +208,10 @@ def stage_tools(stage: Path, sdk: Path, llvm: Path, rust_tools: Path) -> None:
         "ld": rust_tools / "ld", "msign": rust_tools / "msign",
     }.items():
         inputs[Path("bin") / name] = executable(source)
+    if samples is not None:
+        inputs.update(tree_files(samples, SAMPLE_DIRECTORY, "sample"))
+    if test_identity is not None:
+        inputs.update(test_identity_files(test_identity))
 
     destination = stage / "system/developer"
     package = stage / "system/packages/development-tools"
@@ -142,8 +233,11 @@ def stage_tools(stage: Path, sdk: Path, llvm: Path, rust_tools: Path) -> None:
             for relative, source in inputs.items():
                 target = pending / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(source, target)
-                target.chmod(0o755 if relative.parent == Path("bin") else 0o644)
+                if isinstance(source, bytes):
+                    target.write_bytes(source)
+                else:
+                    shutil.copyfile(source, target)
+                target.chmod(staged_mode(relative))
             for directory in (pending, *(p for p in pending.rglob("*") if p.is_dir())):
                 directory.chmod(0o755)
             pending_package = Path(temporary) / "package"
@@ -174,9 +268,14 @@ def main() -> None:
     parser.add_argument("--sdk", required=True, type=Path)
     parser.add_argument("--llvm", required=True, type=Path)
     parser.add_argument("--rust-tools", required=True, type=Path)
+    parser.add_argument("--samples", type=Path)
+    parser.add_argument("--test-identity", type=Path)
     options = parser.parse_args()
     try:
-        stage_tools(options.stage, options.sdk, options.llvm, options.rust_tools)
+        stage_tools(
+            options.stage, options.sdk, options.llvm, options.rust_tools,
+            samples=options.samples, test_identity=options.test_identity,
+        )
     except (OSError, ValueError) as error:
         parser.exit(1, f"development tools: {error}\n")
 

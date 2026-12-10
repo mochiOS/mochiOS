@@ -76,7 +76,7 @@ asset = "{id}-{version}-{architecture}.mpkg"
 - `[[payload]].path` は絶対パス。`package.service` が許可する `/bin/`、`/libraries/`、
   `/binary/services/`、`/binary/resources/`、`/applications/` の範囲に限る。
 - `binary = true` のpayloadは `[[binary]]` としても宣言し、`requires` をCapability要求にする。
-- `mode` は `0o000`〜`0o777`。setuid、setgid、stickyは扱わない。
+- `mode` は `0o001`〜`0o777`（`0o000` は署名側で拒否される）。setuid、setgid、stickyは扱わない。
 - `package.id` は小文字の逆domain形式。
 - `[release]` は `pkg` の検索・導入対象の識別子と配布物名を決める。`pkg` はこのファイルを読まない。
 

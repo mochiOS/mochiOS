@@ -111,6 +111,7 @@ KVMは起動していません。この新packageのidentity・grantで4ツー�
 | `fixtures/development/developer.cert.b64`（base64を復号） | `/system/developer/test-identity/developer.cert` | 0644 |
 | `fixtures/development/developer.key` | `/system/developer/test-identity/developer.key` | 0600 |
 | `fixtures/development/root.pub` | `/system/developer/test-identity/root.pub` | 0644 |
+| `fixtures/development/issuer.pub` | `/system/developer/test-identity/issuer.pub` | 0644 |
 | 上記の説明 | `/system/developer/test-identity/readme.md` | 0644 |
 
 `test-identity`は開発イメージと試験専用です。fixtureの`root.key`と`issuer.key`は
@@ -170,7 +171,8 @@ msign package sign-auto /tmp/Example.mpkg --identity test-dev
 - C++ SDK（libc++ / libc++abi / libunwind）の配置は未対応です。
 - `test-identity`は開発用の公開鍵・秘密鍵であり、製品の信頼境界ではありません。
 - `msign package verify --root-public-key`は現行実装では証明書のissuer公開鍵を要求します。
-  issuer鍵はゲストへ配置していないため、署名済みMPKGのゲスト内検証手順は未整備です。
+  ゲストには`test-identity/issuer.pub`を配置するため、この試験用identityで署名したMPKGの
+  検証は可能です。`root.pub`はRoot鍵であり、Developer Certificateの直接検証には使えません。
 
 `scripts/mmake/stage-development-tools.py`の構文確認と、既存の`development_tools_stage.py`
 （`stage_tools`の4引数呼び出し）で後方互換性を確認しています。イメージビルドとVM実行は

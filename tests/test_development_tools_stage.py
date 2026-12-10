@@ -86,6 +86,9 @@ class DevelopmentToolsStaging(unittest.TestCase):
         root = identity / "root.pub"
         self.assertEqual(root.read_bytes(), (FIXTURES / "root.pub").read_bytes())
         self.assertEqual(root.stat().st_mode & 0o777, 0o644)
+        issuer = identity / "issuer.pub"
+        self.assertEqual(issuer.read_bytes(), (FIXTURES / "issuer.pub").read_bytes())
+        self.assertEqual(issuer.stat().st_mode & 0o777, 0o644)
         self.assertEqual((identity / "readme.md").stat().st_mode & 0o777, 0o644)
         self.assertFalse((identity / "root.key").exists())
         self.assertFalse((identity / "issuer.key").exists())

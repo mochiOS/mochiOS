@@ -25,6 +25,8 @@ security boundary. Never configure a production image to trust `root.pub`.
 - `developer.cert`: canonical Developer Certificate (raw bytes)
 - `developer.key`: matching Ed25519 private key
 - `root.pub`: development Root public key, for local verification only
+- `issuer.pub`: development DeveloperCA Issuer public key, accepted by
+  `msign package verify --root-public-key` for locally signed test packages
 
 Import the identity into a private signing store, then sign an unsigned MPKG:
 
@@ -140,6 +142,7 @@ def test_identity_files(source: Path) -> dict[Path, Path | bytes]:
         IDENTITY_DIRECTORY / "developer.cert": certificate,
         IDENTITY_DIRECTORY / "developer.key": required(source / "developer.key"),
         IDENTITY_DIRECTORY / "root.pub": required(source / "root.pub"),
+        IDENTITY_DIRECTORY / "issuer.pub": required(source / "issuer.pub"),
         IDENTITY_DIRECTORY / "readme.md": TEST_IDENTITY_README.encode(),
     }
 

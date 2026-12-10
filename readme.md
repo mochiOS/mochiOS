@@ -37,7 +37,21 @@ Learn more at [developer.mochios.org](https://developer.mochios.org).
 
 ## Build
 
-mochiOS uses `repo` to manage its source tree.
+Build the developer-preview image from an empty directory on x86-64 Ubuntu 24.04.
+Run these commands as a regular user with Git and sudo:
+
+```sh
+git clone https://github.com/mochiOS/mochiOS.git
+bash mochiOS/scripts/dev/build-image.sh --install-host-tools
+```
+
+The script checks out the project commits recorded by the OS, verifies the
+released SDK and library bundles, and builds the image with Terra enabled.
+The resulting disk is `mochiOS/out/images/system/disk.img`. To exercise
+desktop login in a disposable VM, add `--test-account` on the first build.
+It enables the existing development account with automatic login.
+
+### Host tools and existing workspaces
 
 The supported build host is Ubuntu 24.04. Install the host tools used by the
 build and QEMU runner:
@@ -74,17 +88,13 @@ Verify that `x86_64-elf-gcc`, `x86_64-elf-ar`, `x86_64-elf-ranlib`,
 git clone https://github.com/mochiOS/mochiOS.git
 cd mochiOS
 
-repo init -u https://github.com/mochiOS/mochiOS.git -m default.xml
-repo sync --current-branch --no-clone-bundle --no-tags
-bash scripts/dev/fetch-cargo-dependencies.sh
-cargo install --locked --path tools/mmake
-mmake image
+bash scripts/dev/build-image.sh
 ```
 
 The bootable raw disk image is written to `out/images/system/disk.img`.
 MDP prepares the locked SDK and System libraries during the image build. See
 [Locked dependency inputs](docs/development/mdp-and-mdev.md#sdk-inputs)
-for the trial WebKit archive and the MDP cache. For an isolated
+for the published WebKit inputs and the MDP cache. For an isolated
 developer-preview build, use the development signing settings from
 `scripts/ci/build.sh` in the local `.config` before building.
 

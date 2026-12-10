@@ -37,12 +37,23 @@ echo "[fetch] ${sysroot_manifest}"
   cargo fetch --locked --manifest-path "${sysroot_manifest}"
 )
 
+fetch_project() (
+  local manifest="$1" resolution
+  resolution=$(mktemp -d)
+  trap 'rm -rf -- "$resolution"' EXIT
+  if [[ -f "$(dirname "$manifest")/Cargo.lock" ]]; then
+    cp "$(dirname "$manifest")/Cargo.lock" "$resolution/Cargo.lock"
+  fi
+  # Fetch with the workspace patches while keeping each producer's own lock intact.
+  CARGO_RESOLVER_LOCKFILE_PATH="$resolution/Cargo.lock" cargo fetch "${cargo_patches[@]}" --manifest-path "$manifest"
+)
+
 for manifest in \
   libraries/viewkit/Cargo.toml \
   applications/file/Cargo.toml
 do
   echo "[fetch] ${manifest}"
-  cargo fetch "${cargo_patches[@]}" --manifest-path "${manifest}"
+  fetch_project "${manifest}"
 done
 
 while IFS= read -r directory; do
@@ -58,7 +69,7 @@ while IFS= read -r directory; do
   manifest="${directory}/Cargo.toml"
   if [ -f "${manifest}" ]; then
     echo "[fetch] ${manifest}"
-    cargo fetch "${cargo_patches[@]}" --manifest-path "${manifest}"
+    fetch_project "${manifest}"
   fi
 done < <(
   find . \
@@ -66,6 +77,8 @@ done < <(
     -type f \
     -not -path './.repo/*' \
     -not -path './libraries/rust/*' \
+    -not -path './libraries/ports/*' \
+    -not -path './.mdp/*' \
     -not -path '*/.git/*' \
     -not -path '*/out/*' \
     -not -path '*/target/*' \

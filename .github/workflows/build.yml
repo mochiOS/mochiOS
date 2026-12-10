@@ -104,7 +104,12 @@ jobs:
           rustc --version
           cargo --version
 
-      - name: Initialize repo workspace
+      - name: Check out pinned OS sources
+        if: github.event_name != 'repository_dispatch'
+        run: python3 scripts/dev/sync-image-sources.py
+
+      - name: Initialize repo workspace for a dependency update
+        if: github.event_name == 'repository_dispatch'
         run: |
           set -euo pipefail
           
@@ -203,7 +208,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mochios-host-tests
-          path: out/tests/host/
+          path: out/reports/tests/host/
           if-no-files-found: warn
           retention-days: 14
 
@@ -258,7 +263,7 @@ jobs:
           # This workflow currently builds only the x86_64 image/BOOTX64.EFI.
           architecture=x86_64
           bash scripts/ci/package-initial-install.sh \
-            out/artifacts/disk.img version.toml release-artifact \
+            out/images/system/disk.img version.toml release-artifact \
             "${RELEASE}" "${BUILD}"
 
           {
@@ -288,11 +293,11 @@ jobs:
           architecture=x86_64
 
           mmake normal-update-payload
-          test -s out/mmake/image/mochios-update.moupdate
+          test -s out/build/os/image/mochios-update.moupdate
 
           rm -rf normal-update-artifact
           mkdir -p normal-update-artifact
-          cp out/mmake/image/mochios-update.moupdate \
+          cp out/build/os/image/mochios-update.moupdate \
             normal-update-artifact/mochios-update.moupdate
 
           (
@@ -314,7 +319,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mochios-${{ steps.build.outputs.release }}-${{ steps.build.outputs.codename }}-build-${{ steps.build.outputs.build }}-development
-          path: out/artifacts/
+          path: out/images/system/
           if-no-files-found: error
           retention-days: 14
           overwrite: true

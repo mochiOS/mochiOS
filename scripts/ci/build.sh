@@ -113,6 +113,7 @@ if [[ "${CHANNEL}" == "developer-preview" ]]; then
         'DEVELOPMENT_SYSTEM_SIGNATURES=y' \
         'REQUIRE_UEFI_SECURE_BOOT=y' \
         'DEVELOPMENT_UEFI_SIGNING=y' \
+        'APPLICATION_TERRA_BUILTIN=y' \
         > "${ROOT_DIR}/.config"
 else
     echo "[signing] require production keys"

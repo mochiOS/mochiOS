@@ -18495,3 +18495,19 @@ path = "core"
 hash = "5de6eae94f6c212d3ad63d8ed0db8b2976a0752d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Merge first-write, usercopy and run queue improvements"
+
+[[entries]]
+date = "2026-12-10T12:34:09.119367797+09:00"
+snapshot = "243484d69a62b70576394493"
+path = "applications/terra"
+hash = "85bc109fda9d9602294b24b6018b7a281a17b972"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Align native probe ABI negotiation and verify Web process termination"
+
+[[entries]]
+date = "2026-12-10T13:04:11.500809871+09:00"
+snapshot = "b61cab505978732937cea73e"
+path = "services"
+hash = "0004802d009584c9e7db414687264053e050365c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Update host authorization fixtures for the current kernel and PCI resolver"

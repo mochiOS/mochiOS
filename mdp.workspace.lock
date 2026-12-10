@@ -15,42 +15,272 @@
         ],
         "root": "sdk",
         "verify": {
-          "sdk.json": "b3900d640068a49f481e1f010969dd85e010463fddf318ab0ec6b6644662dbf3"
+          "sdk.json": "094a8db488adf6c4b3b0736ca28d2bc8a320eafc5d2ab6d38929adfc9aea061d"
         }
       },
-      "sha256": "7a2c080e51991b5a9b3aad6aa2e9b5a2e6f4b1bf44082bb3ca61a2397ec2361b",
+      "sha256": "2d11dd990cc62468f26a612e397459df0b99841161060022d6d646525f30025e",
       "target": "x86_64-unknown-mochios",
-      "url": "https://github.com/mochiOS/devkit/releases/download/sdk-27.0-dp.1-shared.10/x86_64-mochios-sdk-27.0-dp.1-shared.10.tar.gz",
-      "version": "27.0-dp.1-shared.10"
+      "url": "https://github.com/mochiOS/devkit/releases/download/sdk-27.0-dp.1-shared.12/x86_64-mochios-sdk-27.0-dp.1-shared.12.tar.gz",
+      "version": "27.0-dp.1-shared.12"
     },
     {
       "kind": "library",
-      "name": "system-webkit",
-      "path": ".mdp/trial-inputs/system-webkit.tar",
-      "prepare": {
-        "archive": "tar",
-        "max_bytes": 536870912,
-        "required": [
-          "payload/root/system/libraries/libwebkit.so.1"
-        ],
-        "verify": {
-          "manifest.toml": "b5e7563a9de0ec99325cfba54aee54e918cbea74d10c81c5491de644ed12ce4b"
-        }
-      },
-      "sha256": "4e04f1226a63248bbfe5594e05317c0b1030c4c597056b188530a1b81fc5cc7e",
+      "name": "webkit-port-pcre2",
+      "sha256": "4a72f3dec723d296a448f29efa5932c5817d5d8589549d9231090dec644e34c7",
       "target": "x86_64-unknown-mochios",
-      "version": "2.54.2+staging.f7c61b77940a"
+      "url": "https://github.com/mochiOS/libs/releases/download/pcre2-10.49-r8/pcre2-10.49-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "pcre2-10.49-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-mesa",
+      "sha256": "99b9ecd31fa1d618cc3003cfdc9f455e197df09c036f4e8081235c621bb11646",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/mesa-26.2.6-r1/mesa-26.2.6-r1-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "mesa-26.2.6-r1"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-epoxy",
+      "sha256": "edaaba8a9a96fe34a07f38b7aa2e343cddc1d070042147837fdbc84c02ac246e",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/epoxy-1.5.10-r4/epoxy-1.5.10-r4-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "epoxy-1.5.10-r4"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-zlib",
+      "sha256": "f361e697227a0225a69af7facadc524b41aaa45e549a9b2429563247bdc5210a",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/zlib-1.3.2-r10/zlib-1.3.2-r10-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "zlib-1.3.2-r10"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libpng",
+      "sha256": "642ddf6a7410db01aa9b9c9e1cdfc651ea174e3853bed3cc2351b6f1eb79ecf9",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libpng-1.6.59-r10/libpng-1.6.59-r10-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libpng-1.6.59-r10"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libffi",
+      "sha256": "a6dad4c1b1efffbdb6a477551d3373b1ba93762d6dbc5d1ce5843274d974e72d",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libffi-3.8.3-r1/libffi-3.8.3-r1-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libffi-3.8.3-r1"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libiconv",
+      "sha256": "0d2a78a0d35c0af21e2d597961a5ce2208703806abc09d6afb760a081ce9148f",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libiconv-1.19.1-r8/libiconv-1.19.1-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libiconv-1.19.1-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-gettext-runtime",
+      "sha256": "feeadeabfa57ff2acfe6c6cf0760750f9c4126dc9d61a20efc1bf311897118ed",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/gettext-runtime-1.0-r9/gettext-runtime-1.0-r9-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "gettext-runtime-1.0-r9"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-glib",
+      "sha256": "3e33b415c74e5e190e0fdf34e5d5b97660c76be63a24c11562f3a0d2d2f72c04",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/glib-2.90.2-r1/glib-2.90.2-r1-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "glib-2.90.2-r1"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libjpeg-turbo",
+      "sha256": "2061854fc47ea3b7bcff9dc6b8c2fc2222a371d4a9bdd60ed679fc895e986ff7",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libjpeg-turbo-3.2.1-r8/libjpeg-turbo-3.2.1-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libjpeg-turbo-3.2.1-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libwebp",
+      "sha256": "f71c1c27a9f922e08020b070ef643690f31e2ddd7f3ccb0c05ad3cb01f7cbcaa",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libwebp-1.6.0-r8/libwebp-1.6.0-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libwebp-1.6.0-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-brotli",
+      "sha256": "9114b9d8297efbc31060f869f54f96c4626f36ddcb4a8fdae10c5d0da0d3b7d4",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/brotli-1.2.1-r8/brotli-1.2.1-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "brotli-1.2.1-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libxml2",
+      "sha256": "62358bd5622ede708ab4ec8885a9231a46861b45f5b1cd93c214c127d6a342d7",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libxml2-2.15.4-r10/libxml2-2.15.4-r10-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libxml2-2.15.4-r10"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-freetype",
+      "sha256": "57e55bff8b875f7b73911d72df8c2bab5ae44450be2d21a8b8313a979996a031",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/freetype-2.15.0-r8/freetype-2.15.0-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "freetype-2.15.0-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-nghttp2",
+      "sha256": "9f801102337a00932833cd733a4262d7f8a041832bb076c37571a965bac61a35",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/nghttp2-1.71.0-r7/nghttp2-1.71.0-r7-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "nghttp2-1.71.0-r7"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-sqlite",
+      "sha256": "497da4c69c0e658b9853f987231ef998c4ddea4c9279dbb1ff392c1e62e0e874",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/sqlite-3.54.1-r7/sqlite-3.54.1-r7-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "sqlite-3.54.1-r7"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libunistring",
+      "sha256": "7f9c3faaf1cc962c6f595b8a93b33c1f7933d1fb4b16c8a15d39a1924694e8fe",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libunistring-1.5-r8/libunistring-1.5-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libunistring-1.5-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libidn2",
+      "sha256": "db2109ea6866a1ef0584de754c2d7b307ded50cdbe5e88978d5dfb69fa3593ff",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libidn2-2.3.8-r8/libidn2-2.3.8-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libidn2-2.3.8-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libpsl",
+      "sha256": "6c8913b7a5da839422804ce967070193c37c18f4528407da1b1149d8353ca794",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libpsl-0.23.3-r8/libpsl-0.23.3-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libpsl-0.23.3-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-glib-networking",
+      "sha256": "6d91cfd316f0f24c23c6198b23c27c1ad64d4a22fbbad281c1ec026947123c58",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/glib-networking-2.90.1-r4/glib-networking-2.90.1-r4-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "glib-networking-2.90.1-r4"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libsoup",
+      "sha256": "12e0aaac7ad172156d2b111f88701d73a0b0d0feec3e0bf3493e091b027c84a4",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libsoup-3.8.1-r5/libsoup-3.8.1-r5-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libsoup-3.8.1-r5"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-icu",
+      "sha256": "48a23a0210d14871dab3e6ec9a083a2c12a86cc324ca146e436801db7d46e609",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/icu-77.1-r5/icu-77.1-r5-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "icu-77.1-r5"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-harfbuzz",
+      "sha256": "c7f7ee582cf4af96c4d128f6d6edd505e066396f48d82c4be21dbce0e4f32b3a",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/harfbuzz-15.2.0-r1/harfbuzz-15.2.0-r1-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "harfbuzz-15.2.0-r1"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libgpg-error",
+      "sha256": "97c2ec58f293f40f6cd06a9abaa8e871ea292e91217d5fc31571f79505390026",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libgpg-error-1.62-r1/libgpg-error-1.62-r1-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libgpg-error-1.62-r1"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libgcrypt",
+      "sha256": "3641780a6a79fa65a6710814f4acda3d1117e0ca5e8246ed683a2dc7e62bcbd4",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libgcrypt-1.12.4-r8/libgcrypt-1.12.4-r8-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libgcrypt-1.12.4-r8"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-libtasn1",
+      "sha256": "d2ae6cffa06aa556e69d8784112840ef22fb8230c80562bc8280607871d1bbcd",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/libtasn1-4.21.0-r5/libtasn1-4.21.0-r5-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "libtasn1-4.21.0-r5"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-xkbcommon",
+      "sha256": "2d951c73ecd6723e78b7698eead99655cc1d8c0b093109e8a114535243364721",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/xkbcommon-1.13.2-r1/xkbcommon-1.13.2-r1-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "xkbcommon-1.13.2-r1"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-expat",
+      "sha256": "6b15c332b46fb37c7badf7755e92e9314b639cb77ad1d5183444d1de3da75c50",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/expat-2.11.0-r1/expat-2.11.0-r1-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "expat-2.11.0-r1"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-fontconfig",
+      "sha256": "4d7690ec6a44324205e8d214844ff8030ff5621d6e970ee355081701b3fb0ce0",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/fontconfig-2.18.4-r1/fontconfig-2.18.4-r1-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "fontconfig-2.18.4-r1"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-wpewebkit",
+      "sha256": "eb528eb7bf0597eb05a0c52dc60f3712d14739904466337213ed4c9108fb5394",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/wpewebkit-2.54.2-r5/wpewebkit-2.54.2-r5-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "wpewebkit-2.54.2-r5"
+    },
+    {
+      "kind": "library",
+      "name": "webkit-port-webkit",
+      "sha256": "4dc8364544965ce55b2e9817c99576694d529e21a59f596b49c0f0b05dbbedfc",
+      "target": "x86_64-unknown-mochios",
+      "url": "https://github.com/mochiOS/libs/releases/download/webkit-2.54.2-r11/webkit-2.54.2-r11-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "webkit-2.54.2-r11"
     }
   ],
   "format": 1,
   "inputs": {
     ".cargo/config.toml": "670fa07f589939f6d6aa46bee787bd6fccd0cf96b679548037a8b707fe306c9e",
-    ".config": "196ce7c6a9c65c104f153cc6549cad1c7fbd5ddf3ed3b9b89bc1c8aa9218a138",
+    ".config": "f3ce829ceb6b43245a6c935db909ba5cbf8bad5be840520331a86b98dfa18e1d",
     "build/application-sets.toml": "ab021fb0ca11f109b2bfbd333106f6f922b5c6dfabf73ca33638efcd48b6a8c7",
     "libraries/rust/mdp/toolchain": "1e270a44ae60e20aad7616fbaeb0910562198efe5e8db33234b296d8bba11472",
     "tools/devkit/sdk/sources.lock.json": "e8ceb75e9473038887e7a240eef09a4bd40cd7dc41dfe534ed4c0740c4ed146f",
     "version.toml": "a42022bf285da640feb78a20d59d5be98845b882193bc5fb92ac44e2eae04fc1",
-    "workspace_config": "64c3b549a9b6d9ac9f61596e60fb5fb079504827bea384a98984ae15d5ff54f3"
+    "workspace_config": "639b13bc7d01bbaf4aeee3274a051f8ca061a2af86098d55c49a31f27ec32868"
   },
   "projects": {
     "app-appstore": {
@@ -268,7 +498,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-terra": {
-      "content_sha256": "c0733655fc926f74b1174470d2cdbedda6a6b1970afb1fba38998b1333d6fa67",
+      "content_sha256": "1d738d869d77a5ffa70200872e99feb4216e899e1bca2d723734caa74371f011",
       "resolution": {
         "Cargo.lock": "7aef0fcc8c20df1298db5c712dafc27e678129b664b08897e594783df24c3e6e",
         "mdp.lock": "b66adf011a1811978163062771fd194b14b14949582f29fd1e4fd96dd649a8ac"
@@ -277,8 +507,8 @@
         "Cargo.lock": "d402be08fc3119f15a65125705b12ca76025b90ffa642c01e3b287f37cc7817c",
         "mdp.lock": "b66adf011a1811978163062771fd194b14b14949582f29fd1e4fd96dd649a8ac"
       },
-      "revision": "4afd6206eb41a76c2811cba1072d12cc6d28938c",
-      "tracked_tree": "c0733655fc926f74b1174470d2cdbedda6a6b1970afb1fba38998b1333d6fa67",
+      "revision": "85bc109fda9d9602294b24b6018b7a281a17b972",
+      "tracked_tree": "1d738d869d77a5ffa70200872e99feb4216e899e1bca2d723734caa74371f011",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-test-app": {
@@ -432,11 +662,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "image-data": {
-      "content_sha256": "9c516ab27d89312d4f1a7402d9ac8ebcdaf34828e73e00d05e0a5e6648724aa1",
+      "content_sha256": "10b1078b98079b5ea4981159f899a0775c494248f789523d616b0090ce2717d2",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "a6c8760b9253e80ac6b95afff519c87c28d0108d",
-      "tracked_tree": "9c516ab27d89312d4f1a7402d9ac8ebcdaf34828e73e00d05e0a5e6648724aa1",
+      "revision": "5fe0dc38394e5a7a8262d96cb1f71a903d906c24",
+      "tracked_tree": "10b1078b98079b5ea4981159f899a0775c494248f789523d616b0090ce2717d2",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {
@@ -710,9 +940,9 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "services": {
-      "content_sha256": "405383faf76d829f3f6699e3ff1a07de8686face0d5c317428e11291c0986f1d",
+      "content_sha256": "825108022481f88ff069d7b78098af8887e83fe676c7c20f0076860b84630234",
       "resolution": {
-        "Cargo.lock": "daef34671765d6690c34c9668559bf5c7ffbd957b96bd75096ef5933656bce9f",
+        "Cargo.lock": "fcb7769419d6d5b7bd43e74347ea49fbacecfc467945b453062a21b87d2f62a6",
         "posix/tests/executable-reference/Cargo.lock": "77375e08d1e0b31a9920b072bc0f274761d22f136844bf56a4e7026eb2a66e2f",
         "posix/tests/native_rust_sleep/Cargo.lock": "d1febdfc80b074f1f3936776f5564fac50afb50e539ad14a0dc39a7634cd5a08",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "2bab6cbd18fd20648274bf0e7c0db6a3c963d4ab93fbef9e61ef612aaf017cda"
@@ -723,8 +953,8 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "d623937e15af0261fc0ef9355afef8a744f110c3",
-      "tracked_tree": "405383faf76d829f3f6699e3ff1a07de8686face0d5c317428e11291c0986f1d",
+      "revision": "0004802d009584c9e7db414687264053e050365c",
+      "tracked_tree": "825108022481f88ff069d7b78098af8887e83fe676c7c20f0076860b84630234",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {
@@ -754,11 +984,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "system-components": {
-      "content_sha256": "9c516ab27d89312d4f1a7402d9ac8ebcdaf34828e73e00d05e0a5e6648724aa1",
+      "content_sha256": "10b1078b98079b5ea4981159f899a0775c494248f789523d616b0090ce2717d2",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "a6c8760b9253e80ac6b95afff519c87c28d0108d",
-      "tracked_tree": "9c516ab27d89312d4f1a7402d9ac8ebcdaf34828e73e00d05e0a5e6648724aa1",
+      "revision": "5fe0dc38394e5a7a8262d96cb1f71a903d906c24",
+      "tracked_tree": "10b1078b98079b5ea4981159f899a0775c494248f789523d616b0090ce2717d2",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "viewkit": {
@@ -773,6 +1003,14 @@
       },
       "revision": "593e9503f201ccebd0a9cbfc370bf57e71c8a01f",
       "tracked_tree": "d2476a6b39afaa3c8cb94aae76e84384bba04d18e78908ab5f25d80830376a14",
+      "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "webkit-ports": {
+      "content_sha256": "d70056309b136670ddbf8a13683c41f7730f4fbacf23f0a242383d832adce854",
+      "resolution": {},
+      "resolution_graph": {},
+      "revision": "68a5982f6a2e32f9a5528e1b7e36e4b4033fe3a0",
+      "tracked_tree": "d70056309b136670ddbf8a13683c41f7730f4fbacf23f0a242383d832adce854",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   }

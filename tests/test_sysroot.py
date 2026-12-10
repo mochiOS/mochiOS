@@ -29,7 +29,7 @@ class SysrootTests(unittest.TestCase):
                 subprocess.run(["bash", str(script), str(root), str(root / "out/mmake")],
                                env=env, check=True, capture_output=True)
             prepare()
-            wrapper = root / "out/rust-std/sysroot-overlay/bin/rustc"
+            wrapper = root / "out/cache/rust/sysroot-overlay/bin/rustc"
             original = wrapper.stat().st_mtime_ns
             prepare()
             self.assertEqual(wrapper.stat().st_mtime_ns, original)

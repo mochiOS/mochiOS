@@ -12,6 +12,13 @@
     />
 
     <project
+            name="mochiOS/libs"
+            path="libraries/ports"
+            revision="68a5982f6a2e32f9a5528e1b7e36e4b4033fe3a0"
+            remote="github"
+    />
+
+    <project
             name="mochiOS/mBoot"
             path="mboot"
             revision="master"

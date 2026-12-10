@@ -8,6 +8,7 @@ import argparse
 from pathlib import Path
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 
 
 def external_paths(repository, manifest):
@@ -32,7 +33,13 @@ def external_paths(repository, manifest):
 def check(root):
     """Audit owned repositories; upstream Rust/newlib workspace paths are internal."""
     projects = [root]
-    projects += [root / path for path in (root / '.repo/project.list').read_text().splitlines()
+    project_list = root / '.repo/project.list'
+    if project_list.is_file():
+        paths = project_list.read_text().splitlines()
+    else:
+        paths = [project.get('path', project.attrib['name'])
+                 for project in ET.parse(root / 'default.xml').findall('project')]
+    projects += [root / path for path in paths
                  if path not in ('libraries/rust', 'libraries/newlib') and (root / path).is_dir()]
     errors = []
     count = 0

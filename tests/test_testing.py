@@ -142,7 +142,7 @@ class ExecutionTests(unittest.TestCase):
             path=Path(temporary);(path/"tests").mkdir()
             (path/"tests/catalog.toml").write_text("version=1\nhost=[]\nguest=[]\n")
             self.assertEqual(main(path,["host"]),1)
-            self.assertEqual(json.loads((path/"out/tests/host/latest/result.json").read_text())["status"],"fail")
+            self.assertEqual(json.loads((path/"out/reports/tests/host/latest/result.json").read_text())["status"],"fail")
 
     def test_image_build_failure_records_unexecuted_guest_cases(self):
         from scripts.testing.cli import main
@@ -150,7 +150,7 @@ class ExecutionTests(unittest.TestCase):
             path=Path(temporary);(path/"tests").mkdir()
             (path/"tests/catalog.toml").write_text('version=1\n[[host]]\nid="host"\ntimeout=1\ncommand=["true"]\n[[guest]]\nid="required"\ntimeout=1\n')
             self.assertEqual(main(path,["kvm","--build"]),1)
-            result=json.loads((path/"out/tests/kvm/latest/result.json").read_text())
+            result=json.loads((path/"out/reports/tests/kvm/latest/result.json").read_text())
             self.assertEqual(result["status"],"fail")
             self.assertEqual({r["id"]:r["status"] for r in result["results"]},{"build.image":"fail","runner.infrastructure":"error","required":"error"})
 

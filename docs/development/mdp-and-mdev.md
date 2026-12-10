@@ -171,12 +171,13 @@ Capability declarations and image verification remain in force.
 
 ## SDK inputs
 
-The shared SDK archive and System WebKit input are declared in
+The shared SDK archive and the published WebKit library bundles are declared in
 `mdp.workspace.toml` and pinned in `mdp.workspace.lock`. `mmake image` runs the
 MDP workspace build, which acquires the locked archives, verifies their hashes,
 and prepares them inside `.mdp`. The shared SDK producer receives its verified
-tree and the System component producer reads the dependency named in
-`build/mdp.components.toml`. CI and callers that run `mmake image` use these
+tree. The System component producer uses the pinned `libraries/ports` packager
+to combine the binary bundles with the fonts producer's output. It checks the
+resulting manifest against `build/mdp.components.toml` before signing. CI and callers that run `mmake image` use these
 same inputs. Use `mdp workspace lock` explicitly after reviewing a dependency
 change. The image build refreshes source inputs while keeping the dependency
 lock fixed.
@@ -185,9 +186,10 @@ On a new host, run `bash scripts/dev/fetch-cargo-dependencies.sh` after syncing
 the repositories and installing the Rust toolchain. The CI workflow runs the
 same helper so the Rust producers can compile offline.
 
-On the isolated candidate branch, the unreleased WebKit archive is an explicit
-local input at `.mdp/trial-inputs/system-webkit.tar`. Installations that use a
-release replace this locator in a reviewed dependency update.
+For a release update, pin the new bundle URLs and SHA-256 values, review the
+System manifest (including helper permissions and font exports), and record
+its digest with the component definition. A fresh build obtains its inputs
+directly from GitHub Releases.
 
 The runtime/fonts and shared SDK producers are materialized into verified,
 content-addressed SDK contexts under `out/sdk/contexts/`. The local shared SDK

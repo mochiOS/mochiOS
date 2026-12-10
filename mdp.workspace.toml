@@ -208,11 +208,11 @@ manifest = "mdp.shared.toml"
 [[dependencies]]
 name = "shared-sdk-base"
 kind = "sdk"
-version = "27.0-dp.1-shared.10"
+version = "27.0-dp.1-shared.12"
 host = "x86_64-linux-gnu-ubuntu24.04"
 target = "x86_64-unknown-mochios"
-url = "https://github.com/mochiOS/devkit/releases/download/sdk-27.0-dp.1-shared.10/x86_64-mochios-sdk-27.0-dp.1-shared.10.tar.gz"
-sha256 = "7a2c080e51991b5a9b3aad6aa2e9b5a2e6f4b1bf44082bb3ca61a2397ec2361b"
+url = "https://github.com/mochiOS/devkit/releases/download/sdk-27.0-dp.1-shared.12/x86_64-mochios-sdk-27.0-dp.1-shared.12.tar.gz"
+sha256 = "2d11dd990cc62468f26a612e397459df0b99841161060022d6d646525f30025e"
 
 [dependencies.prepare]
 archive = "tar"
@@ -220,22 +220,261 @@ max_bytes = 1073741824
 root = "sdk"
 environment = "MDP_SHARED_SDK_BASE"
 required = ["bin/mochios-c++", "host/bin/objcopy", "share/runtime-intrinsics.rename"]
-verify = { "sdk.json" = "b3900d640068a49f481e1f010969dd85e010463fddf318ab0ec6b6644662dbf3" }
+verify = { "sdk.json" = "094a8db488adf6c4b3b0736ca28d2bc8a320eafc5d2ab6d38929adfc9aea061d" }
+
+# Published mochiOS/libs bundles used by the System component producer.
+[[dependencies]]
+name = "webkit-port-pcre2"
+kind = "library"
+version = "pcre2-10.49-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/pcre2-10.49-r8/pcre2-10.49-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "4a72f3dec723d296a448f29efa5932c5817d5d8589549d9231090dec644e34c7"
 
 [[dependencies]]
-name = "system-webkit"
+name = "webkit-port-mesa"
 kind = "library"
-version = "2.54.2+staging.f7c61b77940a"
+version = "mesa-26.2.6-r1"
 target = "x86_64-unknown-mochios"
-# A local candidate input for this isolated branch. The release locator requires adoption.
-path = ".mdp/trial-inputs/system-webkit.tar"
-sha256 = "4e04f1226a63248bbfe5594e05317c0b1030c4c597056b188530a1b81fc5cc7e"
+url = "https://github.com/mochiOS/libs/releases/download/mesa-26.2.6-r1/mesa-26.2.6-r1-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "99b9ecd31fa1d618cc3003cfdc9f455e197df09c036f4e8081235c621bb11646"
 
-[dependencies.prepare]
-archive = "tar"
-max_bytes = 536870912
-required = ["payload/root/system/libraries/libwebkit.so.1"]
-verify = { "manifest.toml" = "b5e7563a9de0ec99325cfba54aee54e918cbea74d10c81c5491de644ed12ce4b" }
+[[dependencies]]
+name = "webkit-port-epoxy"
+kind = "library"
+version = "epoxy-1.5.10-r4"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/epoxy-1.5.10-r4/epoxy-1.5.10-r4-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "edaaba8a9a96fe34a07f38b7aa2e343cddc1d070042147837fdbc84c02ac246e"
+
+[[dependencies]]
+name = "webkit-port-zlib"
+kind = "library"
+version = "zlib-1.3.2-r10"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/zlib-1.3.2-r10/zlib-1.3.2-r10-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "f361e697227a0225a69af7facadc524b41aaa45e549a9b2429563247bdc5210a"
+
+[[dependencies]]
+name = "webkit-port-libpng"
+kind = "library"
+version = "libpng-1.6.59-r10"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libpng-1.6.59-r10/libpng-1.6.59-r10-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "642ddf6a7410db01aa9b9c9e1cdfc651ea174e3853bed3cc2351b6f1eb79ecf9"
+
+[[dependencies]]
+name = "webkit-port-libffi"
+kind = "library"
+version = "libffi-3.8.3-r1"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libffi-3.8.3-r1/libffi-3.8.3-r1-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "a6dad4c1b1efffbdb6a477551d3373b1ba93762d6dbc5d1ce5843274d974e72d"
+
+[[dependencies]]
+name = "webkit-port-libiconv"
+kind = "library"
+version = "libiconv-1.19.1-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libiconv-1.19.1-r8/libiconv-1.19.1-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "0d2a78a0d35c0af21e2d597961a5ce2208703806abc09d6afb760a081ce9148f"
+
+[[dependencies]]
+name = "webkit-port-gettext-runtime"
+kind = "library"
+version = "gettext-runtime-1.0-r9"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/gettext-runtime-1.0-r9/gettext-runtime-1.0-r9-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "feeadeabfa57ff2acfe6c6cf0760750f9c4126dc9d61a20efc1bf311897118ed"
+
+[[dependencies]]
+name = "webkit-port-glib"
+kind = "library"
+version = "glib-2.90.2-r1"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/glib-2.90.2-r1/glib-2.90.2-r1-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "3e33b415c74e5e190e0fdf34e5d5b97660c76be63a24c11562f3a0d2d2f72c04"
+
+[[dependencies]]
+name = "webkit-port-libjpeg-turbo"
+kind = "library"
+version = "libjpeg-turbo-3.2.1-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libjpeg-turbo-3.2.1-r8/libjpeg-turbo-3.2.1-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "2061854fc47ea3b7bcff9dc6b8c2fc2222a371d4a9bdd60ed679fc895e986ff7"
+
+[[dependencies]]
+name = "webkit-port-libwebp"
+kind = "library"
+version = "libwebp-1.6.0-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libwebp-1.6.0-r8/libwebp-1.6.0-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "f71c1c27a9f922e08020b070ef643690f31e2ddd7f3ccb0c05ad3cb01f7cbcaa"
+
+[[dependencies]]
+name = "webkit-port-brotli"
+kind = "library"
+version = "brotli-1.2.1-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/brotli-1.2.1-r8/brotli-1.2.1-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "9114b9d8297efbc31060f869f54f96c4626f36ddcb4a8fdae10c5d0da0d3b7d4"
+
+[[dependencies]]
+name = "webkit-port-libxml2"
+kind = "library"
+version = "libxml2-2.15.4-r10"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libxml2-2.15.4-r10/libxml2-2.15.4-r10-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "62358bd5622ede708ab4ec8885a9231a46861b45f5b1cd93c214c127d6a342d7"
+
+[[dependencies]]
+name = "webkit-port-freetype"
+kind = "library"
+version = "freetype-2.15.0-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/freetype-2.15.0-r8/freetype-2.15.0-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "57e55bff8b875f7b73911d72df8c2bab5ae44450be2d21a8b8313a979996a031"
+
+[[dependencies]]
+name = "webkit-port-nghttp2"
+kind = "library"
+version = "nghttp2-1.71.0-r7"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/nghttp2-1.71.0-r7/nghttp2-1.71.0-r7-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "9f801102337a00932833cd733a4262d7f8a041832bb076c37571a965bac61a35"
+
+[[dependencies]]
+name = "webkit-port-sqlite"
+kind = "library"
+version = "sqlite-3.54.1-r7"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/sqlite-3.54.1-r7/sqlite-3.54.1-r7-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "497da4c69c0e658b9853f987231ef998c4ddea4c9279dbb1ff392c1e62e0e874"
+
+[[dependencies]]
+name = "webkit-port-libunistring"
+kind = "library"
+version = "libunistring-1.5-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libunistring-1.5-r8/libunistring-1.5-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "7f9c3faaf1cc962c6f595b8a93b33c1f7933d1fb4b16c8a15d39a1924694e8fe"
+
+[[dependencies]]
+name = "webkit-port-libidn2"
+kind = "library"
+version = "libidn2-2.3.8-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libidn2-2.3.8-r8/libidn2-2.3.8-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "db2109ea6866a1ef0584de754c2d7b307ded50cdbe5e88978d5dfb69fa3593ff"
+
+[[dependencies]]
+name = "webkit-port-libpsl"
+kind = "library"
+version = "libpsl-0.23.3-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libpsl-0.23.3-r8/libpsl-0.23.3-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "6c8913b7a5da839422804ce967070193c37c18f4528407da1b1149d8353ca794"
+
+[[dependencies]]
+name = "webkit-port-glib-networking"
+kind = "library"
+version = "glib-networking-2.90.1-r4"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/glib-networking-2.90.1-r4/glib-networking-2.90.1-r4-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "6d91cfd316f0f24c23c6198b23c27c1ad64d4a22fbbad281c1ec026947123c58"
+
+[[dependencies]]
+name = "webkit-port-libsoup"
+kind = "library"
+version = "libsoup-3.8.1-r5"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libsoup-3.8.1-r5/libsoup-3.8.1-r5-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "12e0aaac7ad172156d2b111f88701d73a0b0d0feec3e0bf3493e091b027c84a4"
+
+[[dependencies]]
+name = "webkit-port-icu"
+kind = "library"
+version = "icu-77.1-r5"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/icu-77.1-r5/icu-77.1-r5-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "48a23a0210d14871dab3e6ec9a083a2c12a86cc324ca146e436801db7d46e609"
+
+[[dependencies]]
+name = "webkit-port-harfbuzz"
+kind = "library"
+version = "harfbuzz-15.2.0-r1"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/harfbuzz-15.2.0-r1/harfbuzz-15.2.0-r1-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "c7f7ee582cf4af96c4d128f6d6edd505e066396f48d82c4be21dbce0e4f32b3a"
+
+[[dependencies]]
+name = "webkit-port-libgpg-error"
+kind = "library"
+version = "libgpg-error-1.62-r1"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libgpg-error-1.62-r1/libgpg-error-1.62-r1-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "97c2ec58f293f40f6cd06a9abaa8e871ea292e91217d5fc31571f79505390026"
+
+[[dependencies]]
+name = "webkit-port-libgcrypt"
+kind = "library"
+version = "libgcrypt-1.12.4-r8"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libgcrypt-1.12.4-r8/libgcrypt-1.12.4-r8-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "3641780a6a79fa65a6710814f4acda3d1117e0ca5e8246ed683a2dc7e62bcbd4"
+
+[[dependencies]]
+name = "webkit-port-libtasn1"
+kind = "library"
+version = "libtasn1-4.21.0-r5"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/libtasn1-4.21.0-r5/libtasn1-4.21.0-r5-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "d2ae6cffa06aa556e69d8784112840ef22fb8230c80562bc8280607871d1bbcd"
+
+[[dependencies]]
+name = "webkit-port-xkbcommon"
+kind = "library"
+version = "xkbcommon-1.13.2-r1"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/xkbcommon-1.13.2-r1/xkbcommon-1.13.2-r1-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "2d951c73ecd6723e78b7698eead99655cc1d8c0b093109e8a114535243364721"
+
+[[dependencies]]
+name = "webkit-port-expat"
+kind = "library"
+version = "expat-2.11.0-r1"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/expat-2.11.0-r1/expat-2.11.0-r1-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "6b15c332b46fb37c7badf7755e92e9314b639cb77ad1d5183444d1de3da75c50"
+
+[[dependencies]]
+name = "webkit-port-fontconfig"
+kind = "library"
+version = "fontconfig-2.18.4-r1"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/fontconfig-2.18.4-r1/fontconfig-2.18.4-r1-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "4d7690ec6a44324205e8d214844ff8030ff5621d6e970ee355081701b3fb0ce0"
+
+[[dependencies]]
+name = "webkit-port-wpewebkit"
+kind = "library"
+version = "wpewebkit-2.54.2-r5"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/wpewebkit-2.54.2-r5/wpewebkit-2.54.2-r5-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "eb528eb7bf0597eb05a0c52dc60f3712d14739904466337213ed4c9108fb5394"
+
+[[dependencies]]
+name = "webkit-port-webkit"
+kind = "library"
+version = "webkit-2.54.2-r11"
+target = "x86_64-unknown-mochios"
+url = "https://github.com/mochiOS/libs/releases/download/webkit-2.54.2-r11/webkit-2.54.2-r11-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "4dc8364544965ce55b2e9817c99576694d529e21a59f596b49c0f0b05dbbedfc"
+
+[[projects]]
+name = "webkit-ports"
+path = "libraries/ports"
+source_only = true
 
 [[projects]]
 name = "sdk-context"

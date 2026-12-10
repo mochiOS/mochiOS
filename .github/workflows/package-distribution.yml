@@ -1,0 +1,223 @@
+name: Package distribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the release to the test distribution repository
+        required: false
+        default: false
+        type: boolean
+  push:
+    tags:
+      - package-test-v*
+
+permissions:
+  contents: write
+
+concurrency:
+  group: package-distribution-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DISTRIBUTION_REPOSITORY: ${{ vars.DISTRIBUTION_REPOSITORY || 'mochiOS/app-distribution-test' }}
+  DEVKIT_REPOSITORY: ${{ vars.DEVKIT_REPOSITORY || 'mochiOS/devkit' }}
+  PACKAGE_CONFIG: scripts/distribution/ci/mochios-package.toml
+
+jobs:
+  package:
+    name: Pack, sign and verify
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout manifest repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git authentication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -n "${GITHUB_TOKEN:-}" ]; then
+            authorization="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 -w0)"
+            git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic ${authorization}"
+          fi
+
+      - name: Checkout devkit at the recorded gitlink
+        run: |
+          set -euo pipefail
+
+          if [ -f tools/devkit/Cargo.toml ]; then
+            echo "tools/devkit is already checked out"
+            exit 0
+          fi
+
+          gitlink="$(git ls-tree HEAD tools/devkit | awk '{print $3}')"
+          if [ -z "${gitlink}" ]; then
+            echo "tools/devkit is not recorded in this commit" >&2
+            exit 1
+          fi
+
+          rm -rf tools/devkit
+          git clone --no-checkout "https://github.com/${DEVKIT_REPOSITORY}.git" tools/devkit
+          git -C tools/devkit -c advice.detachedHead=false checkout --detach "${gitlink}"
+
+      - name: Install Rust toolchain
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - name: Build host tools
+        run: |
+          set -euo pipefail
+          devkit="${PWD}/tools/devkit"
+          (
+            cd "${RUNNER_TEMP}"
+            cargo build --locked --manifest-path "${devkit}/Cargo.toml" -p mpack -p msign
+          )
+          echo "${devkit}/target/debug" >> "${GITHUB_PATH}"
+
+      - name: Test mpack
+        run: |
+          set -euo pipefail
+          devkit="${PWD}/tools/devkit"
+          (
+            cd "${RUNNER_TEMP}"
+            cargo test --locked --manifest-path "${devkit}/Cargo.toml" -p mpack
+          )
+
+      - name: Check Python
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 - <<'PY'
+          import sys
+          assert sys.version_info >= (3, 11), sys.version
+          PY
+
+      - name: Prepare test signing material
+        env:
+          MOCHIOS_TEST_CERTIFICATE: ${{ secrets.MOCHIOS_TEST_CERTIFICATE }}
+          MOCHIOS_TEST_SIGNING_KEY: ${{ secrets.MOCHIOS_TEST_SIGNING_KEY }}
+          MOCHIOS_TEST_ROOT_PUBLIC_KEY: ${{ secrets.MOCHIOS_TEST_ROOT_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          material="${RUNNER_TEMP}/test-material"
+          mkdir -p "${material}"
+
+          materialize_text() {
+            value="$1"
+            fixture="$2"
+            destination="$3"
+            if [ -n "${value}" ] && [ -f "${value}" ]; then
+              cp "${value}" "${destination}"
+            elif [ -n "${value}" ]; then
+              printf '%s\n' "${value}" > "${destination}"
+            else
+              cp "${fixture}" "${destination}"
+            fi
+            test -s "${destination}"
+          }
+
+          materialize_certificate() {
+            value="$1"
+            destination="$2"
+            source="${RUNNER_TEMP}/certificate.input"
+            if [ -n "${value}" ] && [ -f "${value}" ]; then
+              source="${value}"
+            elif [ -n "${value}" ]; then
+              printf '%s' "${value}" > "${source}"
+            else
+              source="tools/devkit/fixtures/development/developer.cert.b64"
+            fi
+            if [ "$(head -c 4 "${source}")" = "MCER" ]; then
+              cp "${source}" "${destination}"
+            else
+              tr -d '\r' < "${source}" | base64 --decode > "${destination}"
+            fi
+            test -s "${destination}"
+          }
+
+          materialize_certificate "${MOCHIOS_TEST_CERTIFICATE:-}" \
+            "${material}/developer.cert"
+          materialize_text "${MOCHIOS_TEST_SIGNING_KEY:-}" \
+            tools/devkit/fixtures/development/developer.key \
+            "${material}/developer.key"
+          materialize_text "${MOCHIOS_TEST_ROOT_PUBLIC_KEY:-}" \
+            tools/devkit/fixtures/development/root.pub \
+            "${material}/root.pub"
+
+          {
+            echo "MOCHIOS_TEST_CERTIFICATE=${material}/developer.cert"
+            echo "MOCHIOS_TEST_SIGNING_KEY=${material}/developer.key"
+            echo "MOCHIOS_TEST_ROOT_PUBLIC_KEY=${material}/root.pub"
+          } >> "${GITHUB_ENV}"
+
+      - name: Build CI smoke payload
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/distribution/ci/build
+          cc -O2 -o scripts/distribution/ci/build/hello scripts/distribution/ci/hello.c
+
+      - name: Pack, sign, verify and prepare release files
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist
+
+          python3 scripts/distribution/mochipkg.py pack \
+            --config "${PACKAGE_CONFIG}" \
+            --elf scripts/distribution/ci/build/hello \
+            --output dist/ci-smoke-unsigned.mpkg
+
+          python3 scripts/distribution/mochipkg.py sign \
+            --input dist/ci-smoke-unsigned.mpkg \
+            --certificate "${MOCHIOS_TEST_CERTIFICATE}" \
+            --key "${MOCHIOS_TEST_SIGNING_KEY}" \
+            --output dist/ci-smoke-signed.mpkg
+
+          python3 scripts/distribution/mochipkg.py verify \
+            --package dist/ci-smoke-signed.mpkg \
+            --root-public-key "${MOCHIOS_TEST_ROOT_PUBLIC_KEY}"
+
+          python3 scripts/distribution/mochipkg.py release \
+            --config "${PACKAGE_CONFIG}" \
+            --package dist/ci-smoke-signed.mpkg \
+            --output dist/release \
+            --base-url "https://github.com/${DISTRIBUTION_REPOSITORY}/releases/download"
+
+      - name: Upload distribution artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mochios-package-distribution
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish to test distribution repository
+        if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if ! gh repo view "${DISTRIBUTION_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Distribution repository is not available: ${DISTRIBUTION_REPOSITORY}" >&2
+            echo "Create the test repository or set DISTRIBUTION_REPOSITORY; refusing to pretend the release was published." >&2
+            exit 1
+          fi
+
+          tag="$(python3 -c 'import json; print(json.load(open("dist/release/release.json", encoding="utf-8"))["tag"])')"
+          if gh release view "${tag}" --repo "${DISTRIBUTION_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${tag}" dist/release/* --clobber --repo "${DISTRIBUTION_REPOSITORY}"
+          else
+            gh release create "${tag}" dist/release/* \
+              --repo "${DISTRIBUTION_REPOSITORY}" \
+              --title "${tag}" \
+              --notes "Test application distribution artifact (development signing fixture)."
+          fi

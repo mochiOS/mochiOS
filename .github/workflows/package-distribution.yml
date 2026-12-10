@@ -8,6 +8,11 @@ on:
         required: false
         default: false
         type: boolean
+      overwrite_release_assets:
+        description: Replace assets that already exist on the GitHub Release
+        required: false
+        default: false
+        type: boolean
   push:
     tags:
       - package-test-v*
@@ -173,6 +178,7 @@ jobs:
           # Cross-repository publishing needs a token with access to the test
           # distribution repository; the default token only covers this one.
           GH_TOKEN: ${{ secrets.DISTRIBUTION_TOKEN || github.token }}
+          OVERWRITE_RELEASE_ASSETS: ${{ inputs.overwrite_release_assets || 'false' }}
         run: |
           set -euo pipefail
 
@@ -184,7 +190,11 @@ jobs:
 
           tag="$(python3 -c 'import json; print(json.load(open("dist/release/release.json", encoding="utf-8"))["tag"])')"
           if gh release view "${tag}" --repo "${DISTRIBUTION_REPOSITORY}" >/dev/null 2>&1; then
-            gh release upload "${tag}" dist/release/* --clobber --repo "${DISTRIBUTION_REPOSITORY}"
+            if [ "${OVERWRITE_RELEASE_ASSETS}" = "true" ]; then
+              gh release upload "${tag}" dist/release/* --clobber --repo "${DISTRIBUTION_REPOSITORY}"
+            else
+              gh release upload "${tag}" dist/release/* --repo "${DISTRIBUTION_REPOSITORY}"
+            fi
           else
             gh release create "${tag}" dist/release/* \
               --repo "${DISTRIBUTION_REPOSITORY}" \

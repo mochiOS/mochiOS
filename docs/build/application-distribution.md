@@ -61,7 +61,7 @@ source = "hello"
 path = "/bin/hello"
 mode = "0755"
 binary = true
-kind = "application"         # optional: application (default), library or service
+kind = "application"         # optional: application (default) or library
 requires = ["process.basic"]
 
 [release]
@@ -92,7 +92,8 @@ Payload mapping follows the signed manifest rules in `docs/mpkg.md`:
 The first payload with `binary = true` becomes `[application].entry`; an
 `appicon.png` payload is also recorded as `[application].icon`. Every payload
 with `binary = true` is emitted as a `[[binary]]` entry carrying its `requires`
-list and its `kind` (`application` by default, or `library`/`service`).
+list and its `kind` (`application` by default, or `library`). `service` is not
+accepted because no consumer currently validates that kind.
 
 ### Local CLI
 
@@ -141,7 +142,9 @@ output files are written through temporary files and renamed into place.
 The public development identity may only be used when the repository ends in
 `-test`; `--allow-test-identity` is required otherwise. `sign` performs the same
 check using `--config`, and `release.json` records the result as
-`test_identity`.
+`test_identity`. `release.tag` must remain `v<version>` (the default) because
+`pkg` constructs the asset URL from that tag; `--allow-custom-tag` is an explicit
+opt-in for experiments that also teach `pkg` the custom tag.
 
 ### CI workflow
 
@@ -167,7 +170,9 @@ publish step, and uses the GitHub Release API. It targets
 `mochiOS/app-distribution-test` by default and can be overridden with the
 `DISTRIBUTION_REPOSITORY` repository variable. If the repository does not exist
 or the token cannot access it, the publish step fails explicitly; a successful
-signature verification is never reported as a successful publication.
+signature verification is never reported as a successful publication. Existing
+assets on the same Release are not replaced by default; re-running with
+`overwrite_release_assets` enabled is required to use `--clobber`.
 
 ### Not provided yet
 

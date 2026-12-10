@@ -95,14 +95,16 @@ def payload_entries(config: Mapping[str, Any]) -> list[dict[str, Any]]:
     return payload
 
 
-def payload_capabilities(entry: Mapping[str, Any]) -> list[str]:
+def declared_requires(entry: Mapping[str, Any], context: str) -> list[str]:
     requires = entry.get("requires", [])
     if requires is None:
         return []
     if not isinstance(requires, list) or not all(
         isinstance(item, str) and item for item in requires
     ):
-        raise DistributionError("payload.requires must be an array of non-empty strings")
+        raise DistributionError(
+            f"{context}.requires must be an array of non-empty strings"
+        )
     return requires
 
 
@@ -317,7 +319,11 @@ def fixture_certificate() -> bytes:
 
 
 def is_test_certificate(certificate: bytes | None) -> bool:
-    return certificate is not None and certificate == fixture_certificate()
+    if certificate is None:
+        return False
+    if not (repository_root() / DEFAULT_CERTIFICATE).is_file():
+        return False
+    return certificate == fixture_certificate()
 
 
 def require_test_identity_allowed(repository: str | None, allow: bool) -> None:
@@ -556,6 +562,12 @@ def command_release(args: argparse.Namespace) -> None:
         raise DistributionError("release.asset and release.tag must be strings")
     asset = validate_release_name("release.asset", expand(asset_template, values, "release.asset"))
     tag = validate_release_name("release.tag", expand(tag_template, values, "release.tag"))
+    expected_tag = f"v{version}"
+    if tag != expected_tag and not args.allow_custom_tag:
+        raise DistributionError(
+            f"release.tag {tag!r} is not the default v<version> ({expected_tag!r}); "
+            "pkg constructs asset URLs for v<version>, pass --allow-custom-tag to opt in"
+        )
 
     repository = args.repository or release_repository(config)
     if repository is not None:
@@ -572,25 +584,37 @@ def command_release(args: argparse.Namespace) -> None:
     output = Path(args.output).resolve()
     output.mkdir(parents=True, exist_ok=True)
     target = output / asset
-    target_preexisting = target.exists()
-    if not (target_preexisting and package.samefile(target)):
-        atomic_copy(package, target)
-
     checksum_path = output / f"{asset}.sha256"
     release_json = output / "release.json"
+
+    outputs = (target, checksum_path, release_json)
+    backups = {
+        path: (path.read_bytes() if path.is_file() else None) for path in outputs
+    }
     try:
+        if not (target.is_file() and package.samefile(target)):
+            atomic_copy(package, target)
+
         digest = sha256_file(target)
         size = target.stat().st_size
         atomic_write(checksum_path, f"{digest}  {asset}\n".encode("utf-8"))
 
-        requires = sorted(
-            {
-                capability
-                for entry in payload_entries(config)
-                if entry.get("binary") is True
-                for capability in payload_capabilities(entry)
-            }
-        )
+        required = set()
+        binaries = manifest.get("binary", [])
+        if binaries is None:
+            binaries = []
+        if not isinstance(binaries, list):
+            raise DistributionError("MPKG manifest [[binary]] must be an array")
+        for index, binary in enumerate(binaries, start=1):
+            if not isinstance(binary, dict):
+                raise DistributionError(
+                    f"MPKG manifest [[binary]] #{index} must be a table"
+                )
+            required.update(
+                declared_requires(binary, f"MPKG manifest [[binary]] #{index}")
+            )
+        requires = sorted(required)
+
         min_os_version = resolve_min_os_version(args.min_os_version, release)
         metadata: dict[str, Any] = {
             "format": FORMAT_VERSION,
@@ -619,16 +643,22 @@ def command_release(args: argparse.Namespace) -> None:
             metadata["download_url"] = f"{base}/{tag}/{asset}"
             metadata["checksum_url"] = f"{base}/{tag}/{asset}.sha256"
 
-        release_json = output / "release.json"
         atomic_write(
             release_json,
             (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode("utf-8"),
         )
     except BaseException:
-        if not target_preexisting:
-            target.unlink(missing_ok=True)
-        checksum_path.unlink(missing_ok=True)
-        release_json.unlink(missing_ok=True)
+        for path, previous in backups.items():
+            try:
+                if previous is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    atomic_write(path, previous)
+            except OSError as restore_error:
+                print(
+                    f"mochipkg: warning: failed to restore {path}: {restore_error}",
+                    file=sys.stderr,
+                )
         raise
     print(f"release asset: {target}")
     print(f"release checksum: {checksum_path}")
@@ -808,6 +838,7 @@ def command_all(args: argparse.Namespace) -> None:
                 root_public_key=None,
                 unix_time=None,
                 msign=None,
+                allow_custom_tag=args.allow_custom_tag,
             )
         )
     finally:
@@ -860,6 +891,7 @@ def build_parser() -> argparse.ArgumentParser:
     release.add_argument("--repository", help="distribution repository (owner/repository)")
     release.add_argument("--allow-test-identity", action="store_true")
     release.add_argument("--min-os-version")
+    release.add_argument("--allow-custom-tag", action="store_true")
     release.add_argument("--root-public-key")
     release.add_argument("--unix-time", type=int)
     release.add_argument("--msign")
@@ -883,6 +915,7 @@ def build_parser() -> argparse.ArgumentParser:
     all_command.add_argument("--base-url")
     all_command.add_argument("--repository")
     all_command.add_argument("--min-os-version")
+    all_command.add_argument("--allow-custom-tag", action="store_true")
     all_command.set_defaults(handler=command_all)
 
     return parser

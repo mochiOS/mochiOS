@@ -15,7 +15,7 @@
 pkg list [--json]
 pkg search <query> [--json]
 pkg info <package-id>
-pkg install <path.mpkg | package-id[@version]>
+pkg install [--allow-downgrade] <path.mpkg | package-id[@version]>
 pkg update [--allow-downgrade] <path.mpkg | package-id[@version]>
 pkg remove <package-id>
 ```
@@ -29,10 +29,11 @@ pkg remove <package-id>
   ファイル全体のSHA-256とともに`Expected { package_id, version, source_digest }`を付けます。
   リモート指定は`release.json`と`.sha256`を取得し、SHA-256を確認してから同じ`Expected`を
   付けて`package.service`へ要求します。
-- `update`: 導入済みバージョンより古い候補は拒否します（終了値4）。明示的に
-  ダウングレードする場合だけ`--allow-downgrade`を指定します。ローカル`.mpkg`も
-  manifestからバージョンを読めるため同じ検査を行います。`install`は明示的な
-  バージョン指定を含むため、この検査の対象外です。
+- `install`/`update`: 既に導入済みのパッケージへ適用する場合、候補が導入済み
+  バージョンより古いと拒否します（終了値4）。明示的にダウングレードするときだけ
+  `--allow-downgrade`を指定します。ローカル`.mpkg`もmanifestからバージョンを読むため
+  同じ検査を行います。`package.service`のInstall意味論（既存版をupdateとして扱うか）は
+  未確認のため、`install`も安全側で同じ検査にしました。
 - `remove`: `package.service`のRemoveだけを呼びます。
 
 配布先を差し替える環境変数はありません。
@@ -155,6 +156,9 @@ AppStoreは同じ`package.service`を使います。ウィンドウが再びア�
 - `release.json`の`min_os_version`と`requires`は評価しません。互換性の最終判断は
   `package.service`が行います。
 - アーキテクチャは`x86_64`のみです。依存関係の自動解決はありません。
+- バージョンは`mpack project`と同じ規則です（ASCII英数字と`.`、`-`、`+`、`_`、
+  128 bytes以下。`.`/`..`単独と`..`を含むものは不可）。数値比較はbest-effortで、
+  非数値成分を含む版は辞書順にフォールバックします。
 - リポジトリ設定は最初に見つかったファイルだけを読み、システム設定を
   ユーザー設定で上書きすることはできません。
 - 一覧取得は`package.service`が動作している必要があります。

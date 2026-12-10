@@ -420,8 +420,40 @@ def elf_summary(path):
     machine = struct.unpack_from("<H", data, 18)[0]
     if machine != 62:
         raise ValueError(f"unexpected ELF machine: {machine}")
+    header_size = struct.unpack_from("<H", data, 52)[0]
+    if header_size < 64 or header_size > len(data):
+        raise ValueError(f"invalid ELF header size: {header_size}")
+    program_offset = struct.unpack_from("<Q", data, 32)[0]
+    program_entry = struct.unpack_from("<H", data, 54)[0]
+    program_count = struct.unpack_from("<H", data, 56)[0]
+    if program_count:
+        if program_entry < 56:
+            raise ValueError(f"invalid ELF program header size: {program_entry}")
+        if (
+            program_offset < header_size
+            or program_offset + program_entry * program_count > len(data)
+        ):
+            raise ValueError("ELF program header table is outside the file")
+    section_offset = struct.unpack_from("<Q", data, 40)[0]
+    section_entry = struct.unpack_from("<H", data, 58)[0]
+    section_count = struct.unpack_from("<H", data, 60)[0]
+    if section_count:
+        if section_entry < 64:
+            raise ValueError(f"invalid ELF section header size: {section_entry}")
+        if (
+            section_offset < header_size
+            or section_offset + section_entry * section_count > len(data)
+        ):
+            raise ValueError("ELF section header table is outside the file")
     entry = struct.unpack_from("<Q", data, 24)[0]
-    return {"class": "ELF64", "machine": "x86-64", "entry": entry, "size": len(data)}
+    return {
+        "class": "ELF64",
+        "machine": "x86-64",
+        "entry": entry,
+        "size": len(data),
+        "program_headers": program_count,
+        "section_headers": section_count,
+    }
 
 
 def default_plan(
@@ -467,6 +499,7 @@ def default_plan(
             Check("sync.exit", "equals", 0),
             Check("verify.exit", "equals", 0),
             Check("manifest.version", "equals", version_v2),
+            Check("binary.reproducible", "equals", True),
         ],
         "update-v2": [
             Check("update.exit", "equals", 0),
@@ -683,7 +716,7 @@ class StateMachineTests(unittest.TestCase):
                 self.assertTrue(checks)
                 self.assertEqual(len({check.name for check in checks}), len(checks))
         build_v2 = [check.name for check in plan["build-v2"]]
-        for name in ("sync.exit", "verify.exit", "manifest.version", "mpkg.sha256", "payload.sha256"):
+        for name in ("sync.exit", "verify.exit", "manifest.version", "binary.reproducible", "mpkg.sha256", "payload.sha256"):
             self.assertIn(name, build_v2)
         self.assertIn("list.exit", [check.name for check in plan["remove"]])
         self.assertIn("payload.absent.output", [check.name for check in plan["remove"]])
@@ -815,6 +848,7 @@ class ElfTests(unittest.TestCase):
         data[5] = 1  # little endian
         struct.pack_into("<H", data, 18, 62)  # EM_X86_64
         struct.pack_into("<Q", data, 24, 0x401000)
+        struct.pack_into("<H", data, 52, 64)  # e_ehsize
         return data
 
     def test_accepts_x86_64_little_endian(self):
@@ -828,6 +862,55 @@ class ElfTests(unittest.TestCase):
             self.assertEqual(summary["machine"], "x86-64")
             self.assertEqual(summary["entry"], 0x401000)
             self.assertEqual(summary["size"], 64)
+
+    def test_accepts_header_tables_inside_the_file(self):
+        import tempfile
+
+        data = self.header()
+        data += b"\0" * 56  # one program header
+        data += b"\0" * 64  # one section header
+        struct.pack_into("<Q", data, 32, 64)  # e_phoff
+        struct.pack_into("<H", data, 54, 56)  # e_phentsize
+        struct.pack_into("<H", data, 56, 1)  # e_phnum
+        struct.pack_into("<Q", data, 40, 120)  # e_shoff
+        struct.pack_into("<H", data, 58, 64)  # e_shentsize
+        struct.pack_into("<H", data, 60, 1)  # e_shnum
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "hello"
+            path.write_bytes(data)
+            summary = elf_summary(path)
+            self.assertEqual(summary["program_headers"], 1)
+            self.assertEqual(summary["section_headers"], 1)
+
+    def test_rejects_truncated_header_tables(self):
+        import tempfile
+
+        cases = {}
+        data = self.header()  # no table bytes follow the 64-byte header
+        struct.pack_into("<Q", data, 32, 64)
+        struct.pack_into("<H", data, 54, 56)
+        struct.pack_into("<H", data, 56, 2)
+        cases["program-table"] = data
+        data = self.header()
+        struct.pack_into("<Q", data, 40, 64)
+        struct.pack_into("<H", data, 58, 64)
+        struct.pack_into("<H", data, 60, 1)
+        cases["section-table"] = data
+        data = self.header() + b"\0" * 32
+        struct.pack_into("<Q", data, 32, 64)
+        struct.pack_into("<H", data, 54, 32)
+        struct.pack_into("<H", data, 56, 1)
+        cases["program-entry-size"] = data
+        data = self.header()
+        struct.pack_into("<H", data, 52, 200)
+        cases["header-size"] = data
+        with tempfile.TemporaryDirectory() as temporary:
+            for name, data in cases.items():
+                with self.subTest(name=name):
+                    path = Path(temporary) / name
+                    path.write_bytes(data)
+                    with self.assertRaises(ValueError):
+                        elf_summary(path)
 
     def test_rejects_truncated_and_wrong_binaries(self):
         import tempfile

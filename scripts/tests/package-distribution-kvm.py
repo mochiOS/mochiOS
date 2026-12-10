@@ -18,7 +18,6 @@ import atexit
 from datetime import datetime, timezone
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import secrets
@@ -562,13 +561,11 @@ def package_release(options, work, version, binary, log_path):
     release_command = [
         sys.executable, generator, "release",
         "--config", config, "--package", signed, "--output", release_dir,
+        "--min-os-version", options.min_os_version,
     ]
     if options.release_base_url:
         release_command += ["--base-url", options.release_base_url]
-    result = run(
-        release_command,
-        env={**os.environ, "MOCHIOS_MIN_OS_VERSION": options.min_os_version},
-    )
+    result = run(release_command)
     steps["release"] = result.returncode
     with Path(log_path).open("a", encoding="utf-8") as log:
         log.write(f"$ {' '.join(map(str, release_command))}\n")
@@ -1013,35 +1010,36 @@ def real_run(options):
         execute_stage(run, "launch-v1", launch_v1)
 
         def build_v2():
-            # The guest build happened in A's session before it stopped; this
-            # stage re-verifies the exact package that guest B will update to.
-            verification = run(
-                [
-                    options.msign, "package", "verify", prepared["v2"]["mpkg"],
-                    "--root-public-key", options.root_public_key,
-                    "--unix-time", options.unix_time,
-                ]
+            # No guest is running now.  Repack the extracted v2 ELF with the
+            # same host pipeline and require the result to equal the package
+            # already injected into guest B; a mismatch invalidates the update
+            # evidence.  The guest build itself happened in A's session.
+            repacked = package_release(
+                options, work / "reverify", options.version_v2, binary_v2,
+                directory / "package-v2.log",
             )
-            manifest = mpkg_manifest(prepared["v2"]["mpkg"])
+            manifest = mpkg_manifest(repacked["mpkg"])
             file_digests = [
                 entry.get("digest", "").removeprefix("sha256:")
                 for entry in manifest.get("file", [])
             ]
-            # The signed manifest's payload digest must equal the SHA-256 of
-            # the ELF extracted after the second guest build.
             run.observe("sync.exit", prepared["build_v2"]["sync.exit"])
-            run.observe("verify.exit", verification.returncode)
+            run.observe("verify.exit", repacked["verify"])
             run.observe("manifest.version", manifest["package"]["version"])
-            run.observe("mpkg.sha256", prepared["v2"]["sha256"])
+            run.observe("mpkg.sha256", repacked["sha256"])
             run.observe("payload.sha256", file_digests[0] if len(file_digests) == 1 else None)
+            run.observe("binary.reproducible", prepared["build_v2"]["binary.reproducible"])
+            run.observe("injected.sha256", repacked["sha256"])
             run.measure("guest.build.exit", prepared["build_v2"]["build.exit"])
             run.measure("guest.build.output", prepared["build_v2"]["build.output"])
-            run.measure("binary.reproducible", prepared["build_v2"]["binary.reproducible"])
             run.measure("binary.elf", prepared["build_v2"]["binary.elf"])
-            run.measure("verify.output", (verification.stdout + verification.stderr)[-2000:])
-            run.add_log("prepare-v2.log")
+            preserve_release(repacked, artifacts / "rebuild-v2")
+            run.add_log("package-v2.log")
 
-        execute_stage(run, "build-v2", build_v2)
+        execute_stage(
+            run, "build-v2", build_v2,
+            extra_checks=(Check("injected.sha256", "equals", prepared["v2"]["sha256"]),),
+        )
 
         def update_v2():
             path = f"{options.inbox}/{Path(prepared['v2']['asset']).name}"

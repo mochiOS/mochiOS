@@ -70,16 +70,17 @@
 4. ゲストAをQMPで一時停止し、`qemu-io osdisk "flush"` で書き込みを確定してから
    Dataパーティションを`qemu-img convert -U`で取り出す。
 5. `debugfs dump` で `/tmp/hello` をホストへ取り出し、ゲストAを再開する。
-   取り出したファイルはELF64・x86-64・little-endianであること（magic、machine、長さ）を
-   ホストで検証する。
+   取り出したファイルはELF64・x86-64・little-endianであること（magic、machine、長さ）に加え、
+   e_phoff/e_phentsize/e_phnum と e_shoff/e_shentsize/e_shnum が指す表全体がファイル内に
+   収まることをホストで検証する（切り詰めELFを拒否）。
 6. ホストで `mpack project` → `msign package sign` → `msign package verify` を実行し、
    続けて `scripts/distribution/mochipkg.py release` で `.sha256` と `release.json` を
    生成する（MPKGの作成経路と配布物の生成器をE2Eでも共通化する）。
 7. 同じゲストAセッションで hello を再度ビルド・`sync`・ELF検証して取り出し、v2.0.0と
    改変候補v2.0.1（正規に署名した後にpayloadを1 byte改変）をホストで作成する。
 8. ゲストAを停止・回収してからゲストBを起動する（**VMは同時に1つだけ**）。
-   `build-v2` 段階は、この時点で作ったMPKGを再度 `msign package verify` し、
-   manifestのversion・payload digest・SHA-256を照合する。
+   `build-v2` 段階は、取り出したv2 ELFからホスト側で再パッケージし、ゲストBへ注入した
+   MPKGとSHA-256が一致すること、および2回のゲストビルドが一致することを確認する。
 
 ### ファイル受け渡し
 
@@ -141,15 +142,16 @@ QMP/VNCソケット、ゲストBのraw複製を削除します。SIGTERMは例�
 | `package-v1` | `mpack.exit=0`、`sign.exit=0`、`verify.exit=0`、`release.exit=0`、`mpkg.sha256` がSHA-256形式、`manifest.version=1.0.0` |
 | `install-v1` | `guest=B`、`install.exit=0`、`list.version=1.0.0`、`list.installed=true`、`payload.exists=true` |
 | `launch-v1` | `launch.exit=0`、`launch.output` が greeting を含む |
-| `build-v2` | `sync.exit=0`、`verify.exit=0`、`manifest.version=2.0.0`、`mpkg.sha256 != v1`、`payload.sha256` が2回目のビルドで取り出したELFのSHA-256と一致 |
+| `build-v2` | `sync.exit=0`、`verify.exit=0`、`manifest.version=2.0.0`、`binary.reproducible=true`、`mpkg.sha256 != v1`、`payload.sha256` がELFのSHA-256と一致、`injected.sha256` が注入済みMPKGと一致 |
 | `update-v2` | `update.exit=0`、`list.version=2.0.0`、`launch.exit=0` |
 | `reject-tampered` | `update.exit ∈ {4,5}`、`list.version=2.0.0`、`launch.exit=0` |
 | `remove` | `remove.exit=0`、`list.exit=0`、`list.absent=true`、`payload.absent=true`、`payload.absent.output` が not-found を含む、`evidence.captured=true` |
 
 `build-v2` のゲストビルドと`sync`は、VMを同時に動かさないためゲストAの1セッションで
 `package-v1`直後に実行し、その結果を段階の実測値として記録します。段階自体は、
-ゲストBへ注入したMPKGを改めて検証し、manifestのpayload digestと取り出したELFの
-SHA-256を結び付けます。
+取り出したv2 ELFからホストで再パッケージしてゲストBへ注入したMPKGとSHA-256を比較し、
+manifestのpayload digestとELFのSHA-256も結び付けます。2回のゲストビルドのELFが一致する
+ことは`binary.reproducible`のチェックとして評価し、measurementだけでは済ませません。
 
 `manifest.version` と `mpkg.sha256` は設定値ではなく、生成されたMPKGのヘッダ・tar・
 `manifest.toml` をホスト側で読み直して得た値です。
@@ -197,6 +199,7 @@ out/reports/package-distribution/<実行ID>/
         release.json
     hello-2.0.1-tampered.mpkg
     tampered.json                # 改変箇所とSHA-256
+    rebuild-v2/releases/v2.0.0/   # build-v2 で再パッケージしたMPKG（SHA照合用）
   guest-a/
     serial.log  qemu.log  vm.json  desktop.png  terminal.png
   guest-b/
@@ -285,6 +288,7 @@ python3 scripts/tests/package-distribution-kvm.py \
 | `--payload-path` | `/bin/hello` |
 | `--launch-marker` | `hello from mochiOS` |
 | `--release-base-url` | 未指定（指定時は `mochipkg.py release --base-url` へ渡す） |
+| `--min-os-version` | `1.0.0`（`mochipkg.py release --min-os-version` へ渡す） |
 | `--mpack` / `--msign` | `out/build/os/host-tools/{mpack,msign}`（存在する候補を探索） |
 | `--certificate` / `--signing-key` / `--root-public-key` | `tools/devkit/fixtures/development/` |
 | `--consent-pattern` / `--consent-response` | `(?i)(approve\|allow\|consent\|permission)` / `y` |
@@ -335,7 +339,7 @@ TLS試験用の証明書についての調査結果:
 
 | 確認 | 結果 |
 | --- | --- |
-| `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 36件成功（1.06秒） |
+| `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 38件成功（1.07秒） |
 | `python3 scripts/tests/package-distribution-kvm.py --dry-run` | 終了値0、`status=not-run`、全8段階が`not-run`、未観測の段階が成功にならないことと段階順の到達性を確認 |
 | QEMU/KVMでの2ゲストE2E | **未実行**。ビルドとVM実行が禁止されている環境で、イメージとホストツールが未生成 |
 

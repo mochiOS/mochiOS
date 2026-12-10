@@ -23,8 +23,9 @@
   既存の [`scripts/testing/kvm.py`](../../scripts/testing/kvm.py) と同じ要件で、KVMやGLが
   使えない場合にTCGや描画無効へ自動的に切り替わることはありません。
 - `qemu-system-x86_64`、`qemu-img`、`sfdisk`、`debugfs`、`dd`、`cp`。
-- 十分な空き容量。ベースイメージの疎な複製（ゲストB用）と、2つのqcow2 overlayを
-  同時に置けること。`cp --reflink=auto` が効くファイルシステムでは小さくなります。
+- 十分な空き容量。ベースイメージの疎な複製（ゲストB用）と、同時に1つのqcow2 overlay
+  （VMは順に起動する）を置けること。`cp --reflink=auto` が効くファイルシステムでは
+  小さくなります。
 
 ### ゲストイメージ
 
@@ -65,19 +66,27 @@
    - 終了値0、`hello from mochiOS` の出力、`/tmp/hello` の生成を確認する。
    - 出力は `${TMPDIR:-/tmp}/hello` で、`OUTPUT` 環境変数でも変えられるが、
      mshには`export`がなく環境変数を前置できないため、本試験は既定値を使う。
-3. ゲストAをQMPで一時停止し、`qemu-io osdisk "flush"` で書き込みを確定してから
+3. 抽出前にゲストで `sync` を実行し、終了値0を確認する。
+4. ゲストAをQMPで一時停止し、`qemu-io osdisk "flush"` で書き込みを確定してから
    Dataパーティションを`qemu-img convert -U`で取り出す。
-4. `debugfs dump` で `/tmp/hello` をホストへ取り出し、ゲストAを再開する。
-5. ホストで `mpack project` → `msign package sign` → `msign package verify` を実行し、
-   署名済みMPKG、`.sha256`、`release.json` を作る。
-6. ゲストBへ注入するために、v2.0.0と改変候補v2.0.1（v2を署名後にpayloadを1 byte改変）も
-   ホストで作成する。v2は後段の`build-v2`で再ビルド・再パッケージし、同一内容かを照合する。
+5. `debugfs dump` で `/tmp/hello` をホストへ取り出し、ゲストAを再開する。
+   取り出したファイルはELF64・x86-64・little-endianであること（magic、machine、長さ）を
+   ホストで検証する。
+6. ホストで `mpack project` → `msign package sign` → `msign package verify` を実行し、
+   続けて `scripts/distribution/mochipkg.py release` で `.sha256` と `release.json` を
+   生成する（MPKGの作成経路と配布物の生成器をE2Eでも共通化する）。
+7. 同じゲストAセッションで hello を再度ビルド・`sync`・ELF検証して取り出し、v2.0.0と
+   改変候補v2.0.1（正規に署名した後にpayloadを1 byte改変）をホストで作成する。
+8. ゲストAを停止・回収してからゲストBを起動する（**VMは同時に1つだけ**）。
+   `build-v2` 段階は、この時点で作ったMPKGを再度 `msign package verify` し、
+   manifestのversion・payload digest・SHA-256を照合する。
 
 ### ファイル受け渡し
 
 ゲスト間で共有するFSドライバは使わず、ホスト経由で受け渡します。
 
 - ゲストA → ホスト: 実行中に一時停止し、Dataパーティションを抽出して`debugfs dump`。
+  抽出前にゲストで `sync` を実行し、取り出したELFを検証する。
 - ホスト → ゲストB: ゲストBの起動**前**にベースイメージを疎なraw複製し、Dataパーティションを
   一度取り出して`debugfs -w`で `/tmp/pkgtest/` へ書き込み、rawディスクへ書き戻す。
   その後、そのrawディスクをbacking fileとしてゲストBのoverlayを作る。
@@ -97,7 +106,7 @@ Terminalで次の順に操作します。各コマンドは `Process exiting wit
 | `launch-v1` | `/bin/hello` | 終了値0、`hello from mochiOS` を出力 |
 | `update-v2` | `pkg update /tmp/pkgtest/org.mochios.hello-2.0.0-x86_64.mpkg` | 終了値0、一覧が2.0.0、`/bin/hello` が起動 |
 | `reject-tampered` | `pkg update /tmp/pkgtest/hello-2.0.1-tampered.mpkg` | 終了値が4（拒否）または5（検証失敗）、一覧は2.0.0のまま、`/bin/hello` は引き続き起動 |
-| `remove` | `pkg remove org.mochios.hello` | 終了値0、一覧から消える、`/bin/hello` が存在しない |
+| `remove` | `pkg remove org.mochios.hello` | 終了値0、`pkg list --json` が終了値0で解析可能なJSONを返し一覧から消える、`ls` が非0かつ `No such file or directory` を出力 |
 
 導入・更新・削除は`package.service`経由で同意を求めることがあります。既定では
 `(?i)(approve|allow|consent|permission)` に一致する表示が出たときだけ `y` を1回入力します
@@ -115,8 +124,9 @@ Capability要求は不要だからです。Capability解決そのものは別の
 ### 使用後の回収
 
 成功・失敗・中断のいずれでも`finally`でQEMUを終了し、overlay、firmware変数コピー、
-ゲストBのraw複製を削除します。ログと画面だけを証跡として残します。VMや一時ディスクを
-残すオプションはありません。
+QMP/VNCソケット、ゲストBのraw複製を削除します。SIGTERMは例外へ変換して`finally`を通し、
+さらに`atexit`の非常用回収を登録します。ログと画面だけを証跡として残します。VMや一時
+ディスクを残すオプションはありません。
 
 ## 各段階の成功条件
 
@@ -127,14 +137,19 @@ Capability要求は不要だからです。Capability解決そのものは別の
 
 | 段階 | 主なチェック |
 | --- | --- |
-| `build-v1` | `guest=A`、`build.exit=0`、`build.output` が greeting を含む、`binary.exists=true` |
-| `package-v1` | `mpack.exit=0`、`sign.exit=0`、`verify.exit=0`、`mpkg.sha256` がSHA-256形式、`manifest.version=1.0.0` |
+| `build-v1` | `guest=A`、`build.exit=0`、`build.output` が greeting を含む、`sync.exit=0`、`binary.exists=true` |
+| `package-v1` | `mpack.exit=0`、`sign.exit=0`、`verify.exit=0`、`release.exit=0`、`mpkg.sha256` がSHA-256形式、`manifest.version=1.0.0` |
 | `install-v1` | `guest=B`、`install.exit=0`、`list.version=1.0.0`、`list.installed=true`、`payload.exists=true` |
 | `launch-v1` | `launch.exit=0`、`launch.output` が greeting を含む |
-| `build-v2` | `guest=A`、`build.exit=0`、`mpack/sign/verify.exit=0`、`manifest.version=2.0.0`、`mpkg.sha256 != v1`、注入済みMPKGと再構築MPKGのSHA-256が一致 |
+| `build-v2` | `sync.exit=0`、`verify.exit=0`、`manifest.version=2.0.0`、`mpkg.sha256 != v1`、`payload.sha256` が2回目のビルドで取り出したELFのSHA-256と一致 |
 | `update-v2` | `update.exit=0`、`list.version=2.0.0`、`launch.exit=0` |
 | `reject-tampered` | `update.exit ∈ {4,5}`、`list.version=2.0.0`、`launch.exit=0` |
-| `remove` | `remove.exit=0`、`list.absent=true`、`payload.absent=true`、`evidence.captured=true` |
+| `remove` | `remove.exit=0`、`list.exit=0`、`list.absent=true`、`payload.absent=true`、`payload.absent.output` が not-found を含む、`evidence.captured=true` |
+
+`build-v2` のゲストビルドと`sync`は、VMを同時に動かさないためゲストAの1セッションで
+`package-v1`直後に実行し、その結果を段階の実測値として記録します。段階自体は、
+ゲストBへ注入したMPKGを改めて検証し、manifestのpayload digestと取り出したELFの
+SHA-256を結び付けます。
 
 `manifest.version` と `mpkg.sha256` は設定値ではなく、生成されたMPKGのヘッダ・tar・
 `manifest.toml` をホスト側で読み直して得た値です。
@@ -148,6 +163,10 @@ Capability要求は不要だからです。Capability解決そのものは別の
   VMを回収する。
 - `reject-tampered` は終了値0や「既に導入済み」でも失敗。終了値が4/5でも、versionが
   変わったり`/bin/hello`が起動しなければ失敗。
+- `pkg list --json` が終了値0でもJSONとして解析できない場合、`remove` は「不在」と
+  みなさず失敗する。`ls` は終了値だけでなく、期待する not-found 出力を含むことを確認する。
+- 抽出前の`sync`失敗、取り出したELFのmagic・machine・長さの不一致、`release.json`と
+  MPKGのversion・SHA-256の不一致も失敗。
 - 改変MPKGのSHA-256が元と異なること、およびmanifestのpayload digestと一致しないことを
   ホスト側でも確認して記録する（`artifacts/tampered.json`）。
 - 実VM試験では、画面は補助証跡であり合否判定には使わない。合否はシリアル出力と終了値、
@@ -161,8 +180,7 @@ Capability要求は不要だからです。Capability解決そのものは別の
 out/reports/package-distribution/<実行ID>/
   result.json                    # 状態機械の結果（下記）
   junit.xml                      # 段階ごとの testcase
-  package-v1.log                 # mpack/msign のコマンドと出力
-  package-v2.log
+  package-v1.log                 # mpack/msign/mochipkg のコマンドと出力
   prepare-v2.log
   prepare-tampered.log
   artifacts/
@@ -172,14 +190,13 @@ out/reports/package-distribution/<実行ID>/
       v1.0.0/
         org.mochios.hello-1.0.0-x86_64.mpkg
         org.mochios.hello-1.0.0-x86_64.mpkg.sha256
-        release.json
+        release.json             # mochipkg.py release が生成
       v2.0.0/
         org.mochios.hello-2.0.0-x86_64.mpkg
         org.mochios.hello-2.0.0-x86_64.mpkg.sha256
         release.json
     hello-2.0.1-tampered.mpkg
     tampered.json                # 改変箇所とSHA-256
-    rebuild-v2/releases/v2.0.0/  # build-v2 で再構築したMPKG（再現性の照合用）
   guest-a/
     serial.log  qemu.log  vm.json  desktop.png  terminal.png
   guest-b/
@@ -258,12 +275,16 @@ python3 scripts/tests/package-distribution-kvm.py \
 | --- | --- |
 | `--build-command` | `/system/developer/samples/hello/build.sh` |
 | `--binary-path` | `/tmp/hello` |
+| `--sync-command` | `sync`（抽出前にゲストで実行） |
+| `--prompt` | `/ $`（コマンド完了を判定するプロンプト） |
+| `--not-found-marker` | `No such file or directory`（削除後の`ls`で期待する出力） |
 | `--pkg` / `--ls` | `/system/bin/pkg` / `/system/bin/ls` |
 | `--inbox` | `/tmp/pkgtest` |
 | `--package-id` / `--package-name` | `org.mochios.hello` / `hello` |
 | `--version-v1` / `--version-v2` | `1.0.0` / `2.0.0` |
 | `--payload-path` | `/bin/hello` |
 | `--launch-marker` | `hello from mochiOS` |
+| `--release-base-url` | 未指定（指定時は `mochipkg.py release --base-url` へ渡す） |
 | `--mpack` / `--msign` | `out/build/os/host-tools/{mpack,msign}`（存在する候補を探索） |
 | `--certificate` / `--signing-key` / `--root-public-key` | `tools/devkit/fixtures/development/` |
 | `--consent-pattern` / `--consent-response` | `(?i)(approve\|allow\|consent\|permission)` / `y` |
@@ -286,7 +307,9 @@ python3 scripts/testing/mock_release_server.py \
 ```
 
 `<release-dir>/<tag>/` に資産を置きます。`<asset>.sha256` がある場合は起動時に実体と照合し、
-不一致なら起動しません。
+不一致なら起動しません。`Range: bytes=...`（単一rangeのみ）に対応し、`206` と
+`Content-Range` を返すため、2 MiBを超える資産の分割ダウンロードも再現できます。
+不正なrangeは `416` と `Content-Range: bytes */<size>` を返します。
 
 **HTTPは本番経路では使えない。** ゲストの`pkg`はHTTPSのみを受け付ける方針であり、
 `repositories.conf` の `base-url` を明示してもTLSと証明書検証は`network.service`が行います。
@@ -312,7 +335,7 @@ TLS試験用の証明書についての調査結果:
 
 | 確認 | 結果 |
 | --- | --- |
-| `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 31件成功（0.54秒） |
+| `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 36件成功（1.06秒） |
 | `python3 scripts/tests/package-distribution-kvm.py --dry-run` | 終了値0、`status=not-run`、全8段階が`not-run`、未観測の段階が成功にならないことと段階順の到達性を確認 |
 | QEMU/KVMでの2ゲストE2E | **未実行**。ビルドとVM実行が禁止されている環境で、イメージとホストツールが未生成 |
 
@@ -320,10 +343,15 @@ TLS試験用の証明書についての調査結果:
 
 ## 統合時の未確定点
 
+- ゲストのcoreutils一覧に `sync` が無い。既定の `--sync-command sync` が失敗する場合は、
+  coreutilsへ追加するか、同等の書き込み確定コマンドを `--sync-command` で指定する必要がある
+  （`sync` 無しで抽出すると、未書き戻しのデータを読む可能性があるため成功扱いにしない）。
 - `pkg list --json` の正確な出力形（一覧が配列か `packages` キーか）は両方を受け付ける実装に
   しているが、実際の出力で確認が必要。
 - 同意プロンプトの文言と応答（`y` か Enter か、パスワード欄か）。
 - `package.service` / `signature.service` のログファイル名。
 - ゲストの `/tmp` が起動時に消去されるか。消去されるなら `--inbox` を変更する。
+- `/system/bin/ls` の not-found 出力文言。異なる場合は `--not-found-marker` を合わせる。
+- `scripts/distribution/mochipkg.py release` のCLI・出力が変わった場合は追従が必要。
 - 開発ツールイメージでの `build.sh` の実行（`#!/usr/bin/env bash` を使うため、ゲストに
   bashが無い場合は失敗する。その場合はサンプル側の修正が必要で、本試験は失敗を隠さない）。

@@ -406,12 +406,32 @@ def tamper_mpkg(source, destination):
     raise ValueError("no payload entry to tamper with")
 
 
+def elf_summary(path):
+    """Validate an extracted native binary before it is packaged."""
+    data = Path(path).read_bytes()
+    if len(data) < 64:
+        raise ValueError(f"truncated ELF file: {len(data)} bytes")
+    if data[:4] != b"\x7fELF":
+        raise ValueError("not an ELF file")
+    if data[4] != 2:
+        raise ValueError("not a 64-bit ELF")
+    if data[5] != 1:
+        raise ValueError("not a little-endian ELF")
+    machine = struct.unpack_from("<H", data, 18)[0]
+    if machine != 62:
+        raise ValueError(f"unexpected ELF machine: {machine}")
+    entry = struct.unpack_from("<Q", data, 24)[0]
+    return {"class": "ELF64", "machine": "x86-64", "entry": entry, "size": len(data)}
+
+
 def default_plan(
     version_v1="1.0.0",
     version_v2="2.0.0",
     launch_marker="hello from mochiOS",
     previous_sha256=None,
     rejection_codes=(4, 5),
+    payload_sha256=None,
+    not_found_marker="No such file or directory",
 ):
     """The success conditions shared by the real run and ``--dry-run``."""
     plan = {
@@ -419,12 +439,14 @@ def default_plan(
             Check("guest", "equals", "A"),
             Check("build.exit", "equals", 0),
             Check("build.output", "contains", launch_marker),
+            Check("sync.exit", "equals", 0),
             Check("binary.exists", "equals", True),
         ],
         "package-v1": [
             Check("mpack.exit", "equals", 0),
             Check("sign.exit", "equals", 0),
             Check("verify.exit", "equals", 0),
+            Check("release.exit", "equals", 0),
             Check("mpkg.sha256", "matches", SHA256),
             Check("manifest.version", "equals", version_v1),
         ],
@@ -439,11 +461,10 @@ def default_plan(
             Check("launch.exit", "equals", 0),
             Check("launch.output", "contains", launch_marker),
         ],
+        # The guest build for v2 runs in guest A's single session before guest
+        # B starts (one VM at a time); this stage re-verifies its artifacts.
         "build-v2": [
-            Check("guest", "equals", "A"),
-            Check("build.exit", "equals", 0),
-            Check("mpack.exit", "equals", 0),
-            Check("sign.exit", "equals", 0),
+            Check("sync.exit", "equals", 0),
             Check("verify.exit", "equals", 0),
             Check("manifest.version", "equals", version_v2),
         ],
@@ -459,13 +480,19 @@ def default_plan(
         ],
         "remove": [
             Check("remove.exit", "equals", 0),
+            Check("list.exit", "equals", 0),
             Check("list.absent", "equals", True),
             Check("payload.absent", "equals", True),
+            Check("payload.absent.output", "contains", not_found_marker),
         ],
     }
     if previous_sha256 is not None:
         plan["build-v2"].append(
             Check("mpkg.sha256", "not-equals", previous_sha256)
+        )
+    if payload_sha256 is not None:
+        plan["build-v2"].append(
+            Check("payload.sha256", "equals", payload_sha256)
         )
     return plan
 
@@ -649,15 +676,17 @@ class StateMachineTests(unittest.TestCase):
             DistributionRun("run", mode="smoke")
 
     def test_default_plan_is_complete_and_well_formed(self):
-        plan = default_plan(previous_sha256="a" * 64)
+        plan = default_plan(previous_sha256="a" * 64, payload_sha256="b" * 64)
         self.assertEqual(tuple(plan), STAGES)
         for stage, checks in plan.items():
             with self.subTest(stage=stage):
                 self.assertTrue(checks)
                 self.assertEqual(len({check.name for check in checks}), len(checks))
-        self.assertIn(
-            "mpkg.sha256", [check.name for check in plan["build-v2"]]
-        )
+        build_v2 = [check.name for check in plan["build-v2"]]
+        for name in ("sync.exit", "verify.exit", "manifest.version", "mpkg.sha256", "payload.sha256"):
+            self.assertIn(name, build_v2)
+        self.assertIn("list.exit", [check.name for check in plan["remove"]])
+        self.assertIn("payload.absent.output", [check.name for check in plan["remove"]])
 
     def test_report_round_trips_through_json_and_junit(self):
         import tempfile
@@ -776,6 +805,47 @@ class MpkgTests(unittest.TestCase):
             path.write_bytes(good[:-512])
             with self.assertRaises(ValueError):
                 list(mpkg_entries(path))
+
+
+class ElfTests(unittest.TestCase):
+    def header(self):
+        data = bytearray(64)
+        data[:4] = b"\x7fELF"
+        data[4] = 2  # ELFCLASS64
+        data[5] = 1  # little endian
+        struct.pack_into("<H", data, 18, 62)  # EM_X86_64
+        struct.pack_into("<Q", data, 24, 0x401000)
+        return data
+
+    def test_accepts_x86_64_little_endian(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "hello"
+            path.write_bytes(self.header())
+            summary = elf_summary(path)
+            self.assertEqual(summary["class"], "ELF64")
+            self.assertEqual(summary["machine"], "x86-64")
+            self.assertEqual(summary["entry"], 0x401000)
+            self.assertEqual(summary["size"], 64)
+
+    def test_rejects_truncated_and_wrong_binaries(self):
+        import tempfile
+
+        variants = {
+            "short": bytes(self.header()[:32]),
+            "magic": b"MPKG" + bytes(self.header()[4:]),
+            "class": bytes(self.header()[:4]) + b"\x01" + bytes(self.header()[5:]),
+            "endian": bytes(self.header()[:5]) + b"\x02" + bytes(self.header()[6:]),
+            "machine": bytes(self.header()[:18]) + struct.pack("<H", 183) + bytes(self.header()[20:]),
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            for name, data in variants.items():
+                with self.subTest(name=name):
+                    path = Path(temporary) / name
+                    path.write_bytes(data)
+                    with self.assertRaises(ValueError):
+                        elf_summary(path)
 
 
 if __name__ == "__main__":

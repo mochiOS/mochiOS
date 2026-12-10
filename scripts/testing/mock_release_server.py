@@ -214,6 +214,34 @@ def create_server(site, host="127.0.0.1", port=0, tls=None):
     return server
 
 
+def parse_range(value, size):
+    """Parse one ``bytes=`` range; return the inclusive ``(start, end)``.
+
+    Only a single range is supported.  Multiple ranges are rejected so the
+    mock never silently serves something different from what was requested.
+    """
+    if size <= 0:
+        raise ValueError("empty body has no ranges")
+    match = re.fullmatch(r"bytes=(\d*)-(\d*)", (value or "").strip())
+    if not match:
+        raise ValueError("unsupported range")
+    first, last = match.groups()
+    if first == "" and last == "":
+        raise ValueError("empty range")
+    if first == "":
+        suffix = int(last)
+        if suffix <= 0:
+            raise ValueError("invalid suffix range")
+        return max(0, size - suffix), size - 1
+    start = int(first)
+    if start >= size:
+        raise ValueError("range starts past the end")
+    end = int(last) if last else size - 1
+    if end < start:
+        raise ValueError("range ends before it starts")
+    return start, min(end, size - 1)
+
+
 class _ReleaseHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     site = None
@@ -226,10 +254,31 @@ class _ReleaseHandler(BaseHTTPRequestHandler):
 
     def _respond(self, head):
         status, content_type, body = self.site.lookup(self.path)
+        total = len(body)
+        headers = {
+            "Content-Type": content_type,
+            "Connection": "close",
+            "Accept-Ranges": "bytes",
+        }
+        range_header = self.headers.get("Range")
+        if status == 200 and range_header:
+            try:
+                start, end = parse_range(range_header, total)
+            except ValueError:
+                # 416 carries the full extent so a client can restart.
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{total}")
+                self.send_header("Content-Length", "0")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                return
+            body = body[start:end + 1]
+            headers["Content-Range"] = f"bytes {start}-{end}/{total}"
+            status = 206
         self.send_response(status)
-        self.send_header("Content-Type", content_type)
+        for name, value in headers.items():
+            self.send_header(name, value)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Connection", "close")
         self.end_headers()
         if not head:
             self.wfile.write(body)
@@ -394,29 +443,81 @@ class DirectoryTests(unittest.TestCase):
                 load_release_directory(Path(temporary))
 
 
+class RangeTests(unittest.TestCase):
+    def test_single_ranges(self):
+        self.assertEqual(parse_range("bytes=0-9", 100), (0, 9))
+        self.assertEqual(parse_range("bytes=10-", 100), (10, 99))
+        self.assertEqual(parse_range("bytes=-10", 100), (90, 99))
+        self.assertEqual(parse_range("bytes=90-200", 100), (90, 99))
+        self.assertEqual(parse_range("bytes=-200", 100), (0, 99))
+
+    def test_invalid_ranges(self):
+        for value in ("", "bytes=", "bytes=100-", "bytes=9-1", "items=0-1", "bytes=0-1,4-5"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                parse_range(value, 100)
+        with self.assertRaises(ValueError):
+            parse_range("bytes=0-1", 0)
+
+
 class HttpTests(unittest.TestCase):
-    def test_serves_atom_asset_and_missing(self):
-        site = ReleaseSite([Release("v1.0.0", {"hello.mpkg": b"package-bytes"})])
+    def start(self, site):
         server = create_server(site, "127.0.0.1", 0)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
-        base = f"http://127.0.0.1:{server.server_address[1]}"
-        try:
-            with urllib.request.urlopen(base + "/mochiOS/app-distribution-test/releases.atom", timeout=5) as response:
-                self.assertEqual(response.status, 200)
-                self.assertIn(b"v1.0.0", response.read())
-            with urllib.request.urlopen(base + "/releases/download/v1.0.0/hello.mpkg", timeout=5) as response:
-                self.assertEqual(response.read(), b"package-bytes")
-            request = urllib.request.Request(base + "/releases/download/v1.0.0/hello.mpkg", method="HEAD")
-            with urllib.request.urlopen(request, timeout=5) as response:
-                self.assertEqual(response.headers["Content-Length"], str(len(b"package-bytes")))
-            with self.assertRaises(urllib.error.HTTPError) as error:
-                urllib.request.urlopen(base + "/missing", timeout=5)
-            self.assertEqual(error.exception.code, 404)
-        finally:
-            server.shutdown()
-            server.server_close()
-            thread.join(timeout=5)
+        self.addCleanup(thread.join, 5)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}"
+
+    def test_serves_atom_asset_and_missing(self):
+        site = ReleaseSite([Release("v1.0.0", {"hello.mpkg": b"package-bytes"})])
+        base = self.start(site)
+        with urllib.request.urlopen(base + "/mochiOS/app-distribution-test/releases.atom", timeout=5) as response:
+            self.assertEqual(response.status, 200)
+            self.assertIn(b"v1.0.0", response.read())
+        with urllib.request.urlopen(base + "/releases/download/v1.0.0/hello.mpkg", timeout=5) as response:
+            self.assertEqual(response.read(), b"package-bytes")
+        request = urllib.request.Request(base + "/releases/download/v1.0.0/hello.mpkg", method="HEAD")
+        with urllib.request.urlopen(request, timeout=5) as response:
+            self.assertEqual(response.headers["Content-Length"], str(len(b"package-bytes")))
+            self.assertEqual(response.headers["Accept-Ranges"], "bytes")
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(base + "/missing", timeout=5)
+        self.assertEqual(error.exception.code, 404)
+
+    def test_range_download_of_a_large_asset(self):
+        chunk = 1024 * 1024
+        payload = bytes(range(256)) * (3 * chunk // 256)  # 3 MiB
+        site = ReleaseSite([Release("v1.0.0", {"large.mpkg": payload})])
+        base = self.start(site)
+        url = base + "/releases/download/v1.0.0/large.mpkg"
+
+        def fetch(value=None):
+            headers = {"Range": value} if value else {}
+            request = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status, response.headers, response.read()
+
+        status, _headers, body = fetch()
+        self.assertEqual(status, 200)
+        self.assertEqual(body, payload)
+        assembled = b""
+        for start in range(0, len(payload), chunk):
+            end = min(start + chunk - 1, len(payload) - 1)
+            status, headers, part = fetch(f"bytes={start}-{end}")
+            self.assertEqual(status, 206)
+            self.assertEqual(headers["Content-Range"], f"bytes {start}-{end}/{len(payload)}")
+            assembled += part
+        self.assertEqual(assembled, payload)
+        status, headers, suffix = fetch("bytes=-1024")
+        self.assertEqual(status, 206)
+        self.assertEqual(headers["Content-Range"], f"bytes {len(payload) - 1024}-{len(payload) - 1}/{len(payload)}")
+        self.assertEqual(suffix, payload[-1024:])
+        for invalid in ("bytes=99999999-", "bytes=0-1,4-5"):
+            with self.subTest(value=invalid), self.assertRaises(urllib.error.HTTPError) as error:
+                fetch(invalid)
+            self.assertEqual(error.exception.code, 416)
+            self.assertEqual(error.exception.headers["Content-Range"], f"bytes */{len(payload)}")
 
 
 if __name__ == "__main__":

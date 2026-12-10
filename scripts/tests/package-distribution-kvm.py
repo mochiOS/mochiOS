@@ -14,13 +14,16 @@ procedure and the state machine instead.
 """
 
 import argparse
+import atexit
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import secrets
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -35,6 +38,7 @@ from testing.package_distribution import (  # noqa: E402
     STAGE_DESCRIPTIONS,
     STAGES,
     default_plan,
+    elf_summary,
     mpkg_manifest,
     tamper_mpkg,
     write_report,
@@ -61,7 +65,7 @@ def sha256_file(path):
     return value.hexdigest()
 
 
-def run(argv, *, input_text=None, check=False, cwd=None, timeout=None):
+def run(argv, *, input_text=None, check=False, cwd=None, timeout=None, env=None):
     result = subprocess.run(
         [str(part) for part in argv],
         input=input_text,
@@ -69,6 +73,7 @@ def run(argv, *, input_text=None, check=False, cwd=None, timeout=None):
         capture_output=True,
         cwd=cwd,
         timeout=timeout,
+        env=env,
     )
     if check and result.returncode != 0:
         raise RuntimeError(
@@ -261,10 +266,11 @@ class CommandOutput:
 class GuestConsole:
     """Type commands into a guest Terminal and collect their serial output."""
 
-    def __init__(self, vm, label, consent=()):
+    def __init__(self, vm, label, consent=(), prompt=PROMPT):
         self.vm = vm
         self.label = label
         self.consent = list(consent)
+        self.prompt = prompt
         self.answered = set()
         self.position = len(vm.serial())
         self.buffer = ""
@@ -338,7 +344,7 @@ class GuestConsole:
             lambda text: EXIT_MARKER.search(text), "exit status", timeout
         )
         exit_code = int(match.group(1))
-        self.wait_for(lambda text: PROMPT in text[match.end():], "shell prompt", timeout)
+        self.wait_for(lambda text: self.prompt in text[match.end():], "shell prompt", timeout)
         seconds = time.monotonic() - started
         output = CommandOutput(command, exit_code, self.buffer, seconds)
         if expect is not None and exit_code not in expect:
@@ -354,10 +360,10 @@ class GuestConsole:
 # --------------------------------------------------------------------------
 
 
-def terminal_console(vm, label, consent):
+def terminal_console(vm, label, consent, prompt=PROMPT):
     vm.boot()
     vm.terminal()
-    return GuestConsole(vm, label, consent)
+    return GuestConsole(vm, label, consent, prompt)
 
 
 def snapshot_partition(vm, partition_type, output, layout, image_format="qcow2"):
@@ -410,6 +416,27 @@ def close_guest(vm, context, label):
         }
     except Exception as error:  # pragma: no cover - defensive cleanup
         context.setdefault("guests", {})[label] = {"closed": False, "error": str(error)}
+
+
+class Terminated(Exception):
+    """Raised from the SIGTERM handler so the finally cleanup still runs."""
+
+
+def extract_guest_binary(vm, work, options, layout, label, run=None):
+    """Export the built ELF from the guest Data partition and validate it."""
+    data = work / f"data-a-{label}.img"
+    snapshot_partition(vm, DATA_PARTITION, data, layout)
+    binary = work / f"hello-{label}"
+    try:
+        debugfs_export(data, options.binary_path, binary)
+    finally:
+        data.unlink(missing_ok=True)
+    summary = elf_summary(binary)
+    digest = sha256_file(binary)
+    if run is not None:
+        run.measure(f"binary.{label}.sha256", digest)
+        run.measure(f"binary.{label}.elf", summary)
+    return binary, digest, summary
 
 
 # --------------------------------------------------------------------------
@@ -527,48 +554,57 @@ def package_release(options, work, version, binary, log_path):
     if not signed.is_file():
         raise RuntimeError(f"signing did not produce {signed.name}; see {log_path}")
     manifest = mpkg_manifest(signed)
-    digest = sha256_file(signed)
-    release = {
-        "format": 1,
-        "package_id": manifest["package"]["id"],
-        "name": manifest["package"]["name"],
-        "version": manifest["package"]["version"],
-        "architecture": manifest["package"]["architecture"],
-        "abi": manifest["package"]["abi"],
-        "sha256": digest,
-        "size": signed.stat().st_size,
-        "tag": f"v{version}",
-        "asset": asset,
-        "requires": sorted(
-            {
-                capability
-                for binary in manifest.get("binary", [])
-                for capability in binary.get("requires", [])
-            }
-        ),
-        "min_os_version": options.min_os_version,
-    }
     release_dir = work / f"release-{version}"
     release_dir.mkdir(exist_ok=True)
-    shutil.copyfile(signed, release_dir / asset)
-    (release_dir / (asset + ".sha256")).write_text(
-        f"{digest}  {asset}\n", encoding="ascii"
+    generator = ROOT / "scripts/distribution/mochipkg.py"
+    if not generator.is_file():
+        raise RuntimeError(f"release generator not found: {generator}")
+    release_command = [
+        sys.executable, generator, "release",
+        "--config", config, "--package", signed, "--output", release_dir,
+    ]
+    if options.release_base_url:
+        release_command += ["--base-url", options.release_base_url]
+    result = run(
+        release_command,
+        env={**os.environ, "MOCHIOS_MIN_OS_VERSION": options.min_os_version},
     )
-    (release_dir / "release.json").write_text(
-        json.dumps(release, indent=2) + "\n", encoding="utf-8"
-    )
+    steps["release"] = result.returncode
+    with Path(log_path).open("a", encoding="utf-8") as log:
+        log.write(f"$ {' '.join(map(str, release_command))}\n")
+        log.write(f"exit={result.returncode}\n{result.stdout}{result.stderr}\n")
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"release metadata generation failed ({result.returncode}); see {log_path}"
+        )
+    metadata = json.loads((release_dir / "release.json").read_text(encoding="utf-8"))
+    if metadata.get("asset") != asset:
+        raise RuntimeError("release.json asset contradicts the project configuration")
+    if metadata.get("version") != manifest["package"]["version"]:
+        raise RuntimeError("release.json version contradicts the MPKG manifest")
+    digest = metadata["sha256"]
+    served = release_dir / asset
+    if not served.is_file():
+        raise RuntimeError(f"release generator did not write {served}")
+    actual = sha256_file(served)
+    if actual != digest:
+        raise RuntimeError(
+            f"release.json digest does not match {served.name}: {digest} != {actual}"
+        )
     return {
         "versions": version,
         "mpack": steps.get("mpack"),
         "sign": steps.get("sign"),
         "verify": steps.get("verify"),
+        "release": steps.get("release"),
         "mpkg": str(signed),
         "sha256": digest,
-        "size": signed.stat().st_size,
+        "size": served.stat().st_size,
         "manifest_version": manifest["package"]["version"],
         "manifest_id": manifest["package"]["id"],
         "asset": asset,
         "release_dir": str(release_dir),
+        "release_metadata": str(release_dir / "release.json"),
         "log": str(log_path),
     }
 
@@ -598,11 +634,15 @@ def base_context(options):
         "procedure": {
             "build_command": options.build_command,
             "binary_path": options.binary_path,
+            "sync_command": options.sync_command,
+            "prompt": options.prompt,
+            "not_found_marker": options.not_found_marker,
             "pkg": options.pkg,
             "inbox": options.inbox,
             "payload_path": options.payload_path,
             "package_id": options.package_id,
             "versions": {"v1": options.version_v1, "v2": options.version_v2},
+            "release_generator": "scripts/distribution/mochipkg.py release",
         },
     }
     if sys.platform.startswith("linux"):
@@ -619,6 +659,8 @@ def execute_stage(run, stage_id, action, extra_checks=()):
         launch_marker=run.launch_marker,
         previous_sha256=run.previous_sha256,
         rejection_codes=run.rejection_codes,
+        payload_sha256=run.payload_sha256,
+        not_found_marker=run.not_found_marker,
     )[stage_id]) + list(extra_checks)
     run.begin(stage_id, checks)
     print(f"[stage] {stage_id}: {STAGE_DESCRIPTIONS[stage_id]}", file=sys.stderr, flush=True)
@@ -640,7 +682,9 @@ def attach_run_values(run, options, launch_marker):
     run.versions = {"v1": options.version_v1, "v2": options.version_v2}
     run.launch_marker = launch_marker
     run.previous_sha256 = None
+    run.payload_sha256 = None
     run.rejection_codes = (4, 5)
+    run.not_found_marker = options.not_found_marker
 
 
 def install_json_helper():
@@ -685,6 +729,8 @@ def dry_run(options):
         version_v2=options.version_v2,
         launch_marker=launch_marker,
         previous_sha256="0" * 64,
+        payload_sha256="1" * 64,
+        not_found_marker=options.not_found_marker,
     )
     if tuple(plan) != STAGES:
         raise ValueError("plan does not cover the documented stages exactly")
@@ -792,13 +838,42 @@ def real_run(options):
     options.certificate = certificate
 
     vm_a = vm_b = None
-    inbox = {}
     prepared = {}
+    temporary_paths = [
+        directory / guest / name
+        for guest in ("guest-a", "guest-b")
+        for name in ("disk.qcow2", "vars.fd", "qmp.sock", "vnc.sock", ".frame.ppm")
+    ]
+
+    def emergency_cleanup():
+        for path in temporary_paths:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        shutil.rmtree(work, ignore_errors=True)
+
+    atexit.register(emergency_cleanup)
+    handlers = {}
+    state = {"cleaning": False}
+
+    def terminate(_signum, _frame):
+        # Convert SIGTERM into an exception so finally can stop QEMU and remove
+        # its disks.  A second signal during cleanup is ignored.
+        if not state["cleaning"]:
+            raise Terminated("terminated by signal")
+
+    for signum in (signal.SIGTERM,):
+        try:
+            handlers[signum] = signal.signal(signum, terminate)
+        except (OSError, ValueError):
+            pass
+
     try:
         print("[guest] booting guest A", file=sys.stderr, flush=True)
         (directory / "guest-a").mkdir()
         vm_a = VM(ROOT, directory / "guest-a", image, options.timeout)
-        console_a = terminal_console(vm_a, "A", [])
+        console_a = terminal_console(vm_a, "A", [], options.prompt)
         extract_json, installed_entry = EXTRACT_JSON, INSTALLED_ENTRY
 
         def build_v1():
@@ -808,13 +883,11 @@ def real_run(options):
             run.observe("build.output", output.text)
             run.measure("build.seconds", round(output.seconds, 3))
             run.add_log("guest-a/serial.log")
-            binary = work / "hello-v1"
-            data = work / "data-a-v1.img"
-            snapshot_partition(vm_a, DATA_PARTITION, data, image)
-            debugfs_export(data, options.binary_path, binary)
-            data.unlink(missing_ok=True)
-            run.measure("binary.sha256", sha256_file(binary))
-            run.measure("binary.size", binary.stat().st_size)
+            sync = console_a.run(options.sync_command, options.command_timeout)
+            run.observe("sync.exit", sync.exit_code)
+            binary, _digest, _summary = extract_guest_binary(
+                vm_a, work, options, image, "v1", run
+            )
             run.observe("binary.exists", True)
             return binary
 
@@ -835,6 +908,7 @@ def real_run(options):
             run.observe("mpack.exit", release["mpack"])
             run.observe("sign.exit", release["sign"])
             run.observe("verify.exit", release["verify"])
+            run.observe("release.exit", release["release"])
             run.observe("mpkg.sha256", release["sha256"])
             run.observe("manifest.version", release["manifest_version"])
             run.measure("mpkg.size", release["size"])
@@ -847,15 +921,24 @@ def real_run(options):
 
         execute_stage(run, "package-v1", package_v1_action)
 
-        # v2 and the tampered v2.0.1 candidate are prepared before guest B
-        # boots because files must be injected into its disk while it is off.
-        # build-v2 later rebuilds and revalidates the same package.
+        # v2 is built in guest A's single session and packaged before guest B
+        # boots, because files must be injected into B's disk while it is off.
+        # Only one VM runs at a time: A is stopped and collected below before
+        # B starts.  The build-v2 stage later re-verifies the artifacts.
+        print("[guest] building hello for v2 in guest A", file=sys.stderr, flush=True)
+        build_v2_output = console_a.run(
+            options.build_command, options.command_timeout, expect=(0,)
+        )
+        sync_v2 = console_a.run(options.sync_command, options.command_timeout)
+        binary_v2, binary_v2_digest, binary_v2_summary = extract_guest_binary(
+            vm_a, work, options, image, "v2"
+        )
         v2 = package_release(
-            options, work, options.version_v2, binary_v1, directory / "prepare-v2.log"
+            options, work, options.version_v2, binary_v2, directory / "prepare-v2.log"
         )
         tampered_version = next_version(options.version_v2)
         tampered_source = package_release(
-            options, work, tampered_version, binary_v1, directory / "prepare-tampered.log"
+            options, work, tampered_version, binary_v2, directory / "prepare-tampered.log"
         )
         tampered = work / f"hello-{tampered_version}-tampered.mpkg"
         tamper = tamper_mpkg(tampered_source["mpkg"], tampered)
@@ -867,12 +950,27 @@ def real_run(options):
             "manifest_version": tampered_source["manifest_version"],
             **tamper,
         }
+        prepared["build_v2"] = {
+            "build.exit": build_v2_output.exit_code,
+            "build.output": build_v2_output.text[-2000:],
+            "sync.exit": sync_v2.exit_code,
+            "binary.sha256": binary_v2_digest,
+            "binary.elf": binary_v2_summary,
+            "binary.reproducible": binary_v2_digest == sha256_file(binary_v1),
+        }
+        run.payload_sha256 = binary_v2_digest
         context["preparation"] = prepared
         preserve_release(v2, artifacts)
         shutil.copyfile(tampered, artifacts / tampered.name)
         (artifacts / "tampered.json").write_text(
             json.dumps(prepared["tampered"], indent=2) + "\n", encoding="utf-8"
         )
+        close_guest(vm_a, context, "A")
+        vm_a = None
+        for path in temporary_paths:
+            if path.parent.name == "guest-a":
+                path.unlink(missing_ok=True)
+        print("[guest] guest A stopped; booting guest B", file=sys.stderr, flush=True)
 
         inbox = {
             f"{options.inbox}/{Path(prepared['v1']['asset']).name}": Path(prepared["v1"]["mpkg"]),
@@ -887,7 +985,7 @@ def real_run(options):
         consent = []
         if options.consent_pattern:
             consent = [(re.compile(options.consent_pattern), options.consent_response)]
-        console_b = terminal_console(vm_b, "B", consent)
+        console_b = terminal_console(vm_b, "B", consent, options.prompt)
 
         def install_v1():
             path = f"{options.inbox}/{Path(prepared['v1']['asset']).name}"
@@ -915,33 +1013,33 @@ def real_run(options):
         execute_stage(run, "launch-v1", launch_v1)
 
         def build_v2():
-            output = console_a.run(options.build_command, options.command_timeout, expect=(0,))
-            run.observe("guest", "A")
-            run.observe("build.exit", output.exit_code)
-            data = work / "data-a-v2.img"
-            snapshot_partition(vm_a, DATA_PARTITION, data, image)
-            binary = work / "hello-v2"
-            debugfs_export(data, options.binary_path, binary)
-            data.unlink(missing_ok=True)
-            rebuilt = package_release(
-                options, work / "rebuild", options.version_v2, binary,
-                directory / "package-v2.log",
+            # The guest build happened in A's session before it stopped; this
+            # stage re-verifies the exact package that guest B will update to.
+            verification = run(
+                [
+                    options.msign, "package", "verify", prepared["v2"]["mpkg"],
+                    "--root-public-key", options.root_public_key,
+                    "--unix-time", options.unix_time,
+                ]
             )
-            run.observe("mpack.exit", rebuilt["mpack"])
-            run.observe("sign.exit", rebuilt["sign"])
-            run.observe("verify.exit", rebuilt["verify"])
-            run.observe("manifest.version", rebuilt["manifest_version"])
-            run.observe("mpkg.sha256", rebuilt["sha256"])
-            run.measure("binary.sha256", sha256_file(binary))
-            run.measure("injected.sha256", prepared["v2"]["sha256"])
-            if rebuilt["sha256"] != prepared["v2"]["sha256"]:
-                raise RuntimeError(
-                    "the rebuilt 2.0.0 package does not match the package "
-                    f"injected into guest B ({rebuilt['sha256']} != "
-                    f"{prepared['v2']['sha256']}); the update evidence would be stale"
-                )
-            preserve_release(rebuilt, artifacts / "rebuild-v2")
-            run.add_log("package-v2.log")
+            manifest = mpkg_manifest(prepared["v2"]["mpkg"])
+            file_digests = [
+                entry.get("digest", "").removeprefix("sha256:")
+                for entry in manifest.get("file", [])
+            ]
+            # The signed manifest's payload digest must equal the SHA-256 of
+            # the ELF extracted after the second guest build.
+            run.observe("sync.exit", prepared["build_v2"]["sync.exit"])
+            run.observe("verify.exit", verification.returncode)
+            run.observe("manifest.version", manifest["package"]["version"])
+            run.observe("mpkg.sha256", prepared["v2"]["sha256"])
+            run.observe("payload.sha256", file_digests[0] if len(file_digests) == 1 else None)
+            run.measure("guest.build.exit", prepared["build_v2"]["build.exit"])
+            run.measure("guest.build.output", prepared["build_v2"]["build.output"])
+            run.measure("binary.reproducible", prepared["build_v2"]["binary.reproducible"])
+            run.measure("binary.elf", prepared["build_v2"]["binary.elf"])
+            run.measure("verify.output", (verification.stdout + verification.stderr)[-2000:])
+            run.add_log("prepare-v2.log")
 
         execute_stage(run, "build-v2", build_v2)
 
@@ -977,10 +1075,22 @@ def real_run(options):
             )
             run.observe("remove.exit", output.exit_code)
             listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
-            entry = installed_entry(extract_json(listing.text), options.package_id)
+            run.observe("list.exit", listing.exit_code)
+            parsed = extract_json(listing.text)
+            if parsed is None:
+                # A broken listing is not "absent": fail instead of passing.
+                raise RuntimeError(
+                    "pkg list --json did not produce parseable JSON after removal: "
+                    + listing.tail()
+                )
+            entry = installed_entry(parsed, options.package_id)
             run.observe("list.absent", entry is None)
             exists = console_b.run(f"{options.ls} {options.payload_path}", options.command_timeout)
-            run.observe("payload.absent", exists.exit_code != 0)
+            run.observe("payload.absent.output", exists.text)
+            run.observe(
+                "payload.absent",
+                exists.exit_code != 0 and options.not_found_marker in exists.text,
+            )
             run.measure("remove.seconds", round(output.seconds, 3))
             console_b.run(
                 f"{options.pkg} list --json > {options.inbox}/list-final.json",
@@ -1010,17 +1120,23 @@ def real_run(options):
     except Exception as error:  # recorded in the report, never swallowed
         context["error"] = f"{type(error).__name__}: {error}"
     finally:
+        state["cleaning"] = True
         if run.active is not None:
             run.fail("driver stopped before the stage finished")
         run.skip_remaining("driver stopped before this stage")
         close_guest(vm_b, context, "B")
         close_guest(vm_a, context, "A")
         # Also covers a VM that failed during construction, before it was
-        # assigned: no temporary disk or firmware copy may be left behind.
-        for guest_dir in (directory / "guest-a", directory / "guest-b"):
-            for name in ("disk.qcow2", "vars.fd", "qmp.sock", ".frame.ppm"):
-                (guest_dir / name).unlink(missing_ok=True)
+        # assigned: no temporary disk, firmware copy or socket is left behind.
+        for path in temporary_paths:
+            path.unlink(missing_ok=True)
         shutil.rmtree(work, ignore_errors=True)
+        atexit.unregister(emergency_cleanup)
+        for signum, handler in handlers.items():
+            try:
+                signal.signal(signum, handler)
+            except (OSError, ValueError):
+                pass
         context["finished_at"] = datetime.now(timezone.utc).isoformat()
         report = run.report(context)
         path = write_report(directory, report)
@@ -1043,6 +1159,9 @@ def parse_options(argv):
     parser.add_argument("--install-timeout", type=int, default=300)
     parser.add_argument("--build-command", default="/system/developer/samples/hello/build.sh")
     parser.add_argument("--binary-path", default="/tmp/hello")
+    parser.add_argument("--sync-command", default="sync", help="guest command that flushes the filesystem before extraction")
+    parser.add_argument("--prompt", default="/ $", help="shell prompt suffix used to detect command completion")
+    parser.add_argument("--not-found-marker", default="No such file or directory")
     parser.add_argument("--pkg", default="/system/bin/pkg")
     parser.add_argument("--ls", default="/system/bin/ls")
     parser.add_argument("--inbox", default="/tmp/pkgtest")
@@ -1053,6 +1172,7 @@ def parse_options(argv):
     parser.add_argument("--payload-path", default="/bin/hello")
     parser.add_argument("--launch-marker", default="hello from mochiOS")
     parser.add_argument("--min-os-version", default="1.0.0")
+    parser.add_argument("--release-base-url", default=None)
     parser.add_argument("--mpack", type=Path, default=default_host_tool("mpack"))
     parser.add_argument("--msign", type=Path, default=default_host_tool("msign"))
     parser.add_argument("--certificate", type=Path, default=ROOT / "tools/devkit/fixtures/development/developer.cert.b64")
@@ -1068,6 +1188,8 @@ def parse_options(argv):
         parser.error("--version-v1 and --version-v2 must differ")
     if not options.launch_marker:
         parser.error("--launch-marker must not be empty")
+    if not options.prompt or not options.sync_command or not options.not_found_marker:
+        parser.error("--prompt, --sync-command and --not-found-marker must not be empty")
     for name in ("build_command", "binary_path", "pkg", "ls", "inbox", "payload_path"):
         value = getattr(options, name)
         if not value.startswith("/") or " " in value and name != "build_command":

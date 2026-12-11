@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import shutil
 import sys
 import unittest
 
@@ -81,6 +82,29 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(files[f"{driver.INBOX}/hello-1.mpkg"], "/a/hello-1.mpkg")
         with self.assertRaises(ValueError):
             driver.inbox_files(["/a/same.mpkg", "/b/same.mpkg"], "/x/plan.conf")
+
+
+class WorkdirTests(unittest.TestCase):
+    def test_vm_socket_paths_fit_the_unix_limit(self):
+        path = driver.short_workdir()
+        try:
+            self.assertLess(len(str(path / "vnc.sock").encode()), 108)
+        finally:
+            shutil.rmtree(path, ignore_errors=True)
+
+
+class PartitionTests(unittest.TestCase):
+    TABLE = [
+        {"node": "disk1", "start": 2048, "size": 1024,
+         "type": "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"},
+        {"node": "disk3", "start": 5765120, "size": 524288,
+         "type": "6D6F6368-694F-5300-8000-6D5061727402"},
+    ]
+
+    def test_gpt_type_matching_ignores_case(self):
+        part = driver.find_partition(self.TABLE, driver.DATA_PARTITION)
+        self.assertEqual(part["node"], "disk3")
+        self.assertIsNone(driver.find_partition(self.TABLE, "00000000-0000-0000-0000-000000000000"))
 
 
 class SerialTests(unittest.TestCase):

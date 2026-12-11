@@ -19,8 +19,10 @@ import json
 from pathlib import Path
 import re
 import secrets
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -149,6 +151,19 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
+def short_workdir():
+    """VM sockets are AF_UNIX paths limited to 108 bytes.
+
+    The evidence directory may be arbitrarily deep, so the VM works in a short
+    temporary directory and its files are copied into the evidence directory.
+    """
+    path = Path(tempfile.mkdtemp(prefix="mochios-e2e-"))
+    if len(str(path / "vnc.sock").encode()) >= 108:
+        shutil.rmtree(path, ignore_errors=True)
+        raise RuntimeError("no short temporary directory is available for VM sockets")
+    return path
+
+
 def version_of(mpkg):
     from testing.package_distribution import mpkg_manifest
 
@@ -171,12 +186,20 @@ def run(argv, **kwargs):
     return result
 
 
+def find_partition(partitions, partition_type):
+    """GPT type GUIDs are case-insensitive; the catalog constants are mixed case."""
+    for part in partitions:
+        if str(part.get("type", "")).lower() == partition_type.lower():
+            return part
+    return None
+
+
 def partition_range(image, partition_type):
     table = json.loads(run(["sfdisk", "--json", image]).stdout)
-    for part in table["partitiontable"]["partitions"]:
-        if part["type"].lower() == partition_type:
-            return part["start"] * 512, part["size"] * 512
-    raise RuntimeError(f"partition {partition_type} not found in {image}")
+    part = find_partition(table["partitiontable"]["partitions"], partition_type)
+    if part is None:
+        raise RuntimeError(f"partition {partition_type} not found in {image}")
+    return part["start"] * 512, part["size"] * 512
 
 
 def export_partition(image, output):
@@ -323,7 +346,8 @@ def real_run(options):
     )
     plan_host = directory / "plan.conf"
     plan_host.write_text(plan_text)
-    disk = directory / "disk.img"
+    work = short_workdir()
+    disk = work / "disk.img"
     report = {
         "format": 1,
         "test": "os-test.package.distribution",
@@ -340,7 +364,10 @@ def real_run(options):
     }
     try:
         prepare_guest_disk(image, disk, inbox_files(packages, plan_host))
-        collected = boot_and_collect(options, directory, disk, run_id)
+        collected = boot_and_collect(options, work, disk, run_id)
+        for name in ("serial.log", "completed.png", "failure.png", "vm.json"):
+            if (work / name).is_file():
+                shutil.copyfile(work / name, directory / name)
         report.update(collected)
         report["status"] = summarize(
             run_id=run_id,
@@ -355,9 +382,7 @@ def real_run(options):
         report["status"] = "error"
         report["error"] = f"{type(failure).__name__}: {failure}"
     finally:
-        disk.unlink(missing_ok=True)
-        for name in ("disk.qcow2", "vars.fd", "qmp.sock", "vnc.sock", ".frame.ppm"):
-            (directory / name).unlink(missing_ok=True)
+        shutil.rmtree(work, ignore_errors=True)
     report["seconds"] = round(time.monotonic() - clock, 3)
     path = directory / "result.json"
     path.write_text(json.dumps(report, indent=2) + "\n")

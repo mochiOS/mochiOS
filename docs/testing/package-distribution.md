@@ -29,18 +29,20 @@
 
 ### ゲストイメージ
 
-`USER_INSTALL_DEVELOPER_TOOLS=y` でビルドした通常イメージを使います。これにより次が
-`/system/developer` に配置されます（[開発ツールの文書](../services/posix-native-development-tools.md)）。
+通常イメージに加え、開発ツールが必要な場合は `mmake development-tools-package` で
+生成した `org.mochios.development-tools` MPKG をゲストへ導入します
+（[開発ツールの文書](../services/posix-native-development-tools.md)）。
+System イメージには `/system/developer` を含めません。
 
-| 配置 | 用途 |
+| 導入後の配置 | 用途 |
 | --- | --- |
-| `/system/developer/samples/hello/` | ビルドするサンプル（`hello.c`、`build.sh`） |
-| `/system/developer/bin/clang`、`ld`、`msign` | ゲスト内の開発ツール |
-| `/system/developer/test-identity/` | 開発用Developer Certificate、秘密鍵、Root公開鍵（試験専用） |
+| `/libraries/mochios-sdk/samples/hello/` | ビルドするサンプル（`hello.c`、`build.sh`） |
+| `/libraries/mochios-sdk/bin/clang`、`ld`、`msign` | ゲスト内の開発ツール |
+| （パッケージ外） | 開発用Developer Certificate、秘密鍵、Root公開鍵はharnessが注入する（試験専用） |
 
-`build.sh` は `/system` が不変であるため `${TMPDIR:-/tmp}/hello` へ出力し、成功時だけ
-それを実行します。本試験は既定で `/tmp/hello` をホストへ取り出します
-（`--binary-path` で変更可能）。
+`build.sh` は `/libraries/mochios-sdk/bin` を`PATH`へ追加し、`/system` が不変であるため
+`${TMPDIR:-/tmp}/hello` へ出力して、成功時だけそれを実行します。本試験は既定で
+`/tmp/hello` をホストへ取り出します（`--binary-path` で変更可能）。
 
 `pkg` は同じイメージへ `/system/bin/pkg` として配置されます。`mpack` は現時点で
 ホストツールだけです（ゲスト向け成果物はない）。そのためMPKGの作成・署名はホスト側で
@@ -62,7 +64,7 @@
 ### ゲストA（ビルド）
 
 1. ベースイメージのqcow2 overlayでゲストAを起動し、デスクトップとTerminalの準備を待つ。
-2. Terminalで `/system/developer/samples/hello/build.sh` を実行する。
+2. Terminalで `/libraries/mochios-sdk/samples/hello/build.sh` を実行する。
    - 終了値0、`hello from mochiOS` の出力、`/tmp/hello` の生成を確認する。
    - 出力は `${TMPDIR:-/tmp}/hello` で、`OUTPUT` 環境変数でも変えられるが、
      mshには`export`がなく環境変数を前置できないため、本試験は既定値を使う。
@@ -276,7 +278,7 @@ python3 scripts/tests/package-distribution-kvm.py \
 
 | オプション | 既定値 |
 | --- | --- |
-| `--build-command` | `/system/developer/samples/hello/build.sh` |
+| `--build-command` | `/libraries/mochios-sdk/samples/hello/build.sh` |
 | `--binary-path` | `/tmp/hello` |
 | `--sync-command` | `sync`（抽出前にゲストで実行） |
 | `--prompt` | `/ $`（コマンド完了を判定するプロンプト） |

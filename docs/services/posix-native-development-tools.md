@@ -14,6 +14,11 @@ native 開発ツール（clang / LLD / ld / msign、SDK、サンプル）は Sys
    LLVM を再ビルドしません。
 3. `mmake development-tools-package` を実行します。
 
+`devkit-native` MDP プロデューサはツールのビルド入力として残りますが、System イメージへ
+`system` / `manifests` / `metadata` を export しません（`build/mdp/policy.toml`）。
+したがって `/system/developer` や built-in `development-tools` 登録は生成されず、
+`build/mdp/image.py` も `devkit-native` をイメージの必須プロデューサにしません。
+
 ```text
 out/artifacts/development-tools/
 |-- org.mochios.development-tools-<version>-x86_64.mpkg

@@ -458,7 +458,7 @@ abi = "mochios-1"
 [build]
 source = "hello.c"
 output = "hello"
-command = ["/system/developer/bin/clang", "-O2", "-o", "{{output}}", "{{source}}"]
+command = ["/libraries/mochios-sdk/bin/clang", "-O2", "-o", "{{output}}", "{{source}}"]
 
 [[payload]]
 source = "hello"
@@ -1155,7 +1155,7 @@ def parse_options(argv):
     parser.add_argument("--timeout", type=int, default=1800, help="overall VM deadline per guest")
     parser.add_argument("--command-timeout", type=int, default=600)
     parser.add_argument("--install-timeout", type=int, default=300)
-    parser.add_argument("--build-command", default="/system/developer/samples/hello/build.sh")
+    parser.add_argument("--build-command", default="/libraries/mochios-sdk/samples/hello/build.sh")
     parser.add_argument("--binary-path", default="/tmp/hello")
     parser.add_argument("--sync-command", default="sync", help="guest command that flushes the filesystem before extraction")
     parser.add_argument("--prompt", default="/ $", help="shell prompt suffix used to detect command completion")

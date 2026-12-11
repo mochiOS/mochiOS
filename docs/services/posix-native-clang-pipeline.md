@@ -324,4 +324,8 @@ native_clang_driverを通常PATHへ切り替え、診断SDKパスもSDK / target
 cleanup / prompt復帰まで確認しています。target取得14,424ms、compile / link / sign / verify
 105,946ms、全試験211,024msでした。詳細と配置入力はposix-native-development-tools.mdです。
 
+この`/system/developer`と`/system/bin`の相対symlinkによる配置は現在の配布方法ではありません。
+開発ツールは`org.mochios.development-tools` MPKGとして`/libraries/mochios-sdk`へ導入し、
+Systemイメージには含めません。上の321の記録は当時の検証結果として保持します。
+
 これは実行時の共通署名認可やCapabilityの保護された同意、完全POSIX互換性の完了ではありません。

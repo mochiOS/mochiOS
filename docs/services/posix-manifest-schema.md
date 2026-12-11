@@ -170,8 +170,9 @@ mshのidentityや通常Capabilityを取得しません。保護された確認�
 現行runtimeが必要です。既存clang内に旧exec処理が残り、最初の起動は成功しても
 内部のposix_spawnがEINVALとなったため、現在のstandalone runtimeでclang / ld.lldを
 再リンクします。既存CMakeのlink commandとobject / libraryを使い、SDKは読み取りのままです。
-開発ツールのcode bindingは既存stage-development-tools.pyの生成処理とmsignで更新し、
-package identityと要求権限は変更しません。
+開発ツールはbuilt-in packageではなく、`mpack project`が生成した
+`org.mochios.development-tools`のmanifestへcode bindingを記録し、msignで署名したMPKGとして
+`/libraries/mochios-sdk`へ導入します。要求権限は実行ファイルごとにmanifestへ明記します。
 
 最初のKVM試験はprobeの起動時にPermission deniedとなりました。通常execが添付するREADだけの
 RAM参照に対し、MemoryObjectLengthがMAPを要求していたためです。長さの観測はREADまたはMAPで

@@ -14,6 +14,18 @@ bin=$root/out/cache/rust/target/x86_64-unknown-mochios/release
 driver_bin=$root/out/cache/services/target/x86_64-unknown-mochios/release
 config=$root/.config
 
+# The guest OS-test autorun is a development-only hook. Refuse it for any
+# image that is not explicitly a development image, before staging anything.
+autorun_os_test=false
+if grep -qx 'USER_AUTORUN_OS_TEST=y' "$config"; then
+    if ! grep -qx 'DEVELOPMENT_SYSTEM_SIGNATURES=y' "$config" \
+        || ! grep -qx 'DEVELOPMENT_DEFAULT_ACCOUNT=y' "$config"; then
+        echo "fatal: USER_AUTORUN_OS_TEST requires DEVELOPMENT_SYSTEM_SIGNATURES=y and DEVELOPMENT_DEFAULT_ACCOUNT=y" >&2
+        exit 1
+    fi
+    autorun_os_test=true
+fi
+
 rm -rf "$stage.new"
 stage_new=$stage.new
 mkdir -p \
@@ -109,8 +121,38 @@ install_manifest() {
     chmod 0644 "$package_root/verification.bin"
 }
 install_manifest "$root/user/apps/rust-std-demo/manifest.toml" rust-std-demo
-install_manifest "$root/binaries/msh/manifest.toml" msh
-install_manifest "$root/binaries/coreutils/manifest.toml" coreutils
+msh_manifest=$root/binaries/msh/manifest.toml
+coreutils_manifest=$root/binaries/coreutils/manifest.toml
+if $autorun_os_test; then
+    # Development-only grants for the automated chain: the serial report needs
+    # kernel.debug, and msh / os-test launch pkg and the payload on their
+    # children's behalf. Nothing is added when the hook is disabled.
+    mkdir -p "$mmake_out/components"
+    grants=(
+        --capability kernel.debug
+        --capability net.connect
+        --capability net.tls.connect
+        --capability net.http.request
+        --capability package.inspect
+        --capability package.install
+        --capability package.remove
+        --capability package.update
+    )
+    python3 "$root/scripts/mmake/extend-manifest.py" \
+        --manifest "$msh_manifest" \
+        --binary /system/bin/msh \
+        "${grants[@]}" \
+        --output "$mmake_out/components/msh-autorun-manifest.toml"
+    msh_manifest=$mmake_out/components/msh-autorun-manifest.toml
+    python3 "$root/scripts/mmake/extend-manifest.py" \
+        --manifest "$coreutils_manifest" \
+        --binary /bin/os-test \
+        "${grants[@]}" \
+        --output "$mmake_out/components/coreutils-autorun-manifest.toml"
+    coreutils_manifest=$mmake_out/components/coreutils-autorun-manifest.toml
+fi
+install_manifest "$msh_manifest" msh
+install_manifest "$coreutils_manifest" coreutils
 
 stage_app() {
     local source=$1 bundle=$2 binary=$3
@@ -158,15 +200,9 @@ stage_service secure-ui secure-ui secure-ui.service
 stage_service update update update.service
 stage_service workspace workspace-service workspace.service
 
-# Development-only auto-run of the guest OS test suite. The flag is an explicit
-# opt-in; image assembly refuses it unless the image is clearly a development
-# image, so a product image cannot silently carry the hook.
-if grep -qx 'USER_AUTORUN_OS_TEST=y' "$config"; then
-    if ! grep -qx 'DEVELOPMENT_SYSTEM_SIGNATURES=y' "$config" \
-        || ! grep -qx 'DEVELOPMENT_DEFAULT_ACCOUNT=y' "$config"; then
-        echo "fatal: USER_AUTORUN_OS_TEST requires DEVELOPMENT_SYSTEM_SIGNATURES=y and DEVELOPMENT_DEFAULT_ACCOUNT=y" >&2
-        exit 1
-    fi
+# Development-only auto-run of the guest OS test suite. The guard above already
+# rejected non-development images; verify the staged files exist as well.
+if $autorun_os_test; then
     mkdir -p "$stage_new/system/config" \
         "$stage_new/var/config/applications/org.mochios.terminal/users/testuser" \
         "$stage_new/var/config/applications/org.mochios.terminal/users/root"
@@ -194,8 +230,8 @@ confirm_close = true
 
 [[profiles]]
 name = "OS test autorun"
-program = "/system/bin/os-test"
-arguments = ["--autorun"]
+program = "/system/bin/msh"
+arguments = ["--script", "/tmp/e2e/script.msh"]
 directory = ""
 EOF
     done
@@ -203,6 +239,17 @@ EOF
         "$stage_new/system/applications/Terminal.app/os-test-autorun.json" \
         "$stage_new/system/config/os-test-autorun.conf" \
         "$stage_new"/var/config/applications/org.mochios.terminal/users/*/settings.toml
+    for path in \
+        "$stage_new/system/setup/session-startup.json" \
+        "$stage_new/system/applications/Terminal.app/os-test-autorun.json" \
+        "$stage_new/system/config/os-test-autorun.conf" \
+        "$stage_new/var/config/applications/org.mochios.terminal/users/testuser/settings.toml" \
+        "$stage_new/var/config/applications/org.mochios.terminal/users/root/settings.toml"; do
+        [[ -s $path ]] || {
+            echo "fatal: USER_AUTORUN_OS_TEST staging is missing $path" >&2
+            exit 1
+        }
+    done
 fi
 
 if grep -qx 'DRIVER_XHCI=y' "$config"; then

@@ -26,7 +26,15 @@ DEVELOPMENT_DEFAULT_ACCOUNT=y
 | `/system/setup/session-startup.json` | 起動時に Terminal を開く宣言的な起動ポリシー |
 | `/system/applications/Terminal.app/os-test-autorun.json` | 上記ルールが参照する未導入アプリ一覧（常に未導入なので発火する） |
 | `/system/config/os-test-autorun.conf` | 有効化されたことの記録 |
-| `/var/config/applications/org.mochios.terminal/users/{testuser,root}/settings.toml` | Terminal の既定プロファイルを `/system/bin/os-test --autorun` にする |
+| `/var/config/applications/org.mochios.terminal/users/{testuser,root}/settings.toml` | Terminal の既定プロファイルを `msh --script /tmp/e2e/script.msh` にする |
+
+同じフラグで `/bin/os-test` と `/system/bin/msh` の manifest にだけ
+`kernel.debug`、`package.*`、`net.*` を追加します。これはレポート出力
+（`DebugWrite`）と、os-test から `pkg` を子プロセスとして起動するために
+必要な開発用の付与です。`capability.service` の判断ロジックは変更しません。
+付与は `extend-manifest.py` がステージ用の manifest コピーを作り、通常の
+manifest binding / verification を通したうえで行われます。autorun が無効な
+ビルドでは manifest も起動設定も一切変わりません。
 
 ## ゲストのテストプラン
 
@@ -92,10 +100,12 @@ python3 tests/package_distribution_kvm.py \
 
 ## 未確認点（KVM実行時に確認する）
 
-- `os-test` のレポートは既存のネイティブ診断出力（`DebugWrite`）を使う。これは
-  `kernel.debug` Capability を要求するため、autorun の起動経路でこれが許可されるかを
-  実機で確認する必要がある。許可されない場合フレームは出ず、ドライバはタイムアウトで
-  失敗する（成功扱いにはならない）。
-- `pkg install/update/remove` が同意表示を要求する場合の自動応答。本経路は同意表示を
-  自動承認しない。
+- `os-test` のレポートは既存のネイティブ診断出力（`DebugWrite`）を使い、`kernel.debug`
+  を要求する。開発用 manifest 付与でこの Capability を渡す設計だが、実機で frame が
+  出ることはまだ確認できていない。frame が出ない場合はドライバがタイムアウトで失敗する
+  （成功扱いにはならない）。
+- `pkg install/update/remove` の実行許可（同意）が、事前付与だけで通るかは未確認。
+  同意表示の自動承認は行わない。
 - `/tmp/test-inbox` が起動時に消去されないこと。
+- ホスト側 `tests/package_distribution_kvm.py` の実 VM 実行は、完全なシリアル
+  フレーム列が得られた時点で初めて `pass` になる。それまでは `error`/`fail` と記録する。

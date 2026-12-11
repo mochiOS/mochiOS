@@ -1,11 +1,23 @@
 #!/usr/bin/env python3
-"""Install supplied native tools and SDK inputs; never build or regenerate them."""
+"""Install supplied native tools and SDK inputs; never build or regenerate them.
+
+Two layouts are supported:
+
+* the legacy System-image layout under ``system/developer`` (kept for the
+  existing image staging tests), and
+* the distribution layout under ``libraries/mochios-sdk`` used by the
+  ``org.mochios.development-tools`` MPKG.
+
+The package stager never includes a signing identity: test certificates and
+private keys are injected by the test harness, not shipped in the package.
+"""
 import argparse
 import base64
 import binascii
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import tempfile
@@ -15,6 +27,34 @@ import tomllib
 TOOLS = ("clang", "ld.lld", "ld", "msign")
 SAMPLE_DIRECTORY = Path("samples")
 IDENTITY_DIRECTORY = Path("test-identity")
+PACKAGE_PREFIX = Path("libraries/mochios-sdk")
+PACKAGE_SOURCE = Path("sdk")
+PACKAGE_ID = "org.mochios.development-tools"
+PACKAGE_NAME = "development-tools"
+PACKAGE_VERSION_PATTERN = re.compile(r"[A-Za-z0-9._+-]+")
+# Capabilities actually needed by each executable. The union is the set that
+# was verified for the native compiler pipeline from msh; entries are split by
+# role so no tool receives authority it does not use. clang and ld spawn
+# child tools, clang/msign create temporary names from the kernel random
+# source, and every tool reads/writes files through the POSIX service.
+# ipc.server is deliberately absent: none of these tools serves an endpoint.
+TOOL_CAPABILITIES = {
+    "clang": (
+        "fs.read.all", "fs.write.tmp", "fs.write.user", "ipc.client",
+        "process.spawn", "system.random.read",
+    ),
+    "ld.lld": (
+        "fs.read.all", "fs.write.tmp", "fs.write.user", "ipc.client",
+    ),
+    "ld": (
+        "fs.read.all", "fs.write.tmp", "fs.write.user", "ipc.client",
+        "process.spawn",
+    ),
+    "msign": (
+        "fs.read.all", "fs.write.tmp", "fs.write.user", "ipc.client",
+        "system.random.read",
+    ),
+}
 TEST_IDENTITY_README = """\
 # Development test identity
 
@@ -156,6 +196,32 @@ def staged_mode(relative: Path) -> int:
     return 0o644
 
 
+def sdk_inputs(sdk: Path, llvm: Path, rust_tools: Path) -> dict[Path, Path]:
+    """Collect the supplied SDK and tool files, relative to the SDK root."""
+    manifest = sdk / "manifest.toml"
+    metadata = tomllib.loads(manifest.read_text()) if manifest.exists() else {}
+    if metadata.get("architecture", "x86_64") != "x86_64":
+        raise ValueError("native development SDK architecture must be x86_64")
+    runtime = metadata.get("compiler_runtime", "libgcc")
+    runtimes = {
+        "libgcc": "lib/libgcc.a",
+        "compiler-rt": "lib/libclang_rt.builtins-x86_64.a",
+    }
+    if not isinstance(runtime, str) or runtime not in runtimes:
+        raise ValueError(f"unsupported SDK compiler_runtime: {runtime}")
+    inputs = {Path(name): required(sdk / name) for name in (*SDK_FILES, runtimes[runtime])}
+    if manifest.exists():
+        inputs[Path("manifest.toml")] = required(manifest)
+    inputs.update(headers(sdk / "sysroot/include", Path("sysroot/include")))
+    inputs.update(headers(llvm / "lib/clang/18/include", Path("lib/clang/18/include")))
+    for name, source in {
+        "clang": llvm / "bin/clang-18", "ld.lld": llvm / "bin/lld",
+        "ld": rust_tools / "ld", "msign": rust_tools / "msign",
+    }.items():
+        inputs[Path("bin") / name] = executable(source)
+    return inputs
+
+
 def package_manifest(prefix: Path) -> str:
     """Bind the actual staged tools, without changing the supplied SDK metadata."""
     lines = [
@@ -182,6 +248,30 @@ def package_manifest(prefix: Path) -> str:
     return "\n".join(lines) + "\n"
 
 
+def package_config(version: str, inputs: dict[Path, Path]) -> str:
+    """Describe the staged SDK tree for ``mpack project`` deterministically."""
+    lines = [
+        "format = 1", "", "[package]",
+        f'id = "{PACKAGE_ID}"', f'name = "{PACKAGE_NAME}"',
+        f'version = "{version}"', 'vendor = "mochiOS Project"',
+        'kind = "binary"', 'architecture = "x86_64"', 'abi = "mochios-1"',
+    ]
+    for relative in sorted(inputs):
+        install = "/" + (PACKAGE_PREFIX / relative).as_posix()
+        lines.extend([
+            "", "[[payload]]",
+            f'source = "{(PACKAGE_SOURCE / relative).as_posix()}"',
+            f'path = "{install}"', f'mode = "{staged_mode(relative):04o}"',
+        ])
+        if relative.parent == Path("bin"):
+            lines.extend([
+                "binary = true", 'kind = "application"', "requires = [",
+                *(f'    "{capability}",' for capability in TOOL_CAPABILITIES[relative.name]),
+                "]",
+            ])
+    return "\n".join(lines) + "\n"
+
+
 def stage_tools(
     stage: Path,
     sdk: Path,
@@ -190,27 +280,7 @@ def stage_tools(
     samples: Path | None = None,
     test_identity: Path | None = None,
 ) -> None:
-    manifest = sdk / "manifest.toml"
-    metadata = tomllib.loads(manifest.read_text()) if manifest.exists() else {}
-    if metadata.get("architecture", "x86_64") != "x86_64":
-        raise ValueError("native development SDK architecture must be x86_64")
-    runtime = metadata.get("compiler_runtime", "libgcc")
-    runtimes = {
-        "libgcc": "lib/libgcc.a",
-        "compiler-rt": "lib/libclang_rt.builtins-x86_64.a",
-    }
-    if not isinstance(runtime, str) or runtime not in runtimes:
-        raise ValueError(f"unsupported SDK compiler_runtime: {runtime}")
-    inputs = {Path(name): required(sdk / name) for name in (*SDK_FILES, runtimes[runtime])}
-    if manifest.exists():
-        inputs[Path("manifest.toml")] = required(manifest)
-    inputs.update(headers(sdk / "sysroot/include", Path("sysroot/include")))
-    inputs.update(headers(llvm / "lib/clang/18/include", Path("lib/clang/18/include")))
-    for name, source in {
-        "clang": llvm / "bin/clang-18", "ld.lld": llvm / "bin/lld",
-        "ld": rust_tools / "ld", "msign": rust_tools / "msign",
-    }.items():
-        inputs[Path("bin") / name] = executable(source)
+    inputs = sdk_inputs(sdk, llvm, rust_tools)
     if samples is not None:
         inputs.update(tree_files(samples, SAMPLE_DIRECTORY, "sample"))
     if test_identity is not None:
@@ -265,6 +335,63 @@ def stage_tools(
     print(f"Installed {len(inputs)} supplied development files and {len(aliases)} command links")
 
 
+def stage_package(
+    output: Path,
+    sdk: Path,
+    llvm: Path,
+    rust_tools: Path,
+    samples: Path | None,
+    version: str = "1.0.0",
+) -> None:
+    """Create an MPKG project root for the development tools.
+
+    The project contains ``sdk/`` with the files staged under
+    ``/libraries/mochios-sdk`` and ``mochios-package.toml`` consumed by
+    ``mpack project``. No certificate, key or test identity is included.
+    """
+    if (
+        not isinstance(version, str)
+        or not PACKAGE_VERSION_PATTERN.fullmatch(version)
+        or version == "."
+        or ".." in version
+    ):
+        raise ValueError(f"invalid development tools package version: {version!r}")
+    if samples is None:
+        raise ValueError("the development tools package requires --samples")
+    inputs = sdk_inputs(sdk, llvm, rust_tools)
+    inputs.update(tree_files(samples, SAMPLE_DIRECTORY, "sample"))
+    for source in inputs.values():
+        if source.suffix in (".key", ".cert", ".pem", ".p12"):
+            raise ValueError(f"refusing to package signing material: {source}")
+    if os.path.lexists(output):
+        raise ValueError(f"refusing to replace existing package root: {output}")
+    parent_existed = output.parent.exists()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if not parent_existed:
+        output.parent.chmod(0o755)
+    with tempfile.TemporaryDirectory(
+        prefix=".development-tools-", dir=output.parent
+    ) as temporary:
+        pending = Path(temporary) / "root"
+        tree = pending / PACKAGE_SOURCE
+        tree.mkdir(parents=True)
+        for relative in sorted(inputs):
+            target = tree / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(inputs[relative], target)
+            target.chmod(staged_mode(relative))
+        for directory in (tree, *(p for p in tree.rglob("*") if p.is_dir())):
+            directory.chmod(0o755)
+        pending.chmod(0o755)
+        declaration = pending / "mochios-package.toml"
+        declaration.write_text(
+            package_config(version, inputs), encoding="utf-8", newline="\n"
+        )
+        declaration.chmod(0o644)
+        pending.rename(output)
+    print(f"Staged {len(inputs)} development files for {PACKAGE_ID} {version}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", type=Path)
@@ -273,12 +400,25 @@ def main() -> None:
     parser.add_argument("--rust-tools", required=True, type=Path)
     parser.add_argument("--samples", type=Path)
     parser.add_argument("--test-identity", type=Path)
+    parser.add_argument(
+        "--package", action="store_true",
+        help="create an MPKG project root instead of the System-image layout",
+    )
+    parser.add_argument("--version", default="1.0.0")
     options = parser.parse_args()
     try:
-        stage_tools(
-            options.stage, options.sdk, options.llvm, options.rust_tools,
-            samples=options.samples, test_identity=options.test_identity,
-        )
+        if options.package:
+            if options.test_identity is not None:
+                raise ValueError("a package must not include a test signing identity")
+            stage_package(
+                options.stage, options.sdk, options.llvm, options.rust_tools,
+                options.samples, version=options.version,
+            )
+        else:
+            stage_tools(
+                options.stage, options.sdk, options.llvm, options.rust_tools,
+                samples=options.samples, test_identity=options.test_identity,
+            )
     except (OSError, ValueError) as error:
         parser.exit(1, f"development tools: {error}\n")
 

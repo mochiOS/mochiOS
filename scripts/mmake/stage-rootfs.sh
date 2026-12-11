@@ -81,21 +81,9 @@ grep -qx 'KERNEL_PERFORMANCE_INSTRUMENTATION=y' "$config" && coreutils+=(mperf) 
 grep -qx 'USER_BUILD_SELFTESTS=y' "$config" && coreutils+=(selftest-capability selftest-process selftest-ext2-write selftest-system-layout) || true
 for program in "${coreutils[@]}"; do install -m 0755 "$bin/$program" "$stage_new/system/bin/$program"; done
 
-if grep -qx 'USER_INSTALL_DEVELOPER_TOOLS=y' "$config"; then
-    python3 "$root/scripts/mmake/stage-development-tools.py" "$stage_new" \
-        --sdk "$root/out/cache/newlib/sdk" \
-        --llvm "$root/out/cache/llvm/build-target" \
-        --rust-tools "$bin" \
-        --samples "$root/tools/devkit/samples" \
-        --test-identity "$root/tools/devkit/fixtures/development"
-    vim_stage=$root/out/cache/vim/release/stage/system
-    test -s "$root/out/cache/vim/release/.ready"
-    printf '%s  %s\n' "$(cat "$root/out/cache/vim/release/.ready")" "$vim_stage/bin/vim" | sha256sum -c -
-    install -m 0755 "$vim_stage/bin/vim" "$stage_new/system/bin/vim"
-    mkdir -p "$stage_new/system/share/licenses"
-    cp -a "$vim_stage/share/vim" "$vim_stage/share/terminfo" "$stage_new/system/share/"
-    cp -a "$vim_stage/share/licenses/vim" "$stage_new/system/share/licenses/"
-fi
+# Native development tools are distributed as the
+# org.mochios.development-tools MPKG (mmake development-tools-package) and are
+# intentionally absent from the System image.
 
 install_manifest() {
     local source=$1 name=$2 package_root=$stage_new/system/packages/$2
@@ -123,12 +111,6 @@ install_manifest() {
 install_manifest "$root/user/apps/rust-std-demo/manifest.toml" rust-std-demo
 install_manifest "$root/binaries/msh/manifest.toml" msh
 install_manifest "$root/binaries/coreutils/manifest.toml" coreutils
-if grep -qx 'USER_INSTALL_DEVELOPER_TOOLS=y' "$config"; then
-    install_manifest "$root/scripts/vim/manifest.toml" vim
-    developer_package=$stage_new/system/packages/development-tools
-    "$msign" package built-in-record "$developer_package/manifest.toml" --output "$developer_package/verification.bin"
-    chmod 0644 "$developer_package/verification.bin"
-fi
 
 stage_app() {
     local source=$1 bundle=$2 binary=$3

@@ -1,14 +1,18 @@
-"""Verify sample and test-identity staging in stage-development-tools.py."""
-import base64
+"""Verify the development-tools MPKG project staging layout."""
+import hashlib
 import importlib.util
 from pathlib import Path
 import struct
+import subprocess
+import sys
 import tempfile
+import tomllib
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 STAGER = ROOT / "scripts/mmake/stage-development-tools.py"
+BUILD = ROOT / "scripts/mmake/build-development-tools-package.py"
 SAMPLES = ROOT / "tools/devkit/samples"
 FIXTURES = ROOT / "tools/devkit/fixtures/development"
 
@@ -30,15 +34,15 @@ def elf(machine=62):
     return bytes(data)
 
 
-class DevelopmentToolsStaging(unittest.TestCase):
+class DevelopmentToolsPackageStaging(unittest.TestCase):
     def setUp(self):
-        self.work = tempfile.TemporaryDirectory(prefix="development staging-")
+        self.work = tempfile.TemporaryDirectory(prefix="development package-")
         self.addCleanup(self.work.cleanup)
-        directory = Path(self.work.name)
-        self.sdk = directory / "sdk"
-        self.llvm = directory / "llvm"
-        self.tools = directory / "tools"
-        self.stage = directory / "rootfs"
+        self.directory = Path(self.work.name)
+        self.sdk = self.directory / "sdk"
+        self.llvm = self.directory / "llvm"
+        self.tools = self.directory / "tools"
+        self.output = self.directory / "project"
         files = {
             self.sdk / name: ("supplied " + name).encode()
             for name in (
@@ -55,93 +59,192 @@ class DevelopmentToolsStaging(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
 
-    def run_stage(self, **options):
-        load_stager().stage_tools(
-            self.stage, self.sdk, self.llvm, self.tools, **options)
+    def run_package(self, output=None, version="1.0.0"):
+        load_stager().stage_package(
+            output or self.output, self.sdk, self.llvm, self.tools, SAMPLES,
+            version=version,
+        )
 
-    def test_samples_are_staged_with_expected_modes(self):
-        self.run_stage(samples=SAMPLES)
-        prefix = self.stage / "system/developer/samples"
-        for source in sorted(SAMPLES.rglob("*")):
-            if source.is_dir():
-                continue
-            target = prefix / source.relative_to(SAMPLES)
-            self.assertEqual(target.read_bytes(), source.read_bytes(), target)
-            expected = 0o755 if source.suffix == ".sh" else 0o644
-            self.assertEqual(target.stat().st_mode & 0o777, expected, target)
-        self.assertEqual((prefix / "hello/build.sh").stat().st_mode & 0o777, 0o755)
+    def config(self, output=None):
+        return tomllib.loads(
+            ((output or self.output) / "mochios-package.toml").read_text())
 
-    def test_test_identity_is_staged_with_expected_modes(self):
-        self.run_stage(test_identity=FIXTURES)
-        identity = self.stage / "system/developer/test-identity"
-        expected = base64.b64decode(
-            "".join((FIXTURES / "developer.cert.b64").read_text().split()), validate=True)
-        certificate = identity / "developer.cert"
-        self.assertEqual(certificate.read_bytes(), expected)
-        self.assertEqual(certificate.read_bytes()[:4], b"MCER")
-        self.assertEqual(certificate.stat().st_mode & 0o777, 0o644)
-        key = identity / "developer.key"
-        self.assertEqual(key.read_bytes(), (FIXTURES / "developer.key").read_bytes())
-        self.assertEqual(key.stat().st_mode & 0o777, 0o600)
-        root = identity / "root.pub"
-        self.assertEqual(root.read_bytes(), (FIXTURES / "root.pub").read_bytes())
-        self.assertEqual(root.stat().st_mode & 0o777, 0o644)
-        issuer = identity / "issuer.pub"
-        self.assertEqual(issuer.read_bytes(), (FIXTURES / "issuer.pub").read_bytes())
-        self.assertEqual(issuer.stat().st_mode & 0o777, 0o644)
-        self.assertEqual((identity / "readme.md").stat().st_mode & 0o777, 0o644)
-        self.assertFalse((identity / "root.key").exists())
-        self.assertFalse((identity / "issuer.key").exists())
+    def test_layout_uses_the_libraries_mochios_sdk_prefix(self):
+        self.run_package()
+        prefix = self.output / "sdk"
+        for name in ("clang", "ld.lld", "ld", "msign"):
+            target = prefix / "bin" / name
+            self.assertTrue(target.is_file(), target)
+            self.assertEqual(target.stat().st_mode & 0o777, 0o755)
+        self.assertEqual((prefix / "lib/linker.ld").read_bytes(),
+                         (self.sdk / "lib/linker.ld").read_bytes())
+        self.assertEqual((prefix / "sysroot/include/stdio.h").read_bytes(),
+                         (self.sdk / "sysroot/include/stdio.h").read_bytes())
+        self.assertEqual((prefix / "lib/clang/18/include/stddef.h").read_bytes(),
+                         b"resource header")
+        self.assertEqual((prefix / "samples/hello/build.sh").stat().st_mode & 0o777, 0o755)
+        for path in (prefix / "samples/hello").iterdir():
+            if path.suffix != ".sh":
+                self.assertEqual(path.stat().st_mode & 0o777, 0o644, path)
+        self.assertEqual((self.output / "mochios-package.toml").stat().st_mode & 0o777, 0o644)
+        for directory in (prefix, *(p for p in prefix.rglob("*") if p.is_dir())):
+            self.assertEqual(directory.stat().st_mode & 0o777, 0o755, directory)
 
-    def test_invalid_identity_is_rejected_before_publication(self):
-        broken = Path(self.work.name) / "broken"
-        broken.mkdir()
-        (broken / "developer.cert.b64").write_text("not base64!\n")
-        (broken / "developer.key").write_text("key\n")
-        (broken / "root.pub").write_text("root\n")
-        with self.assertRaisesRegex(ValueError, "not valid base64"):
-            self.run_stage(test_identity=broken)
-        self.assertFalse(self.stage.exists())
+    def test_config_declares_every_staged_file_without_signing_material(self):
+        self.run_package()
+        config = self.config()
+        self.assertEqual(config["package"]["id"], "org.mochios.development-tools")
+        self.assertEqual(config["package"]["version"], "1.0.0")
+        self.assertEqual(config["package"]["kind"], "binary")
+        self.assertEqual(config["package"]["architecture"], "x86_64")
+        self.assertEqual(config["package"]["abi"], "mochios-1")
+        payloads = config["payload"]
+        staged = sorted(
+            p.relative_to(self.output / "sdk").as_posix()
+            for p in (self.output / "sdk").rglob("*") if p.is_file()
+        )
+        self.assertEqual(sorted(p["source"] for p in payloads),
+                         sorted("sdk/" + name for name in staged))
+        paths = [p["path"] for p in payloads]
+        self.assertEqual(len(paths), len(set(paths)))
+        for payload in payloads:
+            self.assertTrue(payload["path"].startswith("/libraries/mochios-sdk/"))
+            self.assertTrue((self.output / payload["source"]).is_file())
+            self.assertNotIn("test-identity", payload["source"])
+            self.assertNotIn(".key", payload["source"])
+            self.assertNotIn(".cert", payload["source"])
+            self.assertNotIn("fs.write.all", payload.get("requires", []))
+        binaries = {Path(p["path"]).name: p for p in payloads if p.get("binary")}
+        self.assertEqual(set(binaries), {"clang", "ld.lld", "ld", "msign"})
+        expected = load_stager().TOOL_CAPABILITIES
+        for name, payload in binaries.items():
+            self.assertEqual(tuple(payload["requires"]), expected[name])
+            self.assertEqual(payload["kind"], "application")
+            self.assertEqual(payload["mode"], "0755")
 
-    def test_missing_identity_key_is_rejected_before_publication(self):
-        broken = Path(self.work.name) / "broken"
-        broken.mkdir()
-        (broken / "developer.cert.b64").write_bytes(
-            (FIXTURES / "developer.cert.b64").read_bytes())
-        (broken / "root.pub").write_text("root\n")
-        with self.assertRaisesRegex(ValueError, "missing or empty"):
-            self.run_stage(test_identity=broken)
-        self.assertFalse(self.stage.exists())
+    def test_output_is_deterministic(self):
+        first = self.directory / "first"
+        second = self.directory / "second"
+        self.run_package(first, version="2.0.0")
+        self.run_package(second, version="2.0.0")
+        self.assertEqual((first / "mochios-package.toml").read_text(),
+                         (second / "mochios-package.toml").read_text())
+        for path in sorted((first / "sdk").rglob("*")):
+            if path.is_file():
+                other = second / "sdk" / path.relative_to(first / "sdk")
+                self.assertEqual(hashlib.sha256(path.read_bytes()).digest(),
+                                 hashlib.sha256(other.read_bytes()).digest(), path)
 
-    def test_sample_symlink_is_rejected_before_publication(self):
-        samples = Path(self.work.name) / "samples"
+    def test_compiler_runtime_selection_is_preserved(self):
+        manifest = self.sdk / "manifest.toml"
+        manifest.write_text('version = "supplied"\narchitecture = "x86_64"\n'
+                            'compiler_runtime = "compiler-rt"\n')
+        (self.sdk / "lib/libgcc.a").unlink()
+        (self.sdk / "lib/libclang_rt.builtins-x86_64.a").write_bytes(b"builtins")
+        self.run_package()
+        prefix = self.output / "sdk"
+        self.assertEqual((prefix / "manifest.toml").read_text(), manifest.read_text())
+        self.assertTrue((prefix / "lib/libclang_rt.builtins-x86_64.a").is_file())
+        self.assertFalse((prefix / "lib/libgcc.a").exists())
+        sources = {p["source"] for p in self.config()["payload"]}
+        self.assertIn("sdk/manifest.toml", sources)
+        self.assertIn("sdk/lib/libclang_rt.builtins-x86_64.a", sources)
+
+    def test_existing_output_is_not_replaced(self):
+        self.output.mkdir()
+        marker = self.output / "keep"
+        marker.write_text("keep")
+        with self.assertRaisesRegex(ValueError, "refusing to replace"):
+            self.run_package()
+        self.assertEqual(marker.read_text(), "keep")
+        self.assertFalse((self.output / "sdk").exists())
+
+    def test_missing_or_invalid_inputs_fail_before_publication(self):
+        self.tools.joinpath("ld").write_bytes(b"#!/bin/sh\n")
+        with self.assertRaisesRegex(ValueError, "ELF64"):
+            self.run_package()
+        self.assertFalse(self.output.exists())
+
+        self.tools.joinpath("ld").write_bytes(elf())
+        self.sdk.joinpath("manifest.toml").write_text('architecture = "aarch64"\n')
+        with self.assertRaisesRegex(ValueError, "architecture"):
+            self.run_package()
+        self.assertFalse(self.output.exists())
+
+    def test_sample_symlink_is_rejected(self):
+        samples = self.directory / "samples"
         (samples / "hello").mkdir(parents=True)
         (samples / "hello/hello.c").write_text("int main(void) { return 0; }\n")
         (samples / "hello/escape.c").symlink_to(samples / "hello/hello.c")
         with self.assertRaisesRegex(ValueError, "symbolic link"):
-            self.run_stage(samples=samples)
-        self.assertFalse(self.stage.exists())
+            load_stager().stage_package(
+                self.output, self.sdk, self.llvm, self.tools, samples)
+        self.assertFalse(self.output.exists())
 
-    def test_failure_preserves_existing_placement(self):
-        existing = self.stage / "system/bin/ld"
-        existing.parent.mkdir(parents=True)
-        existing.write_text("keep")
-        with self.assertRaisesRegex(ValueError, "refusing to replace"):
-            self.run_stage(samples=SAMPLES, test_identity=FIXTURES)
-        self.assertEqual(existing.read_text(), "keep")
-        self.assertFalse((self.stage / "system/developer").exists())
-        self.assertFalse((self.stage / "system/packages/development-tools").exists())
+    def test_build_script_invokes_mpack_and_msign_and_publishes_the_asset(self):
+        tools = self.directory / "fake-bin"
+        tools.mkdir()
+        mpack = tools / "mpack"
+        mpack.write_text(
+            "#!/usr/bin/env python3\n"
+            "import sys, tomllib\n"
+            "from pathlib import Path\n"
+            "args = sys.argv[1:]\n"
+            "config = Path(args[args.index('--config') + 1])\n"
+            "output = Path(args[args.index('--output') + 1])\n"
+            "data = tomllib.loads(config.read_text())\n"
+            "for payload in data['payload']:\n"
+            "    assert (config.parent / payload['source']).is_file()\n"
+            "    assert payload['path'].startswith('/libraries/mochios-sdk/')\n"
+            "output.write_bytes(b'MPKG-TEST')\n"
+        )
+        mpack.chmod(0o755)
+        msign = tools / "msign"
+        msign.write_text(
+            "#!/usr/bin/env python3\n"
+            "import sys\n"
+            "from pathlib import Path\n"
+            "args = sys.argv[1:]\n"
+            "assert args[0] == 'package' and args[1] == 'sign'\n"
+            "source = Path(args[2])\n"
+            "certificate = Path(args[args.index('--certificate') + 1])\n"
+            "key = Path(args[args.index('--key') + 1])\n"
+            "output = Path(args[args.index('--output') + 1])\n"
+            "assert certificate.read_bytes().startswith(b'MCER')\n"
+            f"assert key == Path({str(FIXTURES / 'developer.key')!r})\n"
+            "output.write_bytes(source.read_bytes() + b'-signed')\n"
+        )
+        msign.chmod(0o755)
+        artifacts = self.directory / "artifacts"
+        result = subprocess.run(
+            [sys.executable, str(BUILD), "--root", str(self.directory),
+             "--sdk", str(self.sdk), "--llvm", str(self.llvm),
+             "--rust-tools", str(self.tools), "--samples", str(SAMPLES),
+             "--mpack", str(mpack), "--msign", str(msign),
+             "--certificate", str(FIXTURES / "developer.cert.b64"),
+             "--key", str(FIXTURES / "developer.key"),
+             "--output", str(artifacts), "--version", "1.2.3"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        asset = artifacts / "org.mochios.development-tools-1.2.3-x86_64.mpkg"
+        self.assertEqual(asset.read_bytes(), b"MPKG-TEST-signed")
+        checksum = Path(str(asset) + ".sha256").read_text()
+        self.assertEqual(checksum, hashlib.sha256(b"MPKG-TEST-signed").hexdigest()
+                         + "  " + asset.name + "\n")
 
-    def test_four_argument_call_still_stages_only_tools(self):
-        self.run_stage()
-        developer = self.stage / "system/developer"
-        for name in ("clang", "ld.lld", "ld", "msign"):
-            self.assertTrue((developer / "bin" / name).is_file())
-            self.assertTrue((self.stage / "system/bin" / name).is_symlink())
-        self.assertFalse((developer / "samples").exists())
-        self.assertFalse((developer / "test-identity").exists())
-        manifest = (self.stage / "system/packages/development-tools/manifest.toml").read_text()
-        self.assertEqual(manifest.count("[[binary]]"), 4)
+    def test_cli_refuses_a_test_identity_in_a_package(self):
+        result = subprocess.run(
+            [sys.executable, str(STAGER), str(self.output),
+             "--sdk", str(self.sdk), "--llvm", str(self.llvm),
+             "--rust-tools", str(self.tools), "--samples", str(SAMPLES),
+             "--package", "--test-identity",
+             str(ROOT / "tools/devkit/fixtures/development")],
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must not include a test signing identity", result.stderr)
+        self.assertFalse(self.output.exists())
 
 
 if __name__ == "__main__":

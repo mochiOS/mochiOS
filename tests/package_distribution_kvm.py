@@ -301,6 +301,17 @@ def boot_and_collect(options, directory, disk, run_id):
         except Exception:
             pass
     finally:
+        # Flush guest and QEMU caches before terminating so the serial log and
+        # Data-partition evidence survive a hard VM stop.
+        if vm.qmp is not None:
+            try:
+                time.sleep(options.settle)
+                vm.qmp.command('stop')
+                vm.qmp.command(
+                    'human-monitor-command', {'command-line': 'qemu-io osdisk "flush"'}
+                )
+            except Exception:
+                pass
         vm.close()
     results = session.results if session.started else []
     return {
@@ -440,6 +451,8 @@ def main(argv=None):
     parser.add_argument("--tampered", type=Path, help="signed-then-modified MPKG")
     parser.add_argument("--output", type=Path, default=ROOT / "out/reports/os-test-package-distribution")
     parser.add_argument("--timeout", type=int, default=900)
+    parser.add_argument("--settle", type=int, default=20,
+                        help="seconds to let the guest flush evidence before stopping the VM")
     parser.add_argument("--run-id")
     parser.add_argument("--package-id", default="org.mochios.hello")
     parser.add_argument("--payload", default="/bin/hello")
@@ -450,6 +463,8 @@ def main(argv=None):
     options = parser.parse_args(argv)
     if options.timeout <= 0:
         parser.error("--timeout must be positive")
+    if options.settle < 0:
+        parser.error("--settle must not be negative")
     try:
         if options.dry_run:
             return dry_run(options)

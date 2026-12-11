@@ -15,9 +15,10 @@ DEVELOPMENT_SYSTEM_SIGNATURES=y
 DEVELOPMENT_DEFAULT_ACCOUNT=y
 ```
 
-既定値は `USER_AUTORUN_OS_TEST=n` です。`scripts/mmake/stage-rootfs.sh` は
-`USER_AUTORUN_OS_TEST=y` のとき、上の開発用2項目が無ければイメージ組み立てを
-失敗させます。製品イメージで誤って有効化されたまま出荷できないようにするためです。
+既定値は `USER_AUTORUN_OS_TEST=n` です。実際のイメージ組み立てを行う
+`build/mdp/image.py` は、`USER_AUTORUN_OS_TEST=y` のとき上の開発用2項目が無ければ
+`Error` で組み立てを失敗させます。製品イメージで誤って有効化されたまま出荷できない
+ようにするためです。
 
 有効化すると rootfs へ次を配置します。
 
@@ -26,7 +27,8 @@ DEVELOPMENT_DEFAULT_ACCOUNT=y
 | `/system/setup/session-startup.json` | 起動時に Terminal を開く宣言的な起動ポリシー |
 | `/system/applications/Terminal.app/os-test-autorun.json` | 上記ルールが参照する未導入アプリ一覧（常に未導入なので発火する） |
 | `/system/config/os-test-autorun.conf` | 有効化されたことの記録 |
-| `/var/config/applications/org.mochios.terminal/users/{testuser,root}/settings.toml` | Terminal の既定プロファイルを `msh --script /tmp/e2e/script.msh` にする |
+| `/var/config/applications/org.mochios.terminal/users/{testuser,root}/settings.toml` | Terminal の既定プロファイルを `/bin/os-test --autorun` にする |
+| `/bin/os-test`、`/bin/pkg` | `/system/bin/*` への symlink（manifest は `/bin` 名前空間を宣言するため） |
 
 同じフラグで `/bin/os-test` と `/system/bin/msh` の manifest にだけ
 `kernel.debug`、`package.*`、`net.*` を追加します。これはレポート出力
@@ -65,7 +67,9 @@ KVM試験のケース一覧は変わりません。
 | --- | --- | --- |
 | 導入 | `pkg install <v1>` | 終了値0、一覧が v1 で `installed=true`、ペイロードが起動してマーカーを出力 |
 | 更新 | `pkg update <v2>` | 終了値0、一覧が v2、ペイロードが起動 |
-| 改変拒否 | `pkg update <改変MPKG>` | 終了値4または5、一覧は v2 のまま、ペイロードは引き続き起動 |
+| 改変拒否 | `pkg update <改変MPKG>` | 終了値5（検証失敗）、一覧は v2 のまま、ペイロードは引き続き起動 |
+
+終了値4は `EXIT_REFUSED`（権限・同意の拒否）であり、改変検出の証拠にはしません。
 | 削除 | `pkg remove <package_id>` | 終了値0、一覧から消える、ペイロードが存在しない |
 
 終了値0や「既に導入済み」を改変拒否の成功として扱いません。一覧が JSON として

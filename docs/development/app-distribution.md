@@ -123,7 +123,7 @@ mochi-test org.mochios.hello mochiOS/app-distribution-test
 
 - `#` 以降はコメント。空行は無視。
 - `base-url` は省略時 `https://github.com`。開発・試験用にだけ明示する。
-- 設定ファイルの探索順は `/system/developer/pkg/repositories.conf`、
+- 設定ファイルの探索順は `/libraries/mochios-sdk/pkg/repositories.conf`、
   次に `$HOME/.config/pkg/repositories.conf`。
 - この設定は検索先の指定だけであり、署名の信頼判断には使わない。
   最終的な受入れ判断は `package.service` と `signature.service` が行う。
@@ -187,9 +187,10 @@ mochipkg.py all     --config <...> --output DIR [--sdk DIR]
 - `tools/devkit/samples/hello/**`（`hello.c`、`build.sh`、`readme.md`）
 - `tools/devkit/readme.md`（必要な場合のみ）
 
-成果物: 開発ツール有効のイメージで `/system/developer` にclang、ld、msign、mpack、
-SDK、サンプル、試験用署名identityを配置し、ゲストで
-`/system/developer/samples/hello/build.sh` から `hello` をビルド・実行できるようにする。
+成果物: 開発者ツールを `org.mochios.development-tools` の MPKG として生成し、`pkg` で導入すると
+`/libraries/mochios-sdk` にclang、ld、msign、mpack、SDK、サンプルが配置され、ゲストで
+`/libraries/mochios-sdk/samples/hello/build.sh` から `hello` をビルド・実行できるようにする。
+試験用署名identityはパッケージに含めず、試験入力として別に注入する。
 `pkg` の `/system/bin/pkg` 配置行も `stage-rootfs.sh` に追加する（pkg本体は担当2）。
 
 ### 実装担当2: `pkg` CLI

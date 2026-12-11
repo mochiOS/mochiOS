@@ -83,7 +83,7 @@ mochi-test org.mochios.hello mochiOS/app-distribution-test
 - `#`以降はコメント、空行は無視します。
 - 1行3列または4列です。`base-url`の既定は`https://github.com`です。
 - `base-url`は`https://`だけを受け付けます。`http://`は理由を表示して拒否します（終了値4）。
-- 探索順は`/system/developer/pkg/repositories.conf`、次に
+- 探索順は`/libraries/mochios-sdk/pkg/repositories.conf`、次に
   `$HOME/.config/pkg/repositories.conf`です。最初に見つかったファイルだけを読みます。
 - この設定は検索先の指定だけです。署名の信頼判断には使いません。
 
@@ -128,7 +128,7 @@ URL:    <base-url>/<owner>/<repo>/releases/download/<tag>/<asset>
   `fs.read.all`、`fs.write.tmp`、`ipc.client`、`net.connect`、`net.tls.connect`、
   `net.http.request`、`package.inspect`、`package.install`、`package.remove`、
   `package.update`。`fs.write.all`は要求しません。
-- `fs.read.all`は、`/system/developer/pkg/repositories.conf`とユーザーが指定する任意の
+- `fs.read.all`は、`/libraries/mochios-sdk/pkg/repositories.conf`とユーザーが指定する任意の
   ローカル`.mpkg`を読むために必要です。ABIのCapabilityカタログには`/system`向けの
   より狭い読み取りCapabilityがなく（`fs.read.user`、`fs.read.tmp`、
   `fs.read.applications`、`fs.read.removable`では届かない）、書き込みは

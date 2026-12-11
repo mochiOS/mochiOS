@@ -158,6 +158,53 @@ stage_service secure-ui secure-ui secure-ui.service
 stage_service update update update.service
 stage_service workspace workspace-service workspace.service
 
+# Development-only auto-run of the guest OS test suite. The flag is an explicit
+# opt-in; image assembly refuses it unless the image is clearly a development
+# image, so a product image cannot silently carry the hook.
+if grep -qx 'USER_AUTORUN_OS_TEST=y' "$config"; then
+    if ! grep -qx 'DEVELOPMENT_SYSTEM_SIGNATURES=y' "$config" \
+        || ! grep -qx 'DEVELOPMENT_DEFAULT_ACCOUNT=y' "$config"; then
+        echo "fatal: USER_AUTORUN_OS_TEST requires DEVELOPMENT_SYSTEM_SIGNATURES=y and DEVELOPMENT_DEFAULT_ACCOUNT=y" >&2
+        exit 1
+    fi
+    mkdir -p "$stage_new/system/config" \
+        "$stage_new/var/config/applications/org.mochios.terminal/users/testuser" \
+        "$stage_new/var/config/applications/org.mochios.terminal/users/root"
+    # Terminal opens at desktop startup and runs the guest suite. The setup
+    # policy names an application that is never installed, so the rule fires.
+    printf '%s\n' '{"format":1,"rules":[{"handler":"org.mochios.terminal","requirements":"/system/applications/Terminal.app/os-test-autorun.json"}]}' \
+        > "$stage_new/system/setup/session-startup.json"
+    printf '%s\n' '{"format":1,"applications":[{"bundle_id":"org.mochios.os-test-autorun-missing"}]}' \
+        > "$stage_new/system/applications/Terminal.app/os-test-autorun.json"
+    cat > "$stage_new/system/config/os-test-autorun.conf" <<'EOF'
+# Staged only when USER_AUTORUN_OS_TEST=y. The host driver injects
+# /tmp/test-inbox/plan.conf (run_id, cases, package paths) into Data.
+cases=package.distribution
+EOF
+    for user in testuser root; do
+        cat > "$stage_new/var/config/applications/org.mochios.terminal/users/$user/settings.toml" <<'EOF'
+version = 1
+default_profile = 0
+font_size = 13.0
+scrollback = 2000
+palette = "System"
+cursor = "Bar"
+copy_on_select = false
+confirm_close = true
+
+[[profiles]]
+name = "OS test autorun"
+program = "/system/bin/os-test"
+arguments = ["--autorun"]
+directory = ""
+EOF
+    done
+    chmod 0644 "$stage_new/system/setup/session-startup.json" \
+        "$stage_new/system/applications/Terminal.app/os-test-autorun.json" \
+        "$stage_new/system/config/os-test-autorun.conf" \
+        "$stage_new"/var/config/applications/org.mochios.terminal/users/*/settings.toml
+fi
+
 if grep -qx 'DRIVER_XHCI=y' "$config"; then
     mkdir -p "$stage_new/system/bin/drivers/usb/qemu-usb.driver"
     install -m 0755 "$driver_bin/entry" "$stage_new/system/bin/drivers/usb/qemu-usb.driver/entry.elf"

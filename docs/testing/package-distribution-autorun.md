@@ -27,10 +27,9 @@ DEVELOPMENT_DEFAULT_ACCOUNT=y
 | `/system/setup/session-startup.json` | 起動時に Terminal を開く宣言的な起動ポリシー |
 | `/system/applications/Terminal.app/os-test-autorun.json` | 上記ルールが参照する未導入アプリ一覧（常に未導入なので発火する） |
 | `/system/config/os-test-autorun.conf` | 有効化されたことの記録 |
-| `/var/config/applications/org.mochios.terminal/users/{testuser,root}/settings.toml` | Terminal の既定プロファイルを `/bin/os-test --autorun` にする |
-| `/bin/os-test`、`/bin/pkg` | `/system/bin/*` への symlink（manifest は `/bin` 名前空間を宣言するため） |
+| `/var/config/applications/org.mochios.terminal/users/{testuser,root}/settings.toml` | Terminal の既定プロファイルを `/system/bin/os-test --autorun` にする |
 
-同じフラグで `/bin/os-test` と `/system/bin/msh` の manifest にだけ
+同じフラグで `/system/bin/os-test` と `/system/bin/msh` の manifest にだけ
 `kernel.debug`、`package.*`、`net.*` を追加します。これはレポート出力
 （`DebugWrite`）と、os-test から `pkg` を子プロセスとして起動するために
 必要な開発用の付与です。`capability.service` の判断ロジックは変更しません。

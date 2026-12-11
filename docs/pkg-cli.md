@@ -7,7 +7,7 @@
 実際の配置・署名検証・所有者の継続性チェックは`package.service`と
 `signature.service`が行い、`pkg`はペイロードを直接配置しません。
 
-実装: `binaries/coreutils/src/bin/pkg.rs`、配置: `/bin/pkg`。
+実装: `binaries/coreutils/src/bin/pkg.rs`、配置: `/system/bin/pkg`（互換名前空間`/bin`からも参照可能）。
 
 ## 使い方
 
@@ -124,7 +124,7 @@ URL:    <base-url>/<owner>/<repo>/releases/download/<tag>/<asset>
 - SHA-256を確認したパッケージだけを`package.service`へ渡し、最終判断は
   `package.service`（署名・所有者継続性）が行います。ローカル`.mpkg`のmanifest解析は
   要求の固定のためだけで、署名検証の代わりではありません。
-- `/bin/pkg`が必要とするCapabilityは`binaries/coreutils/manifest.toml`に明示しています:
+- `/system/bin/pkg`が必要とするCapabilityは`binaries/coreutils/manifest.toml`に明示しています:
   `fs.read.all`、`fs.write.tmp`、`ipc.client`、`net.connect`、`net.tls.connect`、
   `net.http.request`、`package.inspect`、`package.install`、`package.remove`、
   `package.update`。`fs.write.all`は要求しません。

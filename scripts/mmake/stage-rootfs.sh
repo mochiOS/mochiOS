@@ -110,10 +110,10 @@ install_manifest() {
     fi
     mkdir -p "$package_root"
     if [[ $name == coreutils ]]; then
-        binding_args+=(--exclude-binary /bin/test_app)
-        grep -qx 'KERNEL_PERFORMANCE_INSTRUMENTATION=y' "$config" || binding_args+=(--exclude-binary /bin/mperf)
+        binding_args+=(--exclude-binary /system/bin/test_app)
+        grep -qx 'KERNEL_PERFORMANCE_INSTRUMENTATION=y' "$config" || binding_args+=(--exclude-binary /system/bin/mperf)
         if ! grep -qx 'USER_BUILD_SELFTESTS=y' "$config"; then
-            binding_args+=(--exclude-binary /bin/selftest-ext2-write --exclude-binary /bin/selftest-system-layout)
+            binding_args+=(--exclude-binary /system/bin/selftest-ext2-write --exclude-binary /system/bin/selftest-system-layout)
         fi
     fi
     "$msign" package bind-built-in "$source" "${binding_args[@]}" --output "$package_root/manifest.toml"
@@ -146,7 +146,7 @@ if $autorun_os_test; then
     msh_manifest=$mmake_out/components/msh-autorun-manifest.toml
     python3 "$root/scripts/mmake/extend-manifest.py" \
         --manifest "$coreutils_manifest" \
-        --binary /bin/os-test \
+        --binary /system/bin/os-test \
         "${grants[@]}" \
         --output "$mmake_out/components/coreutils-autorun-manifest.toml"
     coreutils_manifest=$mmake_out/components/coreutils-autorun-manifest.toml

@@ -18679,3 +18679,11 @@ path = "user"
 hash = "b734c02bd07760fe9a5ff43660e04cd0ba1ea939"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Validate and reuse prelinked ELF relocation ranges and import bindings during startup and replay"
+
+[[entries]]
+date = "2026-12-12T21:54:31.124641001+09:00"
+snapshot = "7d6546c9a1e044ac5481cb16"
+path = "build"
+hash = "4ba06b61f57ef49879aa323ebb2e50512c1da253"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Prelink WebKit against the locked System dependency graph at image build time"

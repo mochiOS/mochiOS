@@ -18599,3 +18599,11 @@ path = "services"
 hash = "84fcbcd2fe410a7f8b1c30940b38789173ec8372"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Pace idle service supervision and Linux surface polling"
+
+[[entries]]
+date = "2026-12-12T19:38:30.973244219+09:00"
+snapshot = "d35f3f6f59dc73d69cccd823"
+path = "libraries/viewkit"
+hash = "b78e0f1d8c4b48e6bf0211cccc0fb92806d72219"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reuse software clip masks, copy opaque rows and pace idle redraws"

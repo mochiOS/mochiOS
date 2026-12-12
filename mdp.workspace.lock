@@ -662,11 +662,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "image-data": {
-      "content_sha256": "3f1312e2406f5974bb7a341e89267da08c7120dd8748fb040f1e318efa4c0c12",
+      "content_sha256": "24680cdaaa8e778be2d1b03fa3e047b337558bd5439ecf297f35f0001c3ac31b",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "bcaf466871c3a74fb02fbf6a47f8b41b65e2294c",
-      "tracked_tree": "3f1312e2406f5974bb7a341e89267da08c7120dd8748fb040f1e318efa4c0c12",
+      "revision": "4ba06b61f57ef49879aa323ebb2e50512c1da253",
+      "tracked_tree": "24680cdaaa8e778be2d1b03fa3e047b337558bd5439ecf297f35f0001c3ac31b",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {
@@ -778,17 +778,17 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "runtime": {
-      "content_sha256": "807b12ea881b1b9e476abf071b2dd78638b553a4d5eb6bbbcb253c5edc1442ac",
+      "content_sha256": "065d0be982b91d272825d050ba4f8ecd9ad9935901d6091957619e3dd4b29ecd",
       "resolution": {
-        "Cargo.lock": "86e5e4cd03c77e0037fff6f7ed7cb4a96aeac68294436125128678aad4299492",
+        "Cargo.lock": "82178132be8b916f25431647d6d668ac90c159498eab73e4362d5b058f2525dd",
         "apps/rust-std-demo/Cargo.lock": "45d6ac3f4640625170e3c646c57f564a32dc2bf2447d9a44384dba1a1cb06c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "c2f590a62f5589c610e5a9c48378e096f1e6d3a379790d1f510a097cd8eba133",
         "apps/rust-std-demo/Cargo.lock": "102eeb36c94d842e93886851d9ce3f14d26fb59ce8703ba2898218580b4f20b8"
       },
-      "revision": "378ce020240636077d09c9ee5e12e635a6ba59e9",
-      "tracked_tree": "807b12ea881b1b9e476abf071b2dd78638b553a4d5eb6bbbcb253c5edc1442ac",
+      "revision": "b734c02bd07760fe9a5ff43660e04cd0ba1ea939",
+      "tracked_tree": "065d0be982b91d272825d050ba4f8ecd9ad9935901d6091957619e3dd4b29ecd",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "rust-env": {
@@ -970,25 +970,25 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "std-demo": {
-      "content_sha256": "807b12ea881b1b9e476abf071b2dd78638b553a4d5eb6bbbcb253c5edc1442ac",
+      "content_sha256": "065d0be982b91d272825d050ba4f8ecd9ad9935901d6091957619e3dd4b29ecd",
       "resolution": {
-        "Cargo.lock": "86e5e4cd03c77e0037fff6f7ed7cb4a96aeac68294436125128678aad4299492",
+        "Cargo.lock": "82178132be8b916f25431647d6d668ac90c159498eab73e4362d5b058f2525dd",
         "apps/rust-std-demo/Cargo.lock": "45d6ac3f4640625170e3c646c57f564a32dc2bf2447d9a44384dba1a1cb06c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "c2f590a62f5589c610e5a9c48378e096f1e6d3a379790d1f510a097cd8eba133",
         "apps/rust-std-demo/Cargo.lock": "102eeb36c94d842e93886851d9ce3f14d26fb59ce8703ba2898218580b4f20b8"
       },
-      "revision": "378ce020240636077d09c9ee5e12e635a6ba59e9",
-      "tracked_tree": "807b12ea881b1b9e476abf071b2dd78638b553a4d5eb6bbbcb253c5edc1442ac",
+      "revision": "b734c02bd07760fe9a5ff43660e04cd0ba1ea939",
+      "tracked_tree": "065d0be982b91d272825d050ba4f8ecd9ad9935901d6091957619e3dd4b29ecd",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "system-components": {
-      "content_sha256": "3f1312e2406f5974bb7a341e89267da08c7120dd8748fb040f1e318efa4c0c12",
+      "content_sha256": "24680cdaaa8e778be2d1b03fa3e047b337558bd5439ecf297f35f0001c3ac31b",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "bcaf466871c3a74fb02fbf6a47f8b41b65e2294c",
-      "tracked_tree": "3f1312e2406f5974bb7a341e89267da08c7120dd8748fb040f1e318efa4c0c12",
+      "revision": "4ba06b61f57ef49879aa323ebb2e50512c1da253",
+      "tracked_tree": "24680cdaaa8e778be2d1b03fa3e047b337558bd5439ecf297f35f0001c3ac31b",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "viewkit": {

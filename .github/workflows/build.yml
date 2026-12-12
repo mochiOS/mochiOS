@@ -65,6 +65,7 @@ jobs:
             binutils \
             bison \
             build-essential \
+            cmake \
             curl \
             dosfstools \
             e2fsprogs \
@@ -80,6 +81,7 @@ jobs:
             openssl \
             ovmf \
             perl \
+            pkg-config \
             qemu-system-x86 \
             repo \
             sbsigntool \

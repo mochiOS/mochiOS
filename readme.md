@@ -59,9 +59,9 @@ build and QEMU runner:
 ```sh
 sudo apt-get update
 sudo apt-get install --yes \
-    autoconf automake binutils bison build-essential curl dosfstools \
+    autoconf automake binutils bison build-essential cmake curl dosfstools \
     e2fsprogs fakeroot flex gawk libgmp-dev libmpc-dev libmpfr-dev \
-    libtool mtools openssl ovmf perl qemu-system-x86 repo sbsigntool \
+    libtool mtools openssl ovmf perl pkg-config qemu-system-x86 repo sbsigntool \
     texinfo xz-utils zstd
 ```
 

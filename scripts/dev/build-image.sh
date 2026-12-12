@@ -20,9 +20,9 @@ if "$install_tools"; then
         echo 'Automatic host setup requires an unprivileged user on x86-64 Ubuntu 24.04 with sudo.' >&2
         exit 1
     fi
-    packages=(autoconf automake binutils bison build-essential ca-certificates curl dosfstools
+    packages=(autoconf automake binutils bison build-essential ca-certificates cmake curl dosfstools
         e2fsprogs fakeroot file flex gawk git libgmp-dev libmpc-dev libmpfr-dev libtool
-        mtools openssl ovmf patch perl python3 qemu-system-x86 repo sbsigntool strace
+        mtools openssl ovmf patch perl pkg-config python3 qemu-system-x86 repo sbsigntool strace
         texinfo unzip xz-utils zstd)
     if ! command -v rustup >/dev/null; then packages+=(rustup); fi
     missing=()

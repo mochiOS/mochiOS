@@ -18567,3 +18567,11 @@ path = "build"
 hash = "f48b9fe9e541a37ce5845cc23af26f746f976bbb"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Build the WebKit bridge and helper entry points from the pinned CMake project"
+
+[[entries]]
+date = "2026-12-12T17:40:03.188313335+09:00"
+snapshot = "53e50e59d14db24f3cbad7df"
+path = "applications/terra"
+hash = "f599e2b004610d71a478e0faa1d870ad7b5b8445"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Bind Terra to the locally built WebKit input bridge"

@@ -18511,3 +18511,11 @@ path = "services"
 hash = "0004802d009584c9e7db414687264053e050365c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Update host authorization fixtures for the current kernel and PCI resolver"
+
+[[entries]]
+date = "2026-12-12T16:17:40.201319993+09:00"
+snapshot = "7c80f5f2044f92cad4b30702"
+path = "user"
+hash = "378ce020240636077d09c9ee5e12e635a6ba59e9"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Avoid uncontended static writer wakes and reduce loader buffer pressure"

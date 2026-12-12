@@ -18639,3 +18639,11 @@ path = "drivers"
 hash = "88c6ff7a7bca09e543c1955d8c836b82ff42c9aa"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Back off idle keyboard and network polling while draining active queues"
+
+[[entries]]
+date = "2026-12-12T20:47:51.066058120+09:00"
+snapshot = "c65276a3297a51cdeb20d353"
+path = "libraries/ports"
+hash = "3dad6caac6933a880542e9adeb4a567d26d21342"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Initialize text shaping on the empty WebKit view without navigation"

@@ -18551,3 +18551,11 @@ path = "applications/terra"
 hash = "4f7af1ab63cdd23a5177967e74b86191e588fdd4"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Wake Terra on WebKit updates and bound retries for transient helper contention"
+
+[[entries]]
+date = "2026-12-12T17:40:01.737143181+09:00"
+snapshot = "bdfb5a7538d0db819424ad1a"
+path = "libraries/ports"
+hash = "b4965c8cda3603ce5cde0da4efd617d47521cdb4"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Send zero press count on WPE button release and reject null events"

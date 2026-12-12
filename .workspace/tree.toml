@@ -18631,3 +18631,11 @@ path = "core"
 hash = "5b1592ded147b0175d5868a2d0ac2f20d5c8e5c1"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Group small guarded allocations in reclaimable slabs after quarantine"
+
+[[entries]]
+date = "2026-12-12T20:05:31.016268574+09:00"
+snapshot = "a5936d13f7fcec8e360f2d65"
+path = "drivers"
+hash = "88c6ff7a7bca09e543c1955d8c836b82ff42c9aa"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Back off idle keyboard and network polling while draining active queues"

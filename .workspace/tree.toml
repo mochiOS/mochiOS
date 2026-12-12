@@ -18527,3 +18527,11 @@ path = "services"
 hash = "cb0b4b9c1e6886b2d05f2fcc616a7b4df075c139"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reuse authenticated launch measurements during spawn and executable replay"
+
+[[entries]]
+date = "2026-12-12T16:17:41.664611554+09:00"
+snapshot = "a18bc1d8c2e460e6ec517897"
+path = "applications/terra"
+hash = "39cb5c930b974779cc4d1aa4aad6d8c212d78600"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reduce idle redraws while WebKit starts and copy packed frames in one pass"

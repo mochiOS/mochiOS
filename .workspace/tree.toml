@@ -18687,3 +18687,11 @@ path = "build"
 hash = "4ba06b61f57ef49879aa323ebb2e50512c1da253"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Prelink WebKit against the locked System dependency graph at image build time"
+
+[[entries]]
+date = "2026-12-13T08:37:51.770438510+09:00"
+snapshot = "bfeb8f13eddec5304dad0f39"
+path = "core"
+hash = "fcdebcd1024df46e7552a583be7832a055221929"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Share verified executable pages within a signing domain and retire them on last release"

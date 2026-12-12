@@ -18591,3 +18591,11 @@ path = "drivers"
 hash = "c7df8cf1efa14bd68c65f5869ed398b3f271fe01"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Back off idle keyboard and network polling while draining active queues"
+
+[[entries]]
+date = "2026-12-12T19:38:30.086980666+09:00"
+snapshot = "0c5a05598fd973cbd5746ef0"
+path = "services"
+hash = "84fcbcd2fe410a7f8b1c30940b38789173ec8372"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Pace idle service supervision and Linux surface polling"

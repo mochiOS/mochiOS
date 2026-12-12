@@ -18615,3 +18615,11 @@ path = "libraries/ports"
 hash = "2b48e00e6f7c3c0a6044b354c6921673de7f89ee"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Allow a fresh WebKit view to prepare its process without navigation"
+
+[[entries]]
+date = "2026-12-12T19:38:32.754862970+09:00"
+snapshot = "59181dda8fe250fcc636691f"
+path = "applications/terra"
+hash = "735c54098ec60c616c7866060af80e926f69ea12"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Prepare the active WebKit view after the first Terra frame"

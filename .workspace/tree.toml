@@ -18583,3 +18583,11 @@ path = "core"
 hash = "c5b9aab968e49dcdd87c22608b24ff3af3d67147"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Batch private read faults, install ELF pages once and reuse quarantined heap blocks"
+
+[[entries]]
+date = "2026-12-12T19:38:29.178468842+09:00"
+snapshot = "122a9f7b10f0b99b0ab5664f"
+path = "drivers"
+hash = "c7df8cf1efa14bd68c65f5869ed398b3f271fe01"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Back off idle keyboard and network polling while draining active queues"

@@ -18695,3 +18695,11 @@ path = "core"
 hash = "fcdebcd1024df46e7552a583be7832a055221929"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Share verified executable pages within a signing domain and retire them on last release"
+
+[[entries]]
+date = "2026-12-13T08:37:52.868046574+09:00"
+snapshot = "239e42b58950177c110755e0"
+path = "services"
+hash = "59fd342eb739c8760997b4f5ebe189b34b1ac57b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Exercise verified code sharing, frame lifetime and authenticated launch in native tests"

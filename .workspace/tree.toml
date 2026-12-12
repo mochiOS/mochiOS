@@ -18607,3 +18607,11 @@ path = "libraries/viewkit"
 hash = "b78e0f1d8c4b48e6bf0211cccc0fb92806d72219"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reuse software clip masks, copy opaque rows and pace idle redraws"
+
+[[entries]]
+date = "2026-12-12T19:38:31.836179311+09:00"
+snapshot = "8fbb4a7d1e29c0b935a27a59"
+path = "libraries/ports"
+hash = "2b48e00e6f7c3c0a6044b354c6921673de7f89ee"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow a fresh WebKit view to prepare its process without navigation"

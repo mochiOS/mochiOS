@@ -18535,3 +18535,11 @@ path = "applications/terra"
 hash = "39cb5c930b974779cc4d1aa4aad6d8c212d78600"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reduce idle redraws while WebKit starts and copy packed frames in one pass"
+
+[[entries]]
+date = "2026-12-12T16:17:42.437156510+09:00"
+snapshot = "8ba2edd9de1c6de9f1a4bcaa"
+path = "build"
+hash = "5f7ae50cadd5477c98873f4d0486b0a3c599e2de"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Link WebKit process entry points with the OS runtime and verify the original release"

@@ -18559,3 +18559,11 @@ path = "libraries/ports"
 hash = "b4965c8cda3603ce5cde0da4efd617d47521cdb4"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Send zero press count on WPE button release and reject null events"
+
+[[entries]]
+date = "2026-12-12T17:40:02.454833977+09:00"
+snapshot = "78d6637071305ca3a8d55ea9"
+path = "build"
+hash = "f48b9fe9e541a37ce5845cc23af26f746f976bbb"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Build the WebKit bridge and helper entry points from the pinned CMake project"

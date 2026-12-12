@@ -18655,3 +18655,11 @@ path = "applications/terra"
 hash = "37b4f5553a2136e9c6e1cf7cf0f071ef716831e7"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Launch the signed WebKit host after presenting the Terra window"
+
+[[entries]]
+date = "2026-12-12T20:47:53.068307828+09:00"
+snapshot = "54fa3861572bf324ca64e54a"
+path = "build"
+hash = "bcaf466871c3a74fb02fbf6a47f8b41b65e2294c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Relocate explicitly selected application helpers with their measured files"

@@ -18671,3 +18671,11 @@ path = "applications/terra"
 hash = "bf10b230abff8e5c7287e3a6b37050ab5c035417"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep the input queue nonblocking while polling for engine frames"
+
+[[entries]]
+date = "2026-12-12T21:54:30.167081745+09:00"
+snapshot = "334a477a9e33067d87fd04d9"
+path = "user"
+hash = "b734c02bd07760fe9a5ff43660e04cd0ba1ea939"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Validate and reuse prelinked ELF relocation ranges and import bindings during startup and replay"

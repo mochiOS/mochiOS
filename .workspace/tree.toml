@@ -18623,3 +18623,11 @@ path = "applications/terra"
 hash = "735c54098ec60c616c7866060af80e926f69ea12"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Prepare the active WebKit view after the first Terra frame"
+
+[[entries]]
+date = "2026-12-12T20:05:30.010547487+09:00"
+snapshot = "491046f367df1934433412ad"
+path = "core"
+hash = "5b1592ded147b0175d5868a2d0ac2f20d5c8e5c1"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Group small guarded allocations in reclaimable slabs after quarantine"

@@ -18647,3 +18647,11 @@ path = "libraries/ports"
 hash = "3dad6caac6933a880542e9adeb4a567d26d21342"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Initialize text shaping on the empty WebKit view without navigation"
+
+[[entries]]
+date = "2026-12-12T20:47:52.134758259+09:00"
+snapshot = "b8b9eb3105d329bad9748ad4"
+path = "applications/terra"
+hash = "37b4f5553a2136e9c6e1cf7cf0f071ef716831e7"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Launch the signed WebKit host after presenting the Terra window"

@@ -18519,3 +18519,11 @@ path = "user"
 hash = "378ce020240636077d09c9ee5e12e635a6ba59e9"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Avoid uncontended static writer wakes and reduce loader buffer pressure"
+
+[[entries]]
+date = "2026-12-12T16:17:40.958365640+09:00"
+snapshot = "a8d4542912493aaa0bd5d489"
+path = "services"
+hash = "cb0b4b9c1e6886b2d05f2fcc616a7b4df075c139"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reuse authenticated launch measurements during spawn and executable replay"

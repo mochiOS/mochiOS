@@ -18543,3 +18543,11 @@ path = "build"
 hash = "5f7ae50cadd5477c98873f4d0486b0a3c599e2de"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Link WebKit process entry points with the OS runtime and verify the original release"
+
+[[entries]]
+date = "2026-12-12T16:32:44.940964541+09:00"
+snapshot = "6cff81127a9bdce5d421e22a"
+path = "applications/terra"
+hash = "4f7af1ab63cdd23a5177967e74b86191e588fdd4"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Wake Terra on WebKit updates and bound retries for transient helper contention"

@@ -18663,3 +18663,11 @@ path = "build"
 hash = "bcaf466871c3a74fb02fbf6a47f8b41b65e2294c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Relocate explicitly selected application helpers with their measured files"
+
+[[entries]]
+date = "2026-12-12T20:56:16.915283804+09:00"
+snapshot = "e93503ee7049b77323484b6c"
+path = "applications/terra"
+hash = "bf10b230abff8e5c7287e3a6b37050ab5c035417"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep the input queue nonblocking while polling for engine frames"

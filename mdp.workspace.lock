@@ -670,9 +670,9 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {
-      "content_sha256": "ee4a16b45f3b5f60e60405bc8e9e36939ab8c4bc4a794de2246da9b8c2f6a9d6",
+      "content_sha256": "3059a46ae3a9152fae2bde79c3d6984cc435831333a14253911698f16a008953",
       "resolution": {
-        "Cargo.lock": "319a696b7e1e401abc42410bae76c403edf3a7445a886ac743c3a9a1a7577d90",
+        "Cargo.lock": "01a76076d3ccf7982f89c746f6384ebe96be205199ededb772b8e00f30fafb68",
         "examples/boot/Cargo.lock": "cee2fe7462c86f77f07cbbc3634985c9071956d502a5c21d849b31856fb7a877",
         "examples/user/Cargo.lock": "cc8d246ac8749095f41bed59dbdf285c4513cd0f26b27d35ebdef3fa33a3ce51",
         "modules/fs_cext/Cargo.lock": "7905d6481eb83c511758aa3c150cfac22577689a243998f02b0f320c22635155",
@@ -685,8 +685,8 @@
         "modules/fs_cext/Cargo.lock": "0f02b89ae4750e5346ce7f55ea8a15ab498aa5a6368e287366e05fb2a097380d",
         "scripts/heap-layout-bench/Cargo.lock": "e3b0bcb1557c70a0a7e7e29c2d932563f657456377ee88ff7c2c1b820ebee996"
       },
-      "revision": "fcdebcd1024df46e7552a583be7832a055221929",
-      "tracked_tree": "ee4a16b45f3b5f60e60405bc8e9e36939ab8c4bc4a794de2246da9b8c2f6a9d6",
+      "revision": "593572e32f6a84aa28ccab4feaec86983a346d94",
+      "tracked_tree": "3059a46ae3a9152fae2bde79c3d6984cc435831333a14253911698f16a008953",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "libc-source": {
@@ -778,17 +778,17 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "runtime": {
-      "content_sha256": "065d0be982b91d272825d050ba4f8ecd9ad9935901d6091957619e3dd4b29ecd",
+      "content_sha256": "5c6bf14104687eb1bb7677f3eb92a1b9e172d3931fd930ab6f9fc6e9c05c3971",
       "resolution": {
-        "Cargo.lock": "82178132be8b916f25431647d6d668ac90c159498eab73e4362d5b058f2525dd",
+        "Cargo.lock": "66adce4f712b075c2495e4ce668204c9702afe706a0905ec6c57caf1579ef15e",
         "apps/rust-std-demo/Cargo.lock": "45d6ac3f4640625170e3c646c57f564a32dc2bf2447d9a44384dba1a1cb06c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "c2f590a62f5589c610e5a9c48378e096f1e6d3a379790d1f510a097cd8eba133",
         "apps/rust-std-demo/Cargo.lock": "102eeb36c94d842e93886851d9ce3f14d26fb59ce8703ba2898218580b4f20b8"
       },
-      "revision": "b734c02bd07760fe9a5ff43660e04cd0ba1ea939",
-      "tracked_tree": "065d0be982b91d272825d050ba4f8ecd9ad9935901d6091957619e3dd4b29ecd",
+      "revision": "bfbf7b15001ed68af20e1bfcde8d724e10e4643c",
+      "tracked_tree": "5c6bf14104687eb1bb7677f3eb92a1b9e172d3931fd930ab6f9fc6e9c05c3971",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "rust-env": {
@@ -940,7 +940,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "services": {
-      "content_sha256": "809a498eaa656326acb9cdb3d8939a010b150d273570685986073e7324aa45e1",
+      "content_sha256": "5c2f3720ea68210e566661625eb63a0802aae6756524ef3e291ace59e2d82e1d",
       "resolution": {
         "Cargo.lock": "daef34671765d6690c34c9668559bf5c7ffbd957b96bd75096ef5933656bce9f",
         "posix/tests/executable-reference/Cargo.lock": "77375e08d1e0b31a9920b072bc0f274761d22f136844bf56a4e7026eb2a66e2f",
@@ -953,8 +953,8 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "59fd342eb739c8760997b4f5ebe189b34b1ac57b",
-      "tracked_tree": "809a498eaa656326acb9cdb3d8939a010b150d273570685986073e7324aa45e1",
+      "revision": "0628dc3fd32869eebc8f4f1d300e89eac3d87227",
+      "tracked_tree": "5c2f3720ea68210e566661625eb63a0802aae6756524ef3e291ace59e2d82e1d",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {
@@ -970,17 +970,17 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "std-demo": {
-      "content_sha256": "065d0be982b91d272825d050ba4f8ecd9ad9935901d6091957619e3dd4b29ecd",
+      "content_sha256": "5c6bf14104687eb1bb7677f3eb92a1b9e172d3931fd930ab6f9fc6e9c05c3971",
       "resolution": {
-        "Cargo.lock": "82178132be8b916f25431647d6d668ac90c159498eab73e4362d5b058f2525dd",
+        "Cargo.lock": "66adce4f712b075c2495e4ce668204c9702afe706a0905ec6c57caf1579ef15e",
         "apps/rust-std-demo/Cargo.lock": "45d6ac3f4640625170e3c646c57f564a32dc2bf2447d9a44384dba1a1cb06c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "c2f590a62f5589c610e5a9c48378e096f1e6d3a379790d1f510a097cd8eba133",
         "apps/rust-std-demo/Cargo.lock": "102eeb36c94d842e93886851d9ce3f14d26fb59ce8703ba2898218580b4f20b8"
       },
-      "revision": "b734c02bd07760fe9a5ff43660e04cd0ba1ea939",
-      "tracked_tree": "065d0be982b91d272825d050ba4f8ecd9ad9935901d6091957619e3dd4b29ecd",
+      "revision": "bfbf7b15001ed68af20e1bfcde8d724e10e4643c",
+      "tracked_tree": "5c6bf14104687eb1bb7677f3eb92a1b9e172d3931fd930ab6f9fc6e9c05c3971",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "system-components": {

@@ -18727,3 +18727,11 @@ path = "user"
 hash = "bfbf7b15001ed68af20e1bfcde8d724e10e4643c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Skip redundant ELF clears and defer touching unused replay storage"
+
+[[entries]]
+date = "2026-12-13T11:54:53.007833681+09:00"
+snapshot = "5561364f908810fafb38892e"
+path = "services"
+hash = "c4283470b038d2669e25c8218ce01d8dfbf1e9a4"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Link captured executable grants once in the execution broker"

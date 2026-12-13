@@ -1006,11 +1006,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "webkit-ports": {
-      "content_sha256": "9320fdd5e4638f75bd6fe84cabe49947e2d8eae9ce9891a84c8d34cdf31d57e9",
+      "content_sha256": "5b629ddf48b54aebb50dbcf3850423b3bc8be1cc34c775fc165ce515d6a3120d",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "3dad6caac6933a880542e9adeb4a567d26d21342",
-      "tracked_tree": "9320fdd5e4638f75bd6fe84cabe49947e2d8eae9ce9891a84c8d34cdf31d57e9",
+      "revision": "5505b82b4f9b4a471c555711c3cb8b7f6f15117c",
+      "tracked_tree": "5b629ddf48b54aebb50dbcf3850423b3bc8be1cc34c775fc165ce515d6a3120d",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   }

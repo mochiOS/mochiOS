@@ -18775,3 +18775,11 @@ path = "core"
 hash = "2cac11e7cc473422d63dcc7bdb537347d15ccab6"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Copy resident user data directly into new shared memory pages"
+
+[[entries]]
+date = "2026-12-13T16:05:58.022677074+09:00"
+snapshot = "8c653cde08314f1dc7669bcc"
+path = "services"
+hash = "2e08c6d1697fbb67aa5677dbcad677f2d4012d9d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Exercise direct shared page writes, usercopy faults and short transfers"

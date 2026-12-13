@@ -18703,3 +18703,11 @@ path = "services"
 hash = "59fd342eb739c8760997b4f5ebe189b34b1ac57b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Exercise verified code sharing, frame lifetime and authenticated launch in native tests"
+
+[[entries]]
+date = "2026-12-13T11:05:22.656476617+09:00"
+snapshot = "1426056ccbb3f5083851f339"
+path = "core"
+hash = "593572e32f6a84aa28ccab4feaec86983a346d94"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Maintain fault batching across RAM regions and batch x86 shared page transfers"

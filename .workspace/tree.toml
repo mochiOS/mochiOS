@@ -18735,3 +18735,11 @@ path = "services"
 hash = "c4283470b038d2669e25c8218ce01d8dfbf1e9a4"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Link captured executable grants once in the execution broker"
+
+[[entries]]
+date = "2026-12-13T11:54:54.982228560+09:00"
+snapshot = "6270ce162715822decc39f5a"
+path = "user"
+hash = "e060e62b63bc7996a04eee90e202792fad3f548b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Install measured code-token images without client-side linking"

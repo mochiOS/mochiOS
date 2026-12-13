@@ -18751,3 +18751,11 @@ path = "services"
 hash = "e7667800b1f084016e16272c06e484be82cd311f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reuse verified child libraries and cache sector reads on the mounted Data volume"
+
+[[entries]]
+date = "2026-12-13T14:51:00.104655258+09:00"
+snapshot = "f45ea28bf2e95cdf478ed67b"
+path = "core"
+hash = "925430150d3dfccaddd8eece44db1a1455bc465b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Initialize fully overwritten shared frames directly before publication"

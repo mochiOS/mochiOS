@@ -18743,3 +18743,11 @@ path = "user"
 hash = "e060e62b63bc7996a04eee90e202792fad3f548b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Install measured code-token images without client-side linking"
+
+[[entries]]
+date = "2026-12-13T13:36:27.798862987+09:00"
+snapshot = "4608bdbc591c8164019e6c44"
+path = "services"
+hash = "e7667800b1f084016e16272c06e484be82cd311f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reuse verified child libraries and cache sector reads on the mounted Data volume"

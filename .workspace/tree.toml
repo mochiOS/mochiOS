@@ -18783,3 +18783,11 @@ path = "services"
 hash = "2e08c6d1697fbb67aa5677dbcad677f2d4012d9d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Exercise direct shared page writes, usercopy faults and short transfers"
+
+[[entries]]
+date = "2026-12-13T17:27:29.122409087+09:00"
+snapshot = "bd54ef48cce2fba74cb8239e"
+path = "libraries/ports"
+hash = "5505b82b4f9b4a471c555711c3cb8b7f6f15117c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allocate softpipe texture caches on first sampler view binding"

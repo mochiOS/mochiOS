@@ -18759,3 +18759,11 @@ path = "core"
 hash = "925430150d3dfccaddd8eece44db1a1455bc465b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Initialize fully overwritten shared frames directly before publication"
+
+[[entries]]
+date = "2026-12-13T14:51:01.118481378+09:00"
+snapshot = "72c649a234ff2b8c116774b2"
+path = "services"
+hash = "a848268ac639e3aef6c163ae0adf54e7308c45b7"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Exercise whole-frame publication, partial writes and fault retries"

@@ -18719,3 +18719,11 @@ path = "services"
 hash = "0628dc3fd32869eebc8f4f1d300e89eac3d87227"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Check bounded shared transfers and exact loader transcript growth"
+
+[[entries]]
+date = "2026-12-13T11:05:24.588269391+09:00"
+snapshot = "81454fb53976d8037c819d50"
+path = "user"
+hash = "bfbf7b15001ed68af20e1bfcde8d724e10e4643c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Skip redundant ELF clears and defer touching unused replay storage"

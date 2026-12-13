@@ -18767,3 +18767,11 @@ path = "services"
 hash = "a848268ac639e3aef6c163ae0adf54e7308c45b7"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Exercise whole-frame publication, partial writes and fault retries"
+
+[[entries]]
+date = "2026-12-13T16:05:57.004344853+09:00"
+snapshot = "36db57838159b138696bffba"
+path = "core"
+hash = "2cac11e7cc473422d63dcc7bdb537347d15ccab6"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Copy resident user data directly into new shared memory pages"

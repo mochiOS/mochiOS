@@ -18895,3 +18895,11 @@ path = "core"
 hash = "993da59376f4d7ba5ec12ec19b1b42e9ae34a2ff"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Install bounded runs of shared RAM leaves on sequential x86_64 write faults"
+
+[[entries]]
+date = "2026-12-15T20:12:07.592418524+09:00"
+snapshot = "16b3b5355f1f1fc7ac0e409d"
+path = "services"
+hash = "9c44c49efce5c56bb914dc33567c0ccf998ea725"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Check shared RAM write windows, frame ownership and partial population"

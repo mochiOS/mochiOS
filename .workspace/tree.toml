@@ -18959,3 +18959,11 @@ path = "applications/terra"
 hash = "0b84c9ab0632cd0fbb860eb5375ae7ffcf253091"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Bound first-frame dispatch waits and accelerate RGBA run transfers"
+
+[[entries]]
+date = "2026-12-16T07:27:24.869586695+09:00"
+snapshot = "4194f597704eed77b4f33ffe"
+path = "core"
+hash = "bee82c8d58249e45e1517d75e42324a2d0d76ba8"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Merge verified ELF and first-frame work into master"

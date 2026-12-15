@@ -18807,3 +18807,11 @@ path = "build"
 hash = "051de1efa02d9bee50402ada2894a561578d6af1"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Pin the System WebKit manifest assembled with Mesa 26.2.6 r2"
+
+[[entries]]
+date = "2026-12-15T10:41:08.896380133+09:00"
+snapshot = "651bd522cc1655eafa2156a2"
+path = "boot"
+hash = "1be8fdb0719e92a8a95ec24a3dd614685138dbeb"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record the boot lock ordering from the host test suite"

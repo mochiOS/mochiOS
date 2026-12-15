@@ -18847,3 +18847,11 @@ path = "services"
 hash = "2604d7ba112429ba595e27358f715fd7bb118d9f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Check private fault admission and copy-on-write permissions in the native probes"
+
+[[entries]]
+date = "2026-12-15T19:21:02.557673700+09:00"
+snapshot = "09476135819c81dab88caeb5"
+path = "applications/appstore"
+hash = "85845a2cc0cf2883556e74e7707cc0ce74f43ee9"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Merge package refresh on activation with localized Material inventory state"

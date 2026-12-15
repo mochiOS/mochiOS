@@ -234,18 +234,18 @@ sha256 = "4a72f3dec723d296a448f29efa5932c5817d5d8589549d9231090dec644e34c7"
 [[dependencies]]
 name = "webkit-port-mesa"
 kind = "library"
-version = "mesa-26.2.6-r1"
+version = "mesa-26.2.6-r2"
 target = "x86_64-unknown-mochios"
-url = "https://github.com/mochiOS/libs/releases/download/mesa-26.2.6-r1/mesa-26.2.6-r1-x86_64-unknown-mochios-mochios-1.tar.gz"
-sha256 = "99b9ecd31fa1d618cc3003cfdc9f455e197df09c036f4e8081235c621bb11646"
+url = "https://github.com/mochiOS/libs/releases/download/mesa-26.2.6-r2/mesa-26.2.6-r2-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "c370145b206c3bee4e54b37ac19ae6cb3537cf9b79a9f248cca3156538925a96"
 
 [[dependencies]]
 name = "webkit-port-epoxy"
 kind = "library"
-version = "epoxy-1.5.10-r4"
+version = "epoxy-1.5.10-r5"
 target = "x86_64-unknown-mochios"
-url = "https://github.com/mochiOS/libs/releases/download/epoxy-1.5.10-r4/epoxy-1.5.10-r4-x86_64-unknown-mochios-mochios-1.tar.gz"
-sha256 = "edaaba8a9a96fe34a07f38b7aa2e343cddc1d070042147837fdbc84c02ac246e"
+url = "https://github.com/mochiOS/libs/releases/download/epoxy-1.5.10-r5/epoxy-1.5.10-r5-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "2ef58bbadca77f1d3988fc2223e938e7dd8d307e905cd29bd66e38cf24073206"
 
 [[dependencies]]
 name = "webkit-port-zlib"
@@ -458,18 +458,18 @@ sha256 = "4d7690ec6a44324205e8d214844ff8030ff5621d6e970ee355081701b3fb0ce0"
 [[dependencies]]
 name = "webkit-port-wpewebkit"
 kind = "library"
-version = "wpewebkit-2.54.2-r5"
+version = "wpewebkit-2.54.2-r6"
 target = "x86_64-unknown-mochios"
-url = "https://github.com/mochiOS/libs/releases/download/wpewebkit-2.54.2-r5/wpewebkit-2.54.2-r5-x86_64-unknown-mochios-mochios-1.tar.gz"
-sha256 = "eb528eb7bf0597eb05a0c52dc60f3712d14739904466337213ed4c9108fb5394"
+url = "https://github.com/mochiOS/libs/releases/download/wpewebkit-2.54.2-r6/wpewebkit-2.54.2-r6-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "f86f82719c72fa96ad58087e865d11d00aeed7f06c9e5e0ba81c2145d38836d3"
 
 [[dependencies]]
 name = "webkit-port-webkit"
 kind = "library"
-version = "webkit-2.54.2-r11"
+version = "webkit-2.54.2-r12"
 target = "x86_64-unknown-mochios"
-url = "https://github.com/mochiOS/libs/releases/download/webkit-2.54.2-r11/webkit-2.54.2-r11-x86_64-unknown-mochios-mochios-1.tar.gz"
-sha256 = "4dc8364544965ce55b2e9817c99576694d529e21a59f596b49c0f0b05dbbedfc"
+url = "https://github.com/mochiOS/libs/releases/download/webkit-2.54.2-r12/webkit-2.54.2-r12-x86_64-unknown-mochios-mochios-1.tar.gz"
+sha256 = "bc0f70376d2ed70fd105007ff432399d57aa77c2cc8f5cdd5b96972a7467de2a"
 
 [[projects]]
 name = "webkit-ports"

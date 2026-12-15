@@ -34,18 +34,18 @@
     {
       "kind": "library",
       "name": "webkit-port-mesa",
-      "sha256": "99b9ecd31fa1d618cc3003cfdc9f455e197df09c036f4e8081235c621bb11646",
+      "sha256": "c370145b206c3bee4e54b37ac19ae6cb3537cf9b79a9f248cca3156538925a96",
       "target": "x86_64-unknown-mochios",
-      "url": "https://github.com/mochiOS/libs/releases/download/mesa-26.2.6-r1/mesa-26.2.6-r1-x86_64-unknown-mochios-mochios-1.tar.gz",
-      "version": "mesa-26.2.6-r1"
+      "url": "https://github.com/mochiOS/libs/releases/download/mesa-26.2.6-r2/mesa-26.2.6-r2-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "mesa-26.2.6-r2"
     },
     {
       "kind": "library",
       "name": "webkit-port-epoxy",
-      "sha256": "edaaba8a9a96fe34a07f38b7aa2e343cddc1d070042147837fdbc84c02ac246e",
+      "sha256": "2ef58bbadca77f1d3988fc2223e938e7dd8d307e905cd29bd66e38cf24073206",
       "target": "x86_64-unknown-mochios",
-      "url": "https://github.com/mochiOS/libs/releases/download/epoxy-1.5.10-r4/epoxy-1.5.10-r4-x86_64-unknown-mochios-mochios-1.tar.gz",
-      "version": "epoxy-1.5.10-r4"
+      "url": "https://github.com/mochiOS/libs/releases/download/epoxy-1.5.10-r5/epoxy-1.5.10-r5-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "epoxy-1.5.10-r5"
     },
     {
       "kind": "library",
@@ -258,18 +258,18 @@
     {
       "kind": "library",
       "name": "webkit-port-wpewebkit",
-      "sha256": "eb528eb7bf0597eb05a0c52dc60f3712d14739904466337213ed4c9108fb5394",
+      "sha256": "f86f82719c72fa96ad58087e865d11d00aeed7f06c9e5e0ba81c2145d38836d3",
       "target": "x86_64-unknown-mochios",
-      "url": "https://github.com/mochiOS/libs/releases/download/wpewebkit-2.54.2-r5/wpewebkit-2.54.2-r5-x86_64-unknown-mochios-mochios-1.tar.gz",
-      "version": "wpewebkit-2.54.2-r5"
+      "url": "https://github.com/mochiOS/libs/releases/download/wpewebkit-2.54.2-r6/wpewebkit-2.54.2-r6-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "wpewebkit-2.54.2-r6"
     },
     {
       "kind": "library",
       "name": "webkit-port-webkit",
-      "sha256": "4dc8364544965ce55b2e9817c99576694d529e21a59f596b49c0f0b05dbbedfc",
+      "sha256": "bc0f70376d2ed70fd105007ff432399d57aa77c2cc8f5cdd5b96972a7467de2a",
       "target": "x86_64-unknown-mochios",
-      "url": "https://github.com/mochiOS/libs/releases/download/webkit-2.54.2-r11/webkit-2.54.2-r11-x86_64-unknown-mochios-mochios-1.tar.gz",
-      "version": "webkit-2.54.2-r11"
+      "url": "https://github.com/mochiOS/libs/releases/download/webkit-2.54.2-r12/webkit-2.54.2-r12-x86_64-unknown-mochios-mochios-1.tar.gz",
+      "version": "webkit-2.54.2-r12"
     }
   ],
   "format": 1,
@@ -280,7 +280,7 @@
     "libraries/rust/mdp/toolchain": "1e270a44ae60e20aad7616fbaeb0910562198efe5e8db33234b296d8bba11472",
     "tools/devkit/sdk/sources.lock.json": "e8ceb75e9473038887e7a240eef09a4bd40cd7dc41dfe534ed4c0740c4ed146f",
     "version.toml": "fca2205bd39dfb7bb99a800d3a52969a220a18744f5b00c2ac9bd2e786168636",
-    "workspace_config": "639b13bc7d01bbaf4aeee3274a051f8ca061a2af86098d55c49a31f27ec32868"
+    "workspace_config": "709ed5e255139cba8df25acb017e3166e49f1ae2fa19318263f5fe8178f9622a"
   },
   "projects": {
     "app-appstore": {
@@ -542,24 +542,24 @@
     "boot": {
       "content_sha256": "c8043da55d7fe94e3e660449fd563870e06fdd942e8401d56badefa341c9f4f3",
       "resolution": {
-        "Cargo.lock": "9aa49cfa170f53735d3d7651fb0b2e51437e7d540f9ad734814e0e66848dc94c"
+        "Cargo.lock": "2ab775b7a905ad4e670ee887a05636238a6bd40b0ce52c8b9db94dfd68942ab4"
       },
       "resolution_graph": {
         "Cargo.lock": "6adf5f00e29c04b46941a8185bd3b1e98d616ddd5dacb0466284857b08145a6d"
       },
-      "revision": "fbe526c5e78e10140d922f0eac6cfa2deb10f981",
+      "revision": "1be8fdb0719e92a8a95ec24a3dd614685138dbeb",
       "tracked_tree": "c8043da55d7fe94e3e660449fd563870e06fdd942e8401d56badefa341c9f4f3",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "boot-hardware": {
       "content_sha256": "c8043da55d7fe94e3e660449fd563870e06fdd942e8401d56badefa341c9f4f3",
       "resolution": {
-        "Cargo.lock": "9aa49cfa170f53735d3d7651fb0b2e51437e7d540f9ad734814e0e66848dc94c"
+        "Cargo.lock": "2ab775b7a905ad4e670ee887a05636238a6bd40b0ce52c8b9db94dfd68942ab4"
       },
       "resolution_graph": {
         "Cargo.lock": "6adf5f00e29c04b46941a8185bd3b1e98d616ddd5dacb0466284857b08145a6d"
       },
-      "revision": "fbe526c5e78e10140d922f0eac6cfa2deb10f981",
+      "revision": "1be8fdb0719e92a8a95ec24a3dd614685138dbeb",
       "tracked_tree": "c8043da55d7fe94e3e660449fd563870e06fdd942e8401d56badefa341c9f4f3",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -662,11 +662,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "image-data": {
-      "content_sha256": "24680cdaaa8e778be2d1b03fa3e047b337558bd5439ecf297f35f0001c3ac31b",
+      "content_sha256": "096ead9a3c6e1f48fb18536cfb8aa372cf4a4d94d6287334500f47512f334461",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "4ba06b61f57ef49879aa323ebb2e50512c1da253",
-      "tracked_tree": "24680cdaaa8e778be2d1b03fa3e047b337558bd5439ecf297f35f0001c3ac31b",
+      "revision": "051de1efa02d9bee50402ada2894a561578d6af1",
+      "tracked_tree": "096ead9a3c6e1f48fb18536cfb8aa372cf4a4d94d6287334500f47512f334461",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {
@@ -780,14 +780,14 @@
     "runtime": {
       "content_sha256": "b748f84ad65527dd5c3c082ad81a5a64681a5c651e88f354f5ab82e6013906d9",
       "resolution": {
-        "Cargo.lock": "fe3f50452f6e47d94467ea36deb904aebb0a44dae70b2b632f61d40881096116",
+        "Cargo.lock": "cb4cb84a02fde47e1c9bbafc4190e269c844e07fbb03cac719d723d465127632",
         "apps/rust-std-demo/Cargo.lock": "45d6ac3f4640625170e3c646c57f564a32dc2bf2447d9a44384dba1a1cb06c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "c2f590a62f5589c610e5a9c48378e096f1e6d3a379790d1f510a097cd8eba133",
         "apps/rust-std-demo/Cargo.lock": "102eeb36c94d842e93886851d9ce3f14d26fb59ce8703ba2898218580b4f20b8"
       },
-      "revision": "e060e62b63bc7996a04eee90e202792fad3f548b",
+      "revision": "59add4f4213984ffd1f1e4d63d906605b63161ca",
       "tracked_tree": "b748f84ad65527dd5c3c082ad81a5a64681a5c651e88f354f5ab82e6013906d9",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
@@ -940,7 +940,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "services": {
-      "content_sha256": "393ccd519f7a2430500c3591b0232eb309b8320ac509cc8a205bd1c6f57dc442",
+      "content_sha256": "1f6285e2277020cf038f070bda4c0ddcfa252458c8fa95f9b050a2d3e4e5453d",
       "resolution": {
         "Cargo.lock": "daef34671765d6690c34c9668559bf5c7ffbd957b96bd75096ef5933656bce9f",
         "posix/tests/executable-reference/Cargo.lock": "77375e08d1e0b31a9920b072bc0f274761d22f136844bf56a4e7026eb2a66e2f",
@@ -953,8 +953,8 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "2e08c6d1697fbb67aa5677dbcad677f2d4012d9d",
-      "tracked_tree": "393ccd519f7a2430500c3591b0232eb309b8320ac509cc8a205bd1c6f57dc442",
+      "revision": "e1c48a1019de8f940391a2a47bf8fcd69a70a19c",
+      "tracked_tree": "1f6285e2277020cf038f070bda4c0ddcfa252458c8fa95f9b050a2d3e4e5453d",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {
@@ -972,23 +972,23 @@
     "std-demo": {
       "content_sha256": "b748f84ad65527dd5c3c082ad81a5a64681a5c651e88f354f5ab82e6013906d9",
       "resolution": {
-        "Cargo.lock": "fe3f50452f6e47d94467ea36deb904aebb0a44dae70b2b632f61d40881096116",
+        "Cargo.lock": "cb4cb84a02fde47e1c9bbafc4190e269c844e07fbb03cac719d723d465127632",
         "apps/rust-std-demo/Cargo.lock": "45d6ac3f4640625170e3c646c57f564a32dc2bf2447d9a44384dba1a1cb06c8a"
       },
       "resolution_graph": {
         "Cargo.lock": "c2f590a62f5589c610e5a9c48378e096f1e6d3a379790d1f510a097cd8eba133",
         "apps/rust-std-demo/Cargo.lock": "102eeb36c94d842e93886851d9ce3f14d26fb59ce8703ba2898218580b4f20b8"
       },
-      "revision": "e060e62b63bc7996a04eee90e202792fad3f548b",
+      "revision": "59add4f4213984ffd1f1e4d63d906605b63161ca",
       "tracked_tree": "b748f84ad65527dd5c3c082ad81a5a64681a5c651e88f354f5ab82e6013906d9",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "system-components": {
-      "content_sha256": "24680cdaaa8e778be2d1b03fa3e047b337558bd5439ecf297f35f0001c3ac31b",
+      "content_sha256": "096ead9a3c6e1f48fb18536cfb8aa372cf4a4d94d6287334500f47512f334461",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "4ba06b61f57ef49879aa323ebb2e50512c1da253",
-      "tracked_tree": "24680cdaaa8e778be2d1b03fa3e047b337558bd5439ecf297f35f0001c3ac31b",
+      "revision": "051de1efa02d9bee50402ada2894a561578d6af1",
+      "tracked_tree": "096ead9a3c6e1f48fb18536cfb8aa372cf4a4d94d6287334500f47512f334461",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "viewkit": {

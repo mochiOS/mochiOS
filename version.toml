@@ -7,7 +7,7 @@
 # build: The build number of the os release. (do not edit manually)
 
 release = "26.0.0"
-build_date = "2026-12-15 12:58:36"
+build_date = "2026-12-15 14:22:04"
 codename = "Kinako"
 channel = "developer-preview"
-build = 13
+build = 14

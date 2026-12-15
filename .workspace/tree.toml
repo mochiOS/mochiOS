@@ -18871,3 +18871,11 @@ path = "services"
 hash = "ab0767e4637ba4932741a14cadff3f76457771c8"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Test bounded admission and partial progress for resident writes"
+
+[[entries]]
+date = "2026-12-15T18:55:54.343649437+09:00"
+snapshot = "d51b1350ce0876672dcc75a6"
+path = "user"
+hash = "686934a3655e1db04ece5559875afac2c6e2504a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow the broker to supply the final link buffer without an intermediate image"

@@ -18927,3 +18927,11 @@ path = "services"
 hash = "b378655dd89e6daf6da71015373801c272466f49"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Verify x86 digest boundaries, snapshot allocation and measured image origin"
+
+[[entries]]
+date = "2026-12-15T23:17:29.159190900+09:00"
+snapshot = "9e3273198fa3c2f2f639359b"
+path = "tools/devkit"
+hash = "f32d55f0977c5b64b91798c7c3f40dad44fabe26"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record final lock order after native DevKit compilation"

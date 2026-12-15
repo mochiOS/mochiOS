@@ -18855,3 +18855,11 @@ path = "services"
 hash = "512eb603fbd16b5fca45fdde4a4ebe135d626cad"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Batch sequential System reads and reuse digests of verified library slices"
+
+[[entries]]
+date = "2026-12-15T16:43:35.365437545+09:00"
+snapshot = "d019538bf4bfdfa6686e7250"
+path = "core"
+hash = "b469086bbcca1ab54560031c792a8a7913041cdb"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Batch readable-range checks for resident RAM object writes"

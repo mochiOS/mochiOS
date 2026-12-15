@@ -18839,3 +18839,11 @@ path = "tools/mdp"
 hash = "603c65e77939654065f9025b3affc4a35aef5ce7"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Measure shared source trees once per phase and reuse the final validation snapshot"
+
+[[entries]]
+date = "2026-12-15T14:38:44.757402920+09:00"
+snapshot = "9775004abe24ef37aff4c72a"
+path = "services"
+hash = "2604d7ba112429ba595e27358f715fd7bb118d9f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Check private fault admission and copy-on-write permissions in the native probes"

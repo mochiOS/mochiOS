@@ -18799,3 +18799,11 @@ path = "services"
 hash = "e1c48a1019de8f940391a2a47bf8fcd69a70a19c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Check signed-image lengths through the kernel RAM backing helper"
+
+[[entries]]
+date = "2026-12-15T10:41:07.704228795+09:00"
+snapshot = "7da565697d8d9be5bb10fe3f"
+path = "build"
+hash = "051de1efa02d9bee50402ada2894a561578d6af1"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Pin the System WebKit manifest assembled with Mesa 26.2.6 r2"

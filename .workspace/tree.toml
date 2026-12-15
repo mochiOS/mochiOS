@@ -18935,3 +18935,11 @@ path = "services"
 hash = "0bf48d7816b017ad54c2f287c301ab2b3621814a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Exercise ELF leaf run boundaries and rollback of mixed frame ownership"
+
+[[entries]]
+date = "2026-12-15T22:43:17.473099080+09:00"
+snapshot = "37ad85d5fa05708b961ffaf7"
+path = "applications/terra"
+hash = "0b84c9ab0632cd0fbb860eb5375ae7ffcf253091"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Bound first-frame dispatch waits and accelerate RGBA run transfers"

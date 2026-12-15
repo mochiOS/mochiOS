@@ -18967,3 +18967,11 @@ path = "core"
 hash = "bee82c8d58249e45e1517d75e42324a2d0d76ba8"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Merge verified ELF and first-frame work into master"
+
+[[entries]]
+date = "2026-12-16T07:27:25.756944423+09:00"
+snapshot = "08c595060a6e260e2ed88191"
+path = "services"
+hash = "7831be331f65da9dd3ca2e5e1cade8123b256667"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Merge verified ELF and first-frame work into main"

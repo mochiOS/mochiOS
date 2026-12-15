@@ -18831,3 +18831,11 @@ path = "build"
 hash = "58f9c864360bf32c1461715853190190c436100d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Fetch the verified Japanese dictionary from mochiOS/ime Releases"
+
+[[entries]]
+date = "2026-12-15T14:38:43.562586326+09:00"
+snapshot = "07a5ce3ea66e19d2810e5d8f"
+path = "tools/mdp"
+hash = "603c65e77939654065f9025b3affc4a35aef5ce7"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Measure shared source trees once per phase and reuse the final validation snapshot"

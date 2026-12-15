@@ -1,0 +1,27 @@
+format = 1
+
+[package]
+id = "org.mochios.ci-smoke"
+name = "ci-smoke"
+version = "0.1.0"
+vendor = "mochiOS Project"
+kind = "binary"
+architecture = "x86_64"
+abi = "mochios-1"
+
+[build]
+source = "hello.c"
+output = "build/hello"
+command = ["cc", "-O2", "-o", "{output}", "{source}"]
+
+[[payload]]
+source = "build/hello"
+path = "/bin/ci-smoke"
+mode = "0755"
+binary = true
+requires = ["ipc.client"]
+
+[release]
+repository = "mochiOS/app-distribution-test"
+tag = "v{version}"
+asset = "{id}-{version}-{architecture}.mpkg"

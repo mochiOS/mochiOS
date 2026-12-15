@@ -46,6 +46,8 @@ python3 scripts/test.py kvm --list
 ケースが停止した場合はその子プロセスを終了させ、失敗を報告します。
 
 ゲストの入口は `/system/bin/os-test` です。通常のTerminalとmshから起動し、通常のCapability検査を通ります。
+対話入力を必要とせず、ホストが注入した受信箱でパッケージ配布ケースを自動実行する開発用経路は
+[package-distribution-autorun](testing/package-distribution-autorun.md) を参照してください。
 結果は実行IDを付けたJSONとして、既存のネイティブ診断出力からシリアルへ送ります。
 試験用の送信権限やネットワーク接続は不要です。通常のログと区別するframeを付け、
 全ケース・最終集計・終了値の完了frameが一致するまで成功にしません。

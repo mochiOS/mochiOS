@@ -14,6 +14,18 @@ bin=$root/out/cache/rust/target/x86_64-unknown-mochios/release
 driver_bin=$root/out/cache/services/target/x86_64-unknown-mochios/release
 config=$root/.config
 
+# The guest OS-test autorun is a development-only hook. Refuse it for any
+# image that is not explicitly a development image, before staging anything.
+autorun_os_test=false
+if grep -qx 'USER_AUTORUN_OS_TEST=y' "$config"; then
+    if ! grep -qx 'DEVELOPMENT_SYSTEM_SIGNATURES=y' "$config" \
+        || ! grep -qx 'DEVELOPMENT_DEFAULT_ACCOUNT=y' "$config"; then
+        echo "fatal: USER_AUTORUN_OS_TEST requires DEVELOPMENT_SYSTEM_SIGNATURES=y and DEVELOPMENT_DEFAULT_ACCOUNT=y" >&2
+        exit 1
+    fi
+    autorun_os_test=true
+fi
+
 rm -rf "$stage.new"
 stage_new=$stage.new
 mkdir -p \
@@ -76,24 +88,14 @@ install -m 0644 "$root/build/ime/ja.mime.sha256" "$stage_new/system/libraries/im
 
 install -m 0755 "$root/out/cache/newlib/hello/hello.elf" "$stage_new/system/bin/hello"
 for program in rust-std-demo msh; do install -m 0755 "$bin/$program" "$stage_new/system/bin/$program"; done
-coreutils=(sudo echo ls pwd true false cat touch rm id useradd userdel userlist mpk net gcc os-test test_gui test_desktop)
+coreutils=(sudo echo ls pwd true false cat touch rm id useradd userdel userlist mpk net gcc os-test test_gui test_desktop pkg)
 grep -qx 'KERNEL_PERFORMANCE_INSTRUMENTATION=y' "$config" && coreutils+=(mperf) || true
 grep -qx 'USER_BUILD_SELFTESTS=y' "$config" && coreutils+=(selftest-capability selftest-process selftest-ext2-write selftest-system-layout) || true
 for program in "${coreutils[@]}"; do install -m 0755 "$bin/$program" "$stage_new/system/bin/$program"; done
 
-if grep -qx 'USER_INSTALL_DEVELOPER_TOOLS=y' "$config"; then
-    python3 "$root/scripts/mmake/stage-development-tools.py" "$stage_new" \
-        --sdk "$root/out/cache/newlib/sdk" \
-        --llvm "$root/out/cache/llvm/build-target" \
-        --rust-tools "$bin"
-    vim_stage=$root/out/cache/vim/release/stage/system
-    test -s "$root/out/cache/vim/release/.ready"
-    printf '%s  %s\n' "$(cat "$root/out/cache/vim/release/.ready")" "$vim_stage/bin/vim" | sha256sum -c -
-    install -m 0755 "$vim_stage/bin/vim" "$stage_new/system/bin/vim"
-    mkdir -p "$stage_new/system/share/licenses"
-    cp -a "$vim_stage/share/vim" "$vim_stage/share/terminfo" "$stage_new/system/share/"
-    cp -a "$vim_stage/share/licenses/vim" "$stage_new/system/share/licenses/"
-fi
+# Native development tools are distributed as the
+# org.mochios.development-tools MPKG (mmake development-tools-package) and are
+# intentionally absent from the System image.
 
 install_manifest() {
     local source=$1 name=$2 package_root=$stage_new/system/packages/$2
@@ -108,10 +110,10 @@ install_manifest() {
     fi
     mkdir -p "$package_root"
     if [[ $name == coreutils ]]; then
-        binding_args+=(--exclude-binary /bin/test_app)
-        grep -qx 'KERNEL_PERFORMANCE_INSTRUMENTATION=y' "$config" || binding_args+=(--exclude-binary /bin/mperf)
+        binding_args+=(--exclude-binary /system/bin/test_app)
+        grep -qx 'KERNEL_PERFORMANCE_INSTRUMENTATION=y' "$config" || binding_args+=(--exclude-binary /system/bin/mperf)
         if ! grep -qx 'USER_BUILD_SELFTESTS=y' "$config"; then
-            binding_args+=(--exclude-binary /bin/selftest-ext2-write --exclude-binary /bin/selftest-system-layout)
+            binding_args+=(--exclude-binary /system/bin/selftest-ext2-write --exclude-binary /system/bin/selftest-system-layout)
         fi
     fi
     "$msign" package bind-built-in "$source" "${binding_args[@]}" --output "$package_root/manifest.toml"
@@ -119,14 +121,38 @@ install_manifest() {
     chmod 0644 "$package_root/verification.bin"
 }
 install_manifest "$root/user/apps/rust-std-demo/manifest.toml" rust-std-demo
-install_manifest "$root/binaries/msh/manifest.toml" msh
-install_manifest "$root/binaries/coreutils/manifest.toml" coreutils
-if grep -qx 'USER_INSTALL_DEVELOPER_TOOLS=y' "$config"; then
-    install_manifest "$root/scripts/vim/manifest.toml" vim
-    developer_package=$stage_new/system/packages/development-tools
-    "$msign" package built-in-record "$developer_package/manifest.toml" --output "$developer_package/verification.bin"
-    chmod 0644 "$developer_package/verification.bin"
+msh_manifest=$root/binaries/msh/manifest.toml
+coreutils_manifest=$root/binaries/coreutils/manifest.toml
+if $autorun_os_test; then
+    # Development-only grants for the automated chain: the serial report needs
+    # kernel.debug, and msh / os-test launch pkg and the payload on their
+    # children's behalf. Nothing is added when the hook is disabled.
+    mkdir -p "$mmake_out/components"
+    grants=(
+        --capability kernel.debug
+        --capability net.connect
+        --capability net.tls.connect
+        --capability net.http.request
+        --capability package.inspect
+        --capability package.install
+        --capability package.remove
+        --capability package.update
+    )
+    python3 "$root/scripts/mmake/extend-manifest.py" \
+        --manifest "$msh_manifest" \
+        --binary /system/bin/msh \
+        "${grants[@]}" \
+        --output "$mmake_out/components/msh-autorun-manifest.toml"
+    msh_manifest=$mmake_out/components/msh-autorun-manifest.toml
+    python3 "$root/scripts/mmake/extend-manifest.py" \
+        --manifest "$coreutils_manifest" \
+        --binary /system/bin/os-test \
+        "${grants[@]}" \
+        --output "$mmake_out/components/coreutils-autorun-manifest.toml"
+    coreutils_manifest=$mmake_out/components/coreutils-autorun-manifest.toml
 fi
+install_manifest "$msh_manifest" msh
+install_manifest "$coreutils_manifest" coreutils
 
 stage_app() {
     local source=$1 bundle=$2 binary=$3
@@ -173,6 +199,58 @@ stage_service mboot-agent mboot-agent mboot-agent.service
 stage_service secure-ui secure-ui secure-ui.service
 stage_service update update update.service
 stage_service workspace workspace-service workspace.service
+
+# Development-only auto-run of the guest OS test suite. The guard above already
+# rejected non-development images; verify the staged files exist as well.
+if $autorun_os_test; then
+    mkdir -p "$stage_new/system/config" \
+        "$stage_new/var/config/applications/org.mochios.terminal/users/testuser" \
+        "$stage_new/var/config/applications/org.mochios.terminal/users/root"
+    # Terminal opens at desktop startup and runs the guest suite. The setup
+    # policy names an application that is never installed, so the rule fires.
+    printf '%s\n' '{"format":1,"rules":[{"handler":"org.mochios.terminal","requirements":"/system/applications/Terminal.app/os-test-autorun.json"}]}' \
+        > "$stage_new/system/setup/session-startup.json"
+    printf '%s\n' '{"format":1,"applications":[{"bundle_id":"org.mochios.os-test-autorun-missing"}]}' \
+        > "$stage_new/system/applications/Terminal.app/os-test-autorun.json"
+    cat > "$stage_new/system/config/os-test-autorun.conf" <<'EOF'
+# Staged only when USER_AUTORUN_OS_TEST=y. The host driver injects
+# /tmp/test-inbox/plan.conf (run_id, cases, package paths) into Data.
+cases=package.distribution
+EOF
+    for user in testuser root; do
+        cat > "$stage_new/var/config/applications/org.mochios.terminal/users/$user/settings.toml" <<'EOF'
+version = 1
+default_profile = 0
+font_size = 13.0
+scrollback = 2000
+palette = "System"
+cursor = "Bar"
+copy_on_select = false
+confirm_close = true
+
+[[profiles]]
+name = "OS test autorun"
+program = "/system/bin/msh"
+arguments = ["--script", "/tmp/e2e/script.msh"]
+directory = ""
+EOF
+    done
+    chmod 0644 "$stage_new/system/setup/session-startup.json" \
+        "$stage_new/system/applications/Terminal.app/os-test-autorun.json" \
+        "$stage_new/system/config/os-test-autorun.conf" \
+        "$stage_new"/var/config/applications/org.mochios.terminal/users/*/settings.toml
+    for path in \
+        "$stage_new/system/setup/session-startup.json" \
+        "$stage_new/system/applications/Terminal.app/os-test-autorun.json" \
+        "$stage_new/system/config/os-test-autorun.conf" \
+        "$stage_new/var/config/applications/org.mochios.terminal/users/testuser/settings.toml" \
+        "$stage_new/var/config/applications/org.mochios.terminal/users/root/settings.toml"; do
+        [[ -s $path ]] || {
+            echo "fatal: USER_AUTORUN_OS_TEST staging is missing $path" >&2
+            exit 1
+        }
+    done
+fi
 
 if grep -qx 'DRIVER_XHCI=y' "$config"; then
     mkdir -p "$stage_new/system/bin/drivers/usb/qemu-usb.driver"

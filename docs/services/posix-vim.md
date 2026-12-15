@@ -35,9 +35,10 @@ compiler_runtimeがlibgccかcompiler-rtかをSDK manifestから選択し、Rust 
 既存C helperは同じSDKのヘッダーでコンパイルします。
 インストール時のstripが完了してから既存msignで署名し、その最終バイト列を検証します。
 
-通常のmmakeではUSER_INSTALL_DEVELOPER_TOOLS=yのときVimをビルド・収録します。
+通常のmmakeではUSER_INSTALL_DEVELOPER_TOOLS=yのときVimをビルドしますが、
+Systemイメージへは収録しません。開発者向けツールはdevelopment-tools MPKG
+（`/libraries/mochios-sdk`）として配布し、rootfs-stageでのbuilt-in登録は行いません。
 通常グラフの既存runtime / Rust toolchain準備後、Vim用の独立runtimeをビルドします。
-rootfs-stageは.readyのhashを照合し、共通のbuilt-in manifest処理でVimを登録します。
 Vimの要求権限はmanifestで明示し、署名検査とCapability検査を通します。
 gettimeofdayを使うためsystem.time.readも必要です。execの権限上限を維持するため、
 信頼されたmshにも時計の読み取りを明示しています。

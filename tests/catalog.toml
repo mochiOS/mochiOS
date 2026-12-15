@@ -6,6 +6,11 @@ timeout = 30
 command = ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]
 
 [[host]]
+id = "package-distribution"
+timeout = 60
+command = ["python3", "-m", "unittest", "scripts.testing.package_distribution", "scripts.testing.mock_release_server"]
+
+[[host]]
 id = "protocols-and-test-library"
 timeout = 180
 command = ["cargo", "test", "--offline", "--manifest-path", "user/Cargo.toml", "-p", "mochios-test-support", "-p", "mochios-capability-protocol", "-p", "mochios-elf-signature", "--lib"]

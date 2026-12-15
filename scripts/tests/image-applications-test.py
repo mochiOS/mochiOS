@@ -62,7 +62,8 @@ class DistributionTests(unittest.TestCase):
         write('out/cache/newlib/hello/hello.elf')
         write('.config', b'USER_INSTALL_DEVELOPER_TOOLS=n\nUSER_BUILD_SELFTESTS=n\n')
         binaries = {'rust-std-demo', 'msh', 'sudo', 'echo', 'ls', 'pwd', 'true', 'false', 'cat', 'touch', 'rm', 'id',
-                    'useradd', 'userdel', 'userlist', 'mpk', 'net', 'gcc', 'os-test', 'test_gui', 'test_desktop'}
+                    'useradd', 'userdel', 'userlist', 'mpk', 'net', 'gcc', 'os-test', 'test_gui', 'test_desktop',
+                    'pkg'}
         binaries |= {app['binary'] for app in module.plan(ROOT, 'installer', {a['config']: 'y' for a in module.catalog(ROOT)['optional']})}
         # Match real service staging, without duplicating its service list.
         import re

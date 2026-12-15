@@ -1,0 +1,203 @@
+name: Package distribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the release to the test distribution repository
+        required: false
+        default: false
+        type: boolean
+      overwrite_release_assets:
+        description: Replace assets that already exist on the GitHub Release
+        required: false
+        default: false
+        type: boolean
+  push:
+    tags:
+      - package-test-v*
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-distribution-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DISTRIBUTION_REPOSITORY: ${{ vars.DISTRIBUTION_REPOSITORY || 'mochiOS/app-distribution-test' }}
+  DEVKIT_REPOSITORY: ${{ vars.DEVKIT_REPOSITORY || 'mochiOS/devkit' }}
+  PACKAGE_CONFIG: scripts/distribution/ci/mochios-package.toml
+
+jobs:
+  package:
+    name: Pack, sign and verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout manifest repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve devkit revision
+        id: devkit
+        run: |
+          set -euo pipefail
+          if [ -f tools/devkit/Cargo.toml ]; then
+            echo "present=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          gitlink="$(git ls-tree HEAD tools/devkit | awk '{print $3}')"
+          if [ -z "${gitlink}" ]; then
+            echo "tools/devkit is not recorded in this commit" >&2
+            exit 1
+          fi
+          echo "present=false" >> "${GITHUB_OUTPUT}"
+          echo "revision=${gitlink}" >> "${GITHUB_OUTPUT}"
+          rm -rf tools/devkit
+
+      - name: Checkout devkit
+        if: steps.devkit.outputs.present == 'false'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DEVKIT_REPOSITORY }}
+          ref: ${{ steps.devkit.outputs.revision }}
+          path: tools/devkit
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - name: Build host tools
+        run: |
+          set -euo pipefail
+          devkit="${PWD}/tools/devkit"
+          (
+            cd "${RUNNER_TEMP}"
+            cargo build --locked --manifest-path "${devkit}/Cargo.toml" -p mpack -p msign
+          )
+          echo "${devkit}/target/debug" >> "${GITHUB_PATH}"
+
+      - name: Test mpack
+        run: |
+          set -euo pipefail
+          devkit="${PWD}/tools/devkit"
+          (
+            cd "${RUNNER_TEMP}"
+            cargo test --locked --manifest-path "${devkit}/Cargo.toml" -p mpack
+          )
+
+      - name: Check Python
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 - <<'PY'
+          import sys
+          assert sys.version_info >= (3, 11), sys.version
+          PY
+
+      - name: Prepare test signing material
+        env:
+          MOCHIOS_TEST_CERTIFICATE: ${{ secrets.MOCHIOS_TEST_CERTIFICATE }}
+          MOCHIOS_TEST_SIGNING_KEY: ${{ secrets.MOCHIOS_TEST_SIGNING_KEY }}
+          MOCHIOS_TEST_ROOT_PUBLIC_KEY: ${{ secrets.MOCHIOS_TEST_ROOT_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          python3 scripts/distribution/mochipkg.py materialize-test-identity \
+            --output "${RUNNER_TEMP}/test-material" \
+            --github-env "${GITHUB_ENV}"
+
+      - name: Build CI smoke payload
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/distribution/ci/build
+          cc -O2 -o scripts/distribution/ci/build/hello scripts/distribution/ci/hello.c
+
+      - name: Pack, sign, verify and prepare release files
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist
+
+          python3 scripts/distribution/mochipkg.py pack \
+            --config "${PACKAGE_CONFIG}" \
+            --elf scripts/distribution/ci/build/hello \
+            --output dist/ci-smoke-unsigned.mpkg
+
+          python3 scripts/distribution/mochipkg.py sign \
+            --input dist/ci-smoke-unsigned.mpkg \
+            --certificate "${MOCHIOS_TEST_CERTIFICATE}" \
+            --key "${MOCHIOS_TEST_SIGNING_KEY}" \
+            --config "${PACKAGE_CONFIG}" \
+            --output dist/ci-smoke-signed.mpkg
+
+          python3 scripts/distribution/mochipkg.py verify \
+            --package dist/ci-smoke-signed.mpkg \
+            --root-public-key "${MOCHIOS_TEST_ROOT_PUBLIC_KEY}"
+
+          python3 scripts/distribution/mochipkg.py release \
+            --config "${PACKAGE_CONFIG}" \
+            --package dist/ci-smoke-signed.mpkg \
+            --output dist/release \
+            --repository "${DISTRIBUTION_REPOSITORY}"
+
+      - name: Upload distribution artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mochios-package-distribution
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish test release
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download distribution artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: mochios-package-distribution
+          path: dist/release
+
+      - name: Publish to test distribution repository
+        env:
+          # Cross-repository publishing needs a token with access to the test
+          # distribution repository; the default token only covers this one.
+          GH_TOKEN: ${{ secrets.DISTRIBUTION_TOKEN || github.token }}
+          OVERWRITE_RELEASE_ASSETS: ${{ inputs.overwrite_release_assets || 'false' }}
+        run: |
+          set -euo pipefail
+
+          if ! gh repo view "${DISTRIBUTION_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Distribution repository is not available: ${DISTRIBUTION_REPOSITORY}" >&2
+            echo "Create the test repository or set DISTRIBUTION_REPOSITORY; refusing to pretend the release was published." >&2
+            exit 1
+          fi
+
+          tag="$(python3 -c 'import json; print(json.load(open("dist/release/release.json", encoding="utf-8"))["tag"])')"
+          if gh release view "${tag}" --repo "${DISTRIBUTION_REPOSITORY}" >/dev/null 2>&1; then
+            if [ "${OVERWRITE_RELEASE_ASSETS}" = "true" ]; then
+              gh release upload "${tag}" dist/release/* --clobber --repo "${DISTRIBUTION_REPOSITORY}"
+            else
+              gh release upload "${tag}" dist/release/* --repo "${DISTRIBUTION_REPOSITORY}"
+            fi
+          else
+            gh release create "${tag}" dist/release/* \
+              --repo "${DISTRIBUTION_REPOSITORY}" \
+              --title "${tag}" \
+              --notes "Test application distribution artifact (development signing fixture)."
+          fi

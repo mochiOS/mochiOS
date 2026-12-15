@@ -108,5 +108,15 @@ class MigrationTests(unittest.TestCase):
             lock=root/'assembly.lock';lock.write_text(json.dumps({'format':1,'target':'x86_64-mochios','abi':'mochios-1','artifacts':[dict(path=archive.name,sha256=digest(archive),package=package)]}))
             with self.assertRaisesRegex(image.Error,'may not export'):image.artifact_tree(root,lock)
 
+    def test_development_tools_are_packaged_instead_of_baked_into_system(self):
+        policy=tomllib.loads((ROOT/'build/mdp/policy.toml').read_text())
+        self.assertEqual(set(policy['producers']['devkit-native']),{'sdk-framework'})
+        recipe=json.loads((ROOT/'tools/devkit/mdp.native.recipe.json').read_text())
+        self.assertEqual([export['area'] for export in recipe['exports']],['sdk-framework'])
+        self.assertNotIn('metadata',recipe)
+        source=(ROOT/'build/mdp/image.py').read_text()
+        self.assertNotIn("required.add('devkit-native')",source)
+        self.assertIn('development-tools MPKG',source)
+
 
 if __name__=='__main__':unittest.main()

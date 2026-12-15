@@ -18879,3 +18879,11 @@ path = "user"
 hash = "686934a3655e1db04ece5559875afac2c6e2504a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Allow the broker to supply the final link buffer without an intermediate image"
+
+[[entries]]
+date = "2026-12-15T18:55:55.441295023+09:00"
+snapshot = "616c72e74bbec84819ddc064"
+path = "services"
+hash = "52ba62f5442e96420fdf998a405af9705180c673"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Resolve signed dependencies in the installed package test"

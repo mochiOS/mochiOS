@@ -18887,3 +18887,11 @@ path = "services"
 hash = "52ba62f5442e96420fdf998a405af9705180c673"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Resolve signed dependencies in the installed package test"
+
+[[entries]]
+date = "2026-12-15T20:12:06.211444566+09:00"
+snapshot = "5b7c3d42f829b43e50b4c3d2"
+path = "core"
+hash = "993da59376f4d7ba5ec12ec19b1b42e9ae34a2ff"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Install bounded runs of shared RAM leaves on sequential x86_64 write faults"

@@ -662,11 +662,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "image-data": {
-      "content_sha256": "096ead9a3c6e1f48fb18536cfb8aa372cf4a4d94d6287334500f47512f334461",
+      "content_sha256": "5ca0e91c8ec1cccf290fa75499ec94803b05f6b1df2f6e33217d4c9588e187bf",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "051de1efa02d9bee50402ada2894a561578d6af1",
-      "tracked_tree": "096ead9a3c6e1f48fb18536cfb8aa372cf4a4d94d6287334500f47512f334461",
+      "revision": "58f9c864360bf32c1461715853190190c436100d",
+      "tracked_tree": "5ca0e91c8ec1cccf290fa75499ec94803b05f6b1df2f6e33217d4c9588e187bf",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {
@@ -984,11 +984,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "system-components": {
-      "content_sha256": "096ead9a3c6e1f48fb18536cfb8aa372cf4a4d94d6287334500f47512f334461",
+      "content_sha256": "5ca0e91c8ec1cccf290fa75499ec94803b05f6b1df2f6e33217d4c9588e187bf",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "051de1efa02d9bee50402ada2894a561578d6af1",
-      "tracked_tree": "096ead9a3c6e1f48fb18536cfb8aa372cf4a4d94d6287334500f47512f334461",
+      "revision": "58f9c864360bf32c1461715853190190c436100d",
+      "tracked_tree": "5ca0e91c8ec1cccf290fa75499ec94803b05f6b1df2f6e33217d4c9588e187bf",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "viewkit": {

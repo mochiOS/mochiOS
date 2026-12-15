@@ -18823,3 +18823,11 @@ path = "user"
 hash = "59add4f4213984ffd1f1e4d63d906605b63161ca"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record the runtime lock ordering from the host test suite"
+
+[[entries]]
+date = "2026-12-15T11:19:55.621345869+09:00"
+snapshot = "0cecb10aeec3f1b2ba07846f"
+path = "build"
+hash = "58f9c864360bf32c1461715853190190c436100d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Fetch the verified Japanese dictionary from mochiOS/ime Releases"

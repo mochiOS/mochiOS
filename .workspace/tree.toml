@@ -18791,3 +18791,11 @@ path = "libraries/ports"
 hash = "5505b82b4f9b4a471c555711c3cb8b7f6f15117c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Allocate softpipe texture caches on first sampler view binding"
+
+[[entries]]
+date = "2026-12-15T10:41:06.489690647+09:00"
+snapshot = "c83dfa1b5b4c9ea2fa0c6b96"
+path = "services"
+hash = "e1c48a1019de8f940391a2a47bf8fcd69a70a19c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Check signed-image lengths through the kernel RAM backing helper"

@@ -18911,3 +18911,19 @@ path = "services"
 hash = "9c44c49efce5c56bb914dc33567c0ccf998ea725"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Check shared RAM write windows, frame ownership and partial population"
+
+[[entries]]
+date = "2026-12-15T21:48:29.881705682+09:00"
+snapshot = "82fc17aee82fe8f5607e55bf"
+path = "core"
+hash = "8e496a028241b1b857ca44b5ba9cb36dd1d423ed"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Accelerate large executable snapshot hashes with bounded x86 SHA extensions"
+
+[[entries]]
+date = "2026-12-15T21:48:31.217452133+09:00"
+snapshot = "e009816591c6141819b1c3eb"
+path = "services"
+hash = "b378655dd89e6daf6da71015373801c272466f49"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Verify x86 digest boundaries, snapshot allocation and measured image origin"

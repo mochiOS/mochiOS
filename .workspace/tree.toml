@@ -18927,3 +18927,11 @@ path = "core"
 hash = "b328b817d9be85480bc1dc41594472fcdb03aa84"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Install full ELF pages in bounded runs under inactive VM exclusion"
+
+[[entries]]
+date = "2026-12-15T22:43:15.904766597+09:00"
+snapshot = "c1c51b799c48dee6b1005bb0"
+path = "services"
+hash = "0bf48d7816b017ad54c2f287c301ab2b3621814a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Exercise ELF leaf run boundaries and rollback of mixed frame ownership"

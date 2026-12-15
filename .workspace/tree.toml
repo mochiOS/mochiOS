@@ -18815,3 +18815,11 @@ path = "boot"
 hash = "1be8fdb0719e92a8a95ec24a3dd614685138dbeb"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record the boot lock ordering from the host test suite"
+
+[[entries]]
+date = "2026-12-15T10:41:10.187669684+09:00"
+snapshot = "c2dfc2c27dcd899f3f312eb8"
+path = "user"
+hash = "59add4f4213984ffd1f1e4d63d906605b63161ca"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record the runtime lock ordering from the host test suite"

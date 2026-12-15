@@ -18849,9 +18849,65 @@ author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Check private fault admission and copy-on-write permissions in the native probes"
 
 [[entries]]
+date = "2026-12-15T15:59:51.958507356+09:00"
+snapshot = "4faf25df1a6a563dc3daac70"
+path = "services"
+hash = "512eb603fbd16b5fca45fdde4a4ebe135d626cad"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Batch sequential System reads and reuse digests of verified library slices"
+
+[[entries]]
+date = "2026-12-15T16:43:35.365437545+09:00"
+snapshot = "d019538bf4bfdfa6686e7250"
+path = "core"
+hash = "b469086bbcca1ab54560031c792a8a7913041cdb"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Batch readable-range checks for resident RAM object writes"
+
+[[entries]]
+date = "2026-12-15T16:43:36.881956333+09:00"
+snapshot = "3d8915ad1942a17e3b41584a"
+path = "services"
+hash = "ab0767e4637ba4932741a14cadff3f76457771c8"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Test bounded admission and partial progress for resident writes"
+
+[[entries]]
+date = "2026-12-15T18:55:54.343649437+09:00"
+snapshot = "d51b1350ce0876672dcc75a6"
+path = "user"
+hash = "686934a3655e1db04ece5559875afac2c6e2504a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Allow the broker to supply the final link buffer without an intermediate image"
+
+[[entries]]
+date = "2026-12-15T18:55:55.441295023+09:00"
+snapshot = "616c72e74bbec84819ddc064"
+path = "services"
+hash = "52ba62f5442e96420fdf998a405af9705180c673"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Resolve signed dependencies in the installed package test"
+
+[[entries]]
 date = "2026-12-15T19:21:02.557673700+09:00"
 snapshot = "09476135819c81dab88caeb5"
 path = "applications/appstore"
 hash = "85845a2cc0cf2883556e74e7707cc0ce74f43ee9"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Merge package refresh on activation with localized Material inventory state"
+
+[[entries]]
+date = "2026-12-15T20:12:06.211444566+09:00"
+snapshot = "5b7c3d42f829b43e50b4c3d2"
+path = "core"
+hash = "993da59376f4d7ba5ec12ec19b1b42e9ae34a2ff"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Install bounded runs of shared RAM leaves on sequential x86_64 write faults"
+
+[[entries]]
+date = "2026-12-15T20:12:07.592418524+09:00"
+snapshot = "16b3b5355f1f1fc7ac0e409d"
+path = "services"
+hash = "9c44c49efce5c56bb914dc33567c0ccf998ea725"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Check shared RAM write windows, frame ownership and partial population"

@@ -279,7 +279,7 @@
     "build/application-sets.toml": "ab021fb0ca11f109b2bfbd333106f6f922b5c6dfabf73ca33638efcd48b6a8c7",
     "libraries/rust/mdp/toolchain": "1e270a44ae60e20aad7616fbaeb0910562198efe5e8db33234b296d8bba11472",
     "tools/devkit/sdk/sources.lock.json": "e8ceb75e9473038887e7a240eef09a4bd40cd7dc41dfe534ed4c0740c4ed146f",
-    "version.toml": "fca2205bd39dfb7bb99a800d3a52969a220a18744f5b00c2ac9bd2e786168636",
+    "version.toml": "ba51c758ed50f475a2d037012807338f739dcbab3785c16d3a2c0732f79e2093",
     "workspace_config": "709ed5e255139cba8df25acb017e3166e49f1ae2fa19318263f5fe8178f9622a"
   },
   "projects": {
@@ -718,11 +718,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mdp": {
-      "content_sha256": "2d25bab617fc9e26e2b9d8f2cd1560d515ad32c4cd864fd77b7abb8579b660a2",
+      "content_sha256": "0928c96d855cde857b6e56c633a4ffd20de453a73e561d84c38c3a7d448522a4",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "0d566d3ecc40a992b2d6661f307df7117110cc8e",
-      "tracked_tree": "2d25bab617fc9e26e2b9d8f2cd1560d515ad32c4cd864fd77b7abb8579b660a2",
+      "revision": "603c65e77939654065f9025b3affc4a35aef5ce7",
+      "tracked_tree": "0928c96d855cde857b6e56c633a4ffd20de453a73e561d84c38c3a7d448522a4",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mmake": {
@@ -940,7 +940,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "services": {
-      "content_sha256": "1f6285e2277020cf038f070bda4c0ddcfa252458c8fa95f9b050a2d3e4e5453d",
+      "content_sha256": "a074dfbd67092b24749b7310c41e43ffa6f93110500d9d2e898f3d56a02ec59c",
       "resolution": {
         "Cargo.lock": "daef34671765d6690c34c9668559bf5c7ffbd957b96bd75096ef5933656bce9f",
         "posix/tests/executable-reference/Cargo.lock": "77375e08d1e0b31a9920b072bc0f274761d22f136844bf56a4e7026eb2a66e2f",
@@ -953,8 +953,8 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "e1c48a1019de8f940391a2a47bf8fcd69a70a19c",
-      "tracked_tree": "1f6285e2277020cf038f070bda4c0ddcfa252458c8fa95f9b050a2d3e4e5453d",
+      "revision": "2604d7ba112429ba595e27358f715fd7bb118d9f",
+      "tracked_tree": "a074dfbd67092b24749b7310c41e43ffa6f93110500d9d2e898f3d56a02ec59c",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {

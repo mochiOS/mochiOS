@@ -18863,3 +18863,11 @@ path = "core"
 hash = "b469086bbcca1ab54560031c792a8a7913041cdb"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Batch readable-range checks for resident RAM object writes"
+
+[[entries]]
+date = "2026-12-15T16:43:36.881956333+09:00"
+snapshot = "3d8915ad1942a17e3b41584a"
+path = "services"
+hash = "ab0767e4637ba4932741a14cadff3f76457771c8"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Test bounded admission and partial progress for resident writes"

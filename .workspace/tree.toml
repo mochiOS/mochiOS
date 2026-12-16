@@ -18993,6 +18993,13 @@ author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record the build 16 SDK used by the application"
 
 [[entries]]
+date = "2026-12-16T16:50:03.194705928+09:00"
+snapshot = "7d19d5254c95bb3469c8d3a0"
+path = "applications/binder"
+hash = "0c8dca055df114a994e0eac690680bd1d0838ee2"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep Binder running when the compositor rejects a title-bar event"
+[[entries]]
 date = "2026-12-16T21:45:47.695274100+09:00"
 snapshot = "9882cf50d144c74e0364d1df"
 path = "libraries/viewkit"

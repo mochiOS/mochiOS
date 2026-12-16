@@ -18937,6 +18937,54 @@ author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record final lock order after native DevKit compilation"
 
 [[entries]]
+date = "2026-12-15T22:43:14.658703627+09:00"
+snapshot = "da1fb22e33ca6aee11fda521"
+path = "core"
+hash = "b328b817d9be85480bc1dc41594472fcdb03aa84"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Install full ELF pages in bounded runs under inactive VM exclusion"
+
+[[entries]]
+date = "2026-12-15T22:43:15.904766597+09:00"
+snapshot = "c1c51b799c48dee6b1005bb0"
+path = "services"
+hash = "0bf48d7816b017ad54c2f287c301ab2b3621814a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Exercise ELF leaf run boundaries and rollback of mixed frame ownership"
+
+[[entries]]
+date = "2026-12-15T22:43:17.473099080+09:00"
+snapshot = "37ad85d5fa05708b961ffaf7"
+path = "applications/terra"
+hash = "0b84c9ab0632cd0fbb860eb5375ae7ffcf253091"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Bound first-frame dispatch waits and accelerate RGBA run transfers"
+
+[[entries]]
+date = "2026-12-16T07:27:24.869586695+09:00"
+snapshot = "4194f597704eed77b4f33ffe"
+path = "core"
+hash = "bee82c8d58249e45e1517d75e42324a2d0d76ba8"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Merge verified ELF and first-frame work into master"
+
+[[entries]]
+date = "2026-12-16T07:27:25.756944423+09:00"
+snapshot = "08c595060a6e260e2ed88191"
+path = "services"
+hash = "7831be331f65da9dd3ca2e5e1cade8123b256667"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Merge verified ELF and first-frame work into main"
+
+[[entries]]
+date = "2026-12-16T07:27:26.639715931+09:00"
+snapshot = "3fe41223d66dfb2c59780382"
+path = "applications/terra"
+hash = "7b2ca78b7b68135ad5846b666894b8535f32ac6e"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Merge verified ELF and first-frame work into main"
+
+[[entries]]
 date = "2026-12-16T21:45:47.695274100+09:00"
 snapshot = "9882cf50d144c74e0364d1df"
 path = "libraries/viewkit"

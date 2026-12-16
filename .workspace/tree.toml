@@ -18935,3 +18935,11 @@ path = "tools/devkit"
 hash = "f32d55f0977c5b64b91798c7c3f40dad44fabe26"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record final lock order after native DevKit compilation"
+
+[[entries]]
+date = "2026-12-16T21:45:47.695274100+09:00"
+snapshot = "9882cf50d144c74e0364d1df"
+path = "libraries/viewkit"
+hash = "0ea13d4a36d0f30c0df3ea8cc6e1e9ddec0b7091"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Default to omochi and Material Symbols and support two-action warnings"

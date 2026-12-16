@@ -18943,3 +18943,11 @@ path = "libraries/viewkit"
 hash = "0ea13d4a36d0f30c0df3ea8cc6e1e9ddec0b7091"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Default to omochi and Material Symbols and support two-action warnings"
+
+[[entries]]
+date = "2026-12-16T21:52:25.373476100+09:00"
+snapshot = "8dc332be377e4b48c740043a"
+path = "libraries/viewkit"
+hash = "3a34046f6461aa20d7727485e4f24e4c2423402d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Refresh remaining windows after a deferred dialog changes application state"

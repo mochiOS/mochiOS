@@ -18999,3 +18999,11 @@ path = "libraries/viewkit"
 hash = "3a34046f6461aa20d7727485e4f24e4c2423402d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Refresh remaining windows after a deferred dialog changes application state"
+
+[[entries]]
+date = "2026-12-17T07:18:29.543858100+09:00"
+snapshot = "be886e64a7430b38ccc8561b"
+path = "libraries/viewkit"
+hash = "c35df336eab001932ea484edfc51d3b3a0fefa2d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Merge upstream keyboard fixes with omochi defaults and design confirmation"

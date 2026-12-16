@@ -456,7 +456,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-settings": {
-      "content_sha256": "4e024029f96d950cc760368e2923fd9f24b4a16b1622644b8dceb1ff327510b4",
+      "content_sha256": "2f54ce13f0ee1c1d3864a39edcfef31ce57a4a2e0a72cf759fd25ed29fad5cb0",
       "resolution": {
         "Cargo.lock": "3df9fb7beff33a08465822b9fd4c760d397d860d3a411ab0467681ead158d0b7",
         "mdp.lock": "5b984ce5be067d09d2447b5a450099ad140543b9aad94c62773d505854c6f980"
@@ -465,8 +465,8 @@
         "Cargo.lock": "ad8b1c22836b0530582dcb81766db6e296c1a738d0ae4bc0d60bf2bdf4b317f9",
         "mdp.lock": "5b984ce5be067d09d2447b5a450099ad140543b9aad94c62773d505854c6f980"
       },
-      "revision": "e9683cb20347639d04b46c372f8b7f8028c89e35",
-      "tracked_tree": "4e024029f96d950cc760368e2923fd9f24b4a16b1622644b8dceb1ff327510b4",
+      "revision": "690bcd2d0963183262cd89ffc0c376192b6391d4",
+      "tracked_tree": "2f54ce13f0ee1c1d3864a39edcfef31ce57a4a2e0a72cf759fd25ed29fad5cb0",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-system-monitor": {
@@ -992,7 +992,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "viewkit": {
-      "content_sha256": "a0e63193123674bcd1e0e77b14fd9613b0f1d3b889de6a8b9c6283e65e607044",
+      "content_sha256": "455ba69fe71e54de180019a3e4a97b18f645700db811c805acbd6a561cfc8dab",
       "resolution": {
         "Cargo.lock": "2e796f33b98fbeff5c063423176f2024fe8d87639b81a50759c6b052e965bb48",
         "tools/ffi-gen/Cargo.lock": "80ee17db9559114cdb9d035f3dcdf30bf3947c9da658df60aa5f0806be6e4c8a"
@@ -1001,8 +1001,8 @@
         "Cargo.lock": "b1b6e8b79e89eb94bb8596b7360977e6bd8f07015f53302c00a94d0c24a31ff9",
         "tools/ffi-gen/Cargo.lock": "a0b63153eb31e72e805a7f6390adb187d872cafd35026f076144a2b361e6f3e8"
       },
-      "revision": "b78e0f1d8c4b48e6bf0211cccc0fb92806d72219",
-      "tracked_tree": "a0e63193123674bcd1e0e77b14fd9613b0f1d3b889de6a8b9c6283e65e607044",
+      "revision": "3a34046f6461aa20d7727485e4f24e4c2423402d",
+      "tracked_tree": "455ba69fe71e54de180019a3e4a97b18f645700db811c805acbd6a561cfc8dab",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "webkit-ports": {

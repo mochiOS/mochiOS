@@ -18985,6 +18985,14 @@ author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Merge verified ELF and first-frame work into main"
 
 [[entries]]
+date = "2026-12-16T16:21:38.708149793+09:00"
+snapshot = "091f17de664bb399b2cd3302"
+path = "applications/terra"
+hash = "fca9de0343627108b58c1ae93ba0217c439b3d80"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record the build 16 SDK used by the application"
+
+[[entries]]
 date = "2026-12-16T21:45:47.695274100+09:00"
 snapshot = "9882cf50d144c74e0364d1df"
 path = "libraries/viewkit"

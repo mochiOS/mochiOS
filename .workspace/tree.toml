@@ -19047,3 +19047,11 @@ path = "applications/binder"
 hash = "0138c57b44b7560bdf862a01cf7d43cfc6b96798"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "fix binder"
+
+[[entries]]
+date = "2026-12-17T21:39:13.951122673+09:00"
+snapshot = "5c6e335f6a0279d701aef3a2"
+path = "mboot"
+hash = "e5de475a769d60d822648cb3eb50fff7097bd304"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Merge upstream Effect authentication with the EA transport probes"

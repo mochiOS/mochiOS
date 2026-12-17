@@ -6,7 +6,7 @@
 # channel: The release channel of the os release. (stable, beta, developer-preview)
 # build: The build number of the os release. (do not edit manually)
 
-release = "26.0.0"
+release = "27.0.0"
 build_date = "2026-12-16 22:23:51"
 codename = "Kinako"
 channel = "developer-preview"

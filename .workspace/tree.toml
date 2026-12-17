@@ -19039,3 +19039,11 @@ path = "mboot"
 hash = "dc9d8d18dac23759157b6cd4e859262cb169d94b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Deduplicate the unused patch entries introduced by the branch merge"
+
+[[entries]]
+date = "2026-12-17T21:33:55.161925336+09:00"
+snapshot = "8b26809c9f87f65693372fca"
+path = "applications/binder"
+hash = "0138c57b44b7560bdf862a01cf7d43cfc6b96798"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "fix binder"

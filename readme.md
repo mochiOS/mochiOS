@@ -20,24 +20,11 @@ A failure should stay where it happened.
 
 ## Made to feel like one system.
 
-The kernel, system services, application framework, interface, and development tools are designed together.
-
-Not as separate pieces, but as one computer experience.
-
-Simple where it should be simple.
-Powerful where it needs to be.
-
-## Development? Welcome!
-
-mochiOS is developed in the open.
-
-Its kernel, system components, frameworks, applications, and development tools are available across the [mochiOS GitHub organization](https://github.com/mochiOS).
-
-Learn more at [developer.mochios.org](https://developer.mochios.org).
+The kernel, system services, application framework, interface, and development tools are designed together as one cohesive system.
 
 ## Build
 
-On x86-64 Ubuntu 24.04, use a regular account with Git and sudo access.
+Building mochiOS requires x86-64 Ubuntu 24.04, Git, and sudo.
 
 ```sh
 git clone https://github.com/mochiOS/mochiOS.git
@@ -45,29 +32,42 @@ cd mochiOS
 bash scripts/dev/build-image.sh --install-host-tools
 ```
 
+The resulting disk image is written to `out/images/system/disk.img`.
+
 ## Run
 
-Boot the image in QEMU from the same directory.
+Start mochiOS in QEMU with KVM:
 
 ```sh
-export PATH="$PWD/out/host/mmake/bin:$PATH"
-mmake run-existing
+mmake run
 ```
 
-After editing the source, use `mmake run` to rebuild and boot.
+Without KVM:
+
+```sh
+QEMU_ACCELERATOR=tcg mmake run
+```
+
+## Desktop Preview
+
+Run the mochiOS desktop and standard applications on Linux without building or booting the OS image.
+
+```sh
+mmake ui
+```
+
+Press `Ctrl+Alt+G` to release the pointer.
 
 ## Status
 
-mochiOS is under active development.
+mochiOS is under active development and is not yet intended for everyday use.
 
-It is not yet intended for everyday use, and unexpected failures or data loss may occur.
-
-Use a virtual machine or dedicated test machine when experimenting with it.
+Unexpected failures or data loss may occur. Use a virtual machine or dedicated test machine.
 
 ## Contributing
 
 mochiOS is open source and contributions are welcome.
 
-See [contributing.md](./contributing.md) before submitting changes.
+Explore our repositories on [GitHub](https://github.com/mochiOS) and read [contributing.md](./contributing.md) before submitting changes.
 
 <small>Copyright © 2026 mochiOS team.</small>

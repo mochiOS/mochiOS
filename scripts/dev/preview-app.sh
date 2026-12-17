@@ -36,7 +36,7 @@ if [[ $app == test ]]; then
     python3 "$script_dir/prepare-preview.py" "$root"
     use_preview_framework
     env CARGO_TARGET_DIR="$root/out/build/preview/target" CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-1}" \
-        cargo test --offline --manifest-path "$root/out/build/preview/Cargo.toml" \
+        cargo test --manifest-path "$root/out/build/preview/Cargo.toml" \
         "${cargo_patches[@]}" -p viewkit --lib
     app_catalog=$(python3 "$script_dir/preview_catalog.py" "$root" --directories)
     while IFS= read -r name; do
@@ -161,7 +161,7 @@ fi
 
 if [[ $app == workspace ]]; then
     [[ $mode == --check ]] || { echo "workspace preview only supports --check" >&2; exit 2; }
-    exec cargo build --offline --manifest-path "$manifest" "${cargo_patches[@]}" --workspace --bins
+    exec cargo build --manifest-path "$manifest" "${cargo_patches[@]}" --workspace --bins
 fi
-exec cargo "$cargo_command" --offline --manifest-path "$manifest" \
+exec cargo "$cargo_command" --manifest-path "$manifest" \
     "${cargo_patches[@]}" --bin "$preview_binary"

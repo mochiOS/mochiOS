@@ -18999,6 +18999,7 @@ path = "applications/binder"
 hash = "0c8dca055df114a994e0eac690680bd1d0838ee2"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep Binder running when the compositor rejects a title-bar event"
+
 [[entries]]
 date = "2026-12-16T21:45:47.695274100+09:00"
 snapshot = "9882cf50d144c74e0364d1df"
@@ -19030,3 +19031,11 @@ path = "ipm"
 hash = "2ac85b3e41257355f3e6e328e0395a347890501a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Prepare IPM for standalone development"
+
+[[entries]]
+date = "2026-12-17T19:16:38.298450770+09:00"
+snapshot = "176c407a9a3694f70db50f47"
+path = "mboot"
+hash = "dc9d8d18dac23759157b6cd4e859262cb169d94b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Deduplicate the unused patch entries introduced by the branch merge"

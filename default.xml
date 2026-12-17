@@ -14,7 +14,7 @@
     <project
             name="mochiOS/libs"
             path="libraries/ports"
-            revision="68a5982f6a2e32f9a5528e1b7e36e4b4033fe3a0"
+            revision="main"
             remote="github"
     />
 
@@ -27,8 +27,7 @@
     <project
             name="mochiOS/ipm"
             path="ipm"
-            revision="3e3adc762ac11ec06dc17c00896cac1a814b398d"
-            upstream="refs/heads/master"
+            revision="master"
     />
 
     <project

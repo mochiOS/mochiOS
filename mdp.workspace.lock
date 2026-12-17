@@ -279,7 +279,7 @@
     "build/application-sets.toml": "ab021fb0ca11f109b2bfbd333106f6f922b5c6dfabf73ca33638efcd48b6a8c7",
     "libraries/rust/mdp/toolchain": "1e270a44ae60e20aad7616fbaeb0910562198efe5e8db33234b296d8bba11472",
     "tools/devkit/sdk/sources.lock.json": "c1ac4310a3b5f2fe351092e8321cb9f49a700d3325077b0af061cd364cd882e4",
-    "version.toml": "a82d5bb248d8a3bddc446be61283be7a2a40c4629dc577fa047c6f078e327c53",
+    "version.toml": "698b2edda643218ea2342f02a4d1d62b4a9363c12c1767f697a123f57d19b321",
     "workspace_config": "378c3858f052e18a4bcbbf1eb45b16a6946a9a2d2478077021443a4b30558466"
   },
   "projects": {
@@ -298,7 +298,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-binder": {
-      "content_sha256": "46666fb3e02b88b625007a1065ed478c54a96ca49cbe7a781b216b926f7345f4",
+      "content_sha256": "ea88c3a45a11396633cd8533824ed75b05d890cb499ba8e21cb621369cfb78c4",
       "resolution": {
         "Cargo.lock": "dbdfdf6a4e9a4ec11c9de0cd950add157bf2800ef5828e1f74975b676a5e69e5",
         "crates/binder_client/Cargo.lock": "e208b87f6e29a8c87faccf02842b5e141d18fa3e68273e08b700f78a002fc647",
@@ -311,8 +311,8 @@
         "crates/binder_protocol/Cargo.lock": "cd71207636c0c8e33f5f43f28ca0099b6c3c5dae7968009aca81157d15813609",
         "mdp.lock": "450020f1c9e2bf33e2ea341351073d399e0c447847220d4a6fb23c8301b1dfbc"
       },
-      "revision": "0c8dca055df114a994e0eac690680bd1d0838ee2",
-      "tracked_tree": "46666fb3e02b88b625007a1065ed478c54a96ca49cbe7a781b216b926f7345f4",
+      "revision": "3a51157d7b6fce809eaf8887a570df5a3c240f2f",
+      "tracked_tree": "ea88c3a45a11396633cd8533824ed75b05d890cb499ba8e21cb621369cfb78c4",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-calculator": {

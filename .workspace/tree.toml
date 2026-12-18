@@ -19079,3 +19079,11 @@ path = "core"
 hash = "a47a728aaff76853e0b18c0d3d76a641c93b0c2f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Update lock"
+
+[[entries]]
+date = "2026-12-18T10:39:02.823941228+09:00"
+snapshot = "44f5b3d2f2957b9293be8d05"
+path = "tools/mmake"
+hash = "9537343d66e5cf15a6229036d0888c520d37ba04"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Improve build progress reporting"

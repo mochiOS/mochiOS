@@ -19071,3 +19071,11 @@ path = "applications/binder"
 hash = "133d4e110c28a97e8d56b29034b3208eaf170605"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Animate app library opening"
+
+[[entries]]
+date = "2026-12-18T10:30:03.711850873+09:00"
+snapshot = "e91cf80175fbed8e4176651c"
+path = "core"
+hash = "a47a728aaff76853e0b18c0d3d76a641c93b0c2f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Update lock"

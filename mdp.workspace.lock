@@ -275,7 +275,7 @@
   "format": 1,
   "inputs": {
     ".cargo/config.toml": "670fa07f589939f6d6aa46bee787bd6fccd0cf96b679548037a8b707fe306c9e",
-    ".config": "f5d09521f22ef479cd30221141b8c81514774a67156b2fc3013cbae98986f8fa",
+    ".config": "c6193d9b661feb68db34c38b73a69248f197fffd0815b04db39e0d99828fbe71",
     "build/application-sets.toml": "ab021fb0ca11f109b2bfbd333106f6f922b5c6dfabf73ca33638efcd48b6a8c7",
     "libraries/rust/mdp/toolchain": "1e270a44ae60e20aad7616fbaeb0910562198efe5e8db33234b296d8bba11472",
     "tools/devkit/sdk/sources.lock.json": "c1ac4310a3b5f2fe351092e8321cb9f49a700d3325077b0af061cd364cd882e4",
@@ -311,9 +311,9 @@
         "crates/binder_protocol/Cargo.lock": "cd71207636c0c8e33f5f43f28ca0099b6c3c5dae7968009aca81157d15813609",
         "mdp.lock": "450020f1c9e2bf33e2ea341351073d399e0c447847220d4a6fb23c8301b1dfbc"
       },
-      "revision": "50a5f7ad4d93c78b0a626ac8d68568b2867bff95",
-      "tracked_tree": "9c4e34a9afb9b4f03e865fecb5f4adfffc17ec699ba3f954499d8b60f0ddf6ac",
-      "working_tree": "99c059e041d1acb62f245ab6a9bb9d132d4a69d9b3a95321dbc4fa01bfee79d0"
+      "revision": "133d4e110c28a97e8d56b29034b3208eaf170605",
+      "tracked_tree": "3f8fff04f2739c1455fb08fb41a83f46efab5ddb27734f638cb2276ab380ca87",
+      "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-calculator": {
       "content_sha256": "2ac2f93243839bd8b02c0fa4bd235b5f440a5f9c4927cc0b8f48831148bc223f",

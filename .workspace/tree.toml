@@ -19087,3 +19087,11 @@ path = "tools/mmake"
 hash = "9537343d66e5cf15a6229036d0888c520d37ba04"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Improve build progress reporting"
+
+[[entries]]
+date = "2026-12-18T10:54:51.619175503+09:00"
+snapshot = "955a5d81abc3e545cf54b8be"
+path = "tools/devkit"
+hash = "1ebc60cc470832c1fc71fa9dd77f5c840b541ddc"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record the DevKit lock ordering from the builder bootstrap"

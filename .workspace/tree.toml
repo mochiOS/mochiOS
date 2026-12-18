@@ -19055,3 +19055,11 @@ path = "mboot"
 hash = "e5de475a769d60d822648cb3eb50fff7097bd304"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Merge upstream Effect authentication with the EA transport probes"
+
+[[entries]]
+date = "2026-12-18T10:12:42.631959948+09:00"
+snapshot = "2cecdaf3de361abda741f286"
+path = "applications/binder"
+hash = "50a5f7ad4d93c78b0a626ac8d68568b2867bff95"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Persist launcher preferences separately from dock pins"

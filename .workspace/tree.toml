@@ -19135,3 +19135,11 @@ path = "mboot"
 hash = "4a913b71965669c9366f25614be3659500deb6d6"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Restrict protected block I/O to an IPM-authorized VM and six DMA pages"
+
+[[entries]]
+date = "2026-12-20T14:06:32.781252459+09:00"
+snapshot = "a350b96bbd074699a5c752c4"
+path = "ipm"
+hash = "dc5f982e587bd83a0b13972be1822e0bc340eddd"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Separate native test evidence from pending mDriver verification"

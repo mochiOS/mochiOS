@@ -6,6 +6,7 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 CONFIG_FILE="${ROOT_DIR}/.config"
 ENV_DEBUG_QEMU_KVM_SET=0
 ENV_DEBUG_QEMU_CPU_SET=0
+ENV_DEBUG_QEMU_AMD_IOMMU_OVERRIDE="${DEBUG_QEMU_AMD_IOMMU-}"
 ENV_DEBUG_QEMU_SMP_SET=0
 ENV_DEBUG_QEMU_GUI_SET=0
 ENV_DEBUG_QEMU_DEBUG_SET=0
@@ -31,6 +32,7 @@ if [[ -f "${CONFIG_FILE}" ]]; then
     source "${CONFIG_FILE}"
 fi
 if [[ "${ENV_DEBUG_QEMU_KVM_SET}" == "1" ]]; then DEBUG_QEMU_KVM="${ENV_DEBUG_QEMU_KVM}"; fi
+DEBUG_QEMU_AMD_IOMMU="${ENV_DEBUG_QEMU_AMD_IOMMU_OVERRIDE:-${DEBUG_QEMU_AMD_IOMMU:-n}}"
 if [[ "${ENV_DEBUG_QEMU_CPU_SET}" == "1" ]]; then DEBUG_QEMU_CPU="${ENV_DEBUG_QEMU_CPU}"; fi
 if [[ "${ENV_DEBUG_QEMU_SMP_SET}" == "1" ]]; then DEBUG_QEMU_SMP="${ENV_DEBUG_QEMU_SMP}"; fi
 if [[ "${ENV_DEBUG_QEMU_GUI_SET}" == "1" ]]; then DEBUG_QEMU_GUI="${ENV_DEBUG_QEMU_GUI}"; fi
@@ -243,6 +245,21 @@ case "${QEMU_GL_DISPLAY}" in
 esac
 
 need_cmd qemu-system-x86_64
+case "${QEMU_CPU%%,*}" in
+    amd64|x86_64) die "DEBUG_QEMU_CPU expects a CPU model, not an architecture. Use host with KVM or qemu64 with TCG." ;;
+esac
+case "$DEBUG_QEMU_AMD_IOMMU" in
+    y)
+        iommu_options=$(qemu-system-x86_64 -device amd-iommu,help 2>&1) ||
+            die "This QEMU does not support amd-iommu"
+        iommu_device=amd-iommu
+        if [[ "$iommu_options" == *dma-remap=* ]]; then
+            iommu_device+=,dma-remap=on
+        fi
+        ;;
+    n) ;;
+    *) die "DEBUG_QEMU_AMD_IOMMU must be y or n" ;;
+esac
 need_cmd dd
 need_cmd debugfs
 need_cmd grep
@@ -369,6 +386,11 @@ QEMU_ARGS=(
     -device "virtio-rng-pci,rng=rng0"
     -trace "enable=qemu_system_*request,file=${RUN_DIR}/qemu-trace.log"
 )
+
+if [[ "$DEBUG_QEMU_AMD_IOMMU" == y ]]; then
+    QEMU_ARGS+=(-device "$iommu_device")
+    echo "[run] guest IOMMU=$iommu_device"
+fi
 
 if [[ "${QEMU_SECURE_BOOT}" == "1" ]]; then
     QEMU_ARGS+=(-global "driver=cfi.pflash01,property=secure,value=on")

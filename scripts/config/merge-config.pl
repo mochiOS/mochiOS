@@ -140,7 +140,7 @@ sub validate_value {
         return;
     }
 
-    if ($key =~ /^(DEBUG_QEMU_GUI|DEBUG_QEMU_DEBUG|DEBUG_QEMU_KVM)$/) {
+    if ($key =~ /^(DEBUG_QEMU_GUI|DEBUG_QEMU_DEBUG|DEBUG_QEMU_KVM|DEBUG_QEMU_AMD_IOMMU)$/) {
         validate_bool($key, $value);
         return;
     }

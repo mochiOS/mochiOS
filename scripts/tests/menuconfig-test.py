@@ -70,7 +70,9 @@ int main(int argc, char **argv) {
         result = subprocess.run([str(self.binary), '--schema', str(ROOT / 'build/schema.conf'),
                                  '--config', str(self.directory / 'absent.config'), '--check'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('28 options validated', result.stdout)
+        schema = (ROOT / 'build/schema.conf').read_text().splitlines()
+        count = sum(line.startswith(('bool ', 'string ', 'choice ')) for line in schema)
+        self.assertIn(f'{count} options validated', result.stdout)
         self.assertFalse((self.directory / 'absent.config').exists())
 
     def test_all_options_have_help_and_consistent_defaults(self):
@@ -87,6 +89,8 @@ int main(int argc, char **argv) {
                 help_count += 1
                 self.assertGreater(len(words[1]), 30)
         self.assertEqual(help_count, len(options))
+        self.assertIn('DEBUG_QEMU_AMD_IOMMU', options)
+        self.assertEqual(defaults['DEBUG_QEMU_AMD_IOMMU'], 'n')
         self.assertIn('DRIVER_VIRTIO_NET', options)
         self.assertIn('DRIVER_VIRTIO_TOUCH', options)
         self.assertNotIn('ENABLE_KPTI', options)  # No consumer currently implements this switch.
@@ -105,7 +109,7 @@ int main(int argc, char **argv) {
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for key in ('APPLICATION_MAIL_BUILTIN', 'KERNEL_PERFORMANCE_INSTRUMENTATION',
-                        'DEBUG_QEMU_GPU_BACKEND', 'REQUIRE_UEFI_SECURE_BOOT'):
+                        'DEBUG_QEMU_GPU_BACKEND', 'DEBUG_QEMU_AMD_IOMMU', 'REQUIRE_UEFI_SECURE_BOOT'):
                 (root / 'input').write_text(key + '=maybe\n')
                 result = subprocess.run(['perl', str(ROOT / 'scripts/config/merge-config.pl'), '--default',
                                          str(ROOT / 'build/defaults.config'), '--in', str(root / 'input'),

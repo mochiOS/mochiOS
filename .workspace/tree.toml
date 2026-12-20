@@ -19183,3 +19183,11 @@ path = "applications/binder"
 hash = "2dcf523db9d455d45a6d8b316e7996ad46bd27e4"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Match control center buttons and editor outlines to the slider radius"
+
+[[entries]]
+date = "2026-12-20T18:07:19.404373978+09:00"
+snapshot = "1c8dcd42525aef523a1d599d"
+path = "mboot"
+hash = "64cf821735d300142b7d70ad0fd6a6275d31561b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record Cargo inputs for refreshed desktop installer"

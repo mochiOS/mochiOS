@@ -961,14 +961,14 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "a84025654b81ba6c08fd4fa0ade4ba882fdccc42",
-      "tracked_tree": "4caf6d5e0d465f2bed2ab734f01ce353f7941569d2037df61c6b06b22c204496",
-      "working_tree": "cbc55f2e1d53ae95a8dd6a539575a924d54d215890d038998e07737325434a98"
+      "revision": "2c3d45bc068abd75cd288a709c1402ad111ec728",
+      "tracked_tree": "787522f34fce28e78846935d556dc7d1faaa36121a729ccfb941bd4bcdb72286",
+      "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {
       "content_sha256": "5904439c496911a18c43b47aa32f8c8c40ca0fa3e148c2c1a5fba55df56064aa",
       "resolution": {
-        "Cargo.lock": "4771aeb418a9448c711e5dc6b06e17f2079165462dca289fb01e5948973f871c"
+        "Cargo.lock": "9eaa7be5f61c73f647e5aab42ef1734b8aad2f1e8f571410d423967af6f69f21"
       },
       "resolution_graph": {
         "Cargo.lock": "e921223b86e05c0aa7df6205e3b57472308cc0c6364dd0f6a470ada99c6db8b8"

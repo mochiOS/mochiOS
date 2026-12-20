@@ -19215,3 +19215,11 @@ path = "tools/devkit"
 hash = "a80b9cef1726ec9497f198c17ae25287c068e594"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record desktop SDK build resolution"
+
+[[entries]]
+date = "2026-12-20T19:26:06.375964777+09:00"
+snapshot = "fb9dd8630f9cfadf1cd088db"
+path = "mboot"
+hash = "69b52510c6bb5503dbfabc8d8f61c7f022efdb75"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Check that lost replies never repeat a protected handoff"

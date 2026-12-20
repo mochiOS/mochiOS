@@ -19191,3 +19191,11 @@ path = "mboot"
 hash = "64cf821735d300142b7d70ad0fd6a6275d31561b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record Cargo inputs for refreshed desktop installer"
+
+[[entries]]
+date = "2026-12-20T18:13:31.393786253+09:00"
+snapshot = "566abea52fca3f97fef29b31"
+path = "applications/binder"
+hash = "0a96bc3488d3c862845c782276fd9f216a697f65"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep Dock flush with display edges by default and retain optional floating behavior"

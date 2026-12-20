@@ -181,7 +181,7 @@
         "version_sha256": "b59355e4dba7c2767576402b2d24b1929480dea0e8f3bd1e9c28b57807052496"
       },
       "path": "applications/binder/out/mdp/app-binder.tar.mdp",
-      "sha256": "e991c5af15dd9a1f1a859b340551401bccd251ee3724e3fc97e66c339b1d78d9"
+      "sha256": "f0e0cbf88e98a561844ba9708f9476ab4010f8965f37664de2469fde62ac203c"
     },
     {
       "package": {
@@ -426,18 +426,6 @@
       },
       "path": "boot/out/mdp/boot-hardware.tar.mdp",
       "sha256": "e44c1b70d17440c9829806d01c3a2efd490ee1f26dc8650f4c3eca727bf9a37d"
-    },
-    {
-      "package": {
-        "abi": "mochios-1",
-        "name": "mboot",
-        "profile_sha256": "3d3a6ba199757acfcb258f36b85d710b4bbbb1f3bdd7857ba9c3306297b53e0a",
-        "target": "x86_64-mochios",
-        "version": "0.1.0",
-        "version_sha256": "b59355e4dba7c2767576402b2d24b1929480dea0e8f3bd1e9c28b57807052496"
-      },
-      "path": "mboot/out/mdp/mboot.tar.mdp",
-      "sha256": "bc02bf242448a706eb08906cf6678ccbc9d4ba6af727a0dc72d26ac7de166389"
     },
     {
       "package": {

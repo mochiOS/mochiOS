@@ -19231,3 +19231,11 @@ path = "mboot"
 hash = "92b06ea90942174981eb1a337e91b12934e7f92a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record KVM device I/O test dependency resolution"
+
+[[entries]]
+date = "2026-12-20T20:02:29.948397536+09:00"
+snapshot = "3f80bf1952f51fa877f003a7"
+path = "mboot"
+hash = "abbbe6bc5492a7851ff372727bf734a0ead1f441"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Wake IPM on delivery, retain stop causes and authenticate boot modules"

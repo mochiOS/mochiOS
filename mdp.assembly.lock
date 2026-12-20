@@ -181,7 +181,7 @@
         "version_sha256": "b59355e4dba7c2767576402b2d24b1929480dea0e8f3bd1e9c28b57807052496"
       },
       "path": "applications/binder/out/mdp/app-binder.tar.mdp",
-      "sha256": "5f24cf636ad676d9a1757630f722980754a041bbe2ca74775a8e46b62dbdc77b"
+      "sha256": "7f1fd9bca86b8739936dca5f4af3bffb90ed57ed2b94283eef7e118c081f15b5"
     },
     {
       "package": {
@@ -363,7 +363,7 @@
         "version_sha256": "b59355e4dba7c2767576402b2d24b1929480dea0e8f3bd1e9c28b57807052496"
       },
       "path": "applications/terra/out/mdp/app-terra.tar.mdp",
-      "sha256": "1d69907453c2f719664f6ba22bf02249ba64708d5323e967c9737c6169c24580"
+      "sha256": "ad0fe5f3c9e98cc2a86cb7978b717ebb901976087fdd92fc0b1b574cbf3223ef"
     },
     {
       "package": {

@@ -36,7 +36,7 @@ class VM:
         subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "raw", "-b", str(image), str(directory / "disk.qcow2")], check=True)
         shutil.copyfile(variables, directory / "vars.fd")
         arguments = [
-            "-machine", "q35,accel=kvm,smm=on", "-m", "1G", "-smp", "2", "-cpu", "host",
+            "-machine", "q35,accel=kvm,smm=on", "-m", "2G", "-smp", "2", "-cpu", "host",
             "-rtc", "base=utc,clock=host", "-no-reboot", "-no-shutdown",
             "-boot", "order=c,menu=off,strict=on",
             "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
@@ -54,7 +54,7 @@ class VM:
         ]
         if display == "egl-headless":
             arguments += ["-vnc", "unix:" + str(directory / "vnc.sock")]
-        self.details = {"arguments": arguments, "cpus": 2, "memory_mib": 1024, "graphics": "virgl", "display": display, "stages": {}}
+        self.details = {"arguments": arguments, "cpus": 2, "memory_mib": 2048, "graphics": "virgl", "display": display, "stages": {}}
         self.details["firmware_sha256"] = {str(code): digest(code), str(variables): digest(variables)}
         self.log = (directory / "qemu.log").open("wb")
         self.process = subprocess.Popen(["qemu-system-x86_64", *arguments], cwd=directory, stdout=self.log, stderr=subprocess.STDOUT)

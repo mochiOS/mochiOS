@@ -370,7 +370,7 @@ if [[ "${QEMU_SECURE_BOOT}" == "1" ]]; then QEMU_MACHINE+=",smm=on"; fi
 
 QEMU_ARGS=(
     -machine "${QEMU_MACHINE}"
-    -m 1G
+    -m 2G
     -smp "${QEMU_SMP}"
     -cpu "${QEMU_CPU}"
     -rtc base=utc,clock=host

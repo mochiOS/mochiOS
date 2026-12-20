@@ -19263,3 +19263,11 @@ path = "mboot"
 hash = "76187b2089b518777b3ff6a90e6905845250e05f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Require PCI quarantine before protected dispatch and keep firmware DMA disabled"
+
+[[entries]]
+date = "2026-12-20T21:16:34.344174395+09:00"
+snapshot = "74bd4396437b509337e32d2b"
+path = "mboot"
+hash = "3669838317776e6d763795d54527e0f804353ace"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Test System alongside isolated Linux on AMD-V and refresh Realtek firmware"

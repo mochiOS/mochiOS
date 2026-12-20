@@ -19127,3 +19127,11 @@ path = "mboot"
 hash = "d29889f778fa2a844b1b83fa59d99bfe22d6b7cd"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Gate protected guest startup on the dedicated IPM domain"
+
+[[entries]]
+date = "2026-12-20T13:19:46.584271412+09:00"
+snapshot = "f2f5e71a74bdd7b8c9ac9adc"
+path = "mboot"
+hash = "4a913b71965669c9366f25614be3659500deb6d6"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Restrict protected block I/O to an IPM-authorized VM and six DMA pages"

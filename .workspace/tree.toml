@@ -19223,3 +19223,11 @@ path = "mboot"
 hash = "69b52510c6bb5503dbfabc8d8f61c7f022efdb75"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Check that lost replies never repeat a protected handoff"
+
+[[entries]]
+date = "2026-12-20T19:29:04.789632587+09:00"
+snapshot = "c5bcf36c2d8f5955f917bcaa"
+path = "mboot"
+hash = "92b06ea90942174981eb1a337e91b12934e7f92a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record KVM device I/O test dependency resolution"

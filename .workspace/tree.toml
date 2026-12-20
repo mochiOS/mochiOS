@@ -19159,3 +19159,11 @@ path = "user"
 hash = "d2316019ba43bda90263d70a33d8ca22d21eb714"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record dependency locks from the verified desktop workspace build"
+
+[[entries]]
+date = "2026-12-20T17:38:49.567884776+09:00"
+snapshot = "f7de327f11740897ce524ca0"
+path = "mboot"
+hash = "5f2889bda00b2a89beafe5bd81a3bf66c403bfe1"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Fit the full desktop installer payload on Intel boot media"

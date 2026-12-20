@@ -433,12 +433,31 @@ if [[ "${QEMU_TOUCH}" == "y" ]]; then
     QEMU_ARGS+=(-device "virtio-multitouch-pci,disable-legacy=on")
 fi
 
-if [[ "${ENABLE_XHCI}" == "1" ]]; then
-    QEMU_ARGS+=(
-        -device "qemu-xhci,id=xhci"
-        -device "usb-tablet,bus=xhci.0"
-    )
+# A USB tablet selects absolute coordinates in QEMU, which releases the
+# host pointer. Keep it for automated input and explicit tablet sessions.
+pointer_mode=${QEMU_POINTER:-auto}
+if [[ $pointer_mode == auto ]]; then
+    if [[ ${DEBUG_QEMU_GUI:-y} == y && ${NOGUI:-0} != 1 && ${DRIVER_I8042:-n} == y && $QEMU_TOUCH != y ]]; then
+        pointer_mode=relative
+    elif [[ $ENABLE_XHCI == 1 ]]; then
+        pointer_mode=tablet
+    else
+        pointer_mode=relative
+    fi
 fi
+if [[ $ENABLE_XHCI == 1 ]]; then
+    QEMU_ARGS+=(-device "qemu-xhci,id=xhci")
+fi
+case "$pointer_mode" in
+    relative)
+        [[ ${DRIVER_I8042:-n} == y || ${QEMU_POINTER:-auto} == auto ]] || die "Relative mouse requires DRIVER_I8042=y"
+        ;;
+    tablet)
+        [[ $ENABLE_XHCI == 1 ]] || die "USB tablet requires DRIVER_XHCI=y"
+        QEMU_ARGS+=(-device "usb-tablet,bus=xhci.0")
+        ;;
+    *) die "QEMU_POINTER must be auto, relative or tablet" ;;
+esac
 
 if [[ "${DEBUG_QEMU_GUI:-y}" != "y" || "${NOGUI:-0}" == "1" ]]; then
     GUI_MODE=0
@@ -468,12 +487,12 @@ elif [[ "${QEMU_VIRTIO_GPU_ENABLED}" == "y" && "${QEMU_GPU_BACKEND}" == "virgl" 
         QEMU_GL_DISPLAY="gtk"
     fi
     case "${QEMU_GL_DISPLAY}" in
-        gtk) QEMU_ARGS+=(-display gtk,gl=on,window-close=off -monitor none) ;;
+        gtk) QEMU_ARGS+=(-display gtk,gl=on,show-cursor=off,window-close=off -monitor none) ;;
         sdl) QEMU_ARGS+=(-display sdl,gl=on,window-close=off -monitor none) ;;
         egl-headless) die "QEMU_GL_DISPLAY=egl-headless cannot provide a GUI window; use sdl or gtk" ;;
     esac
 else
-    QEMU_ARGS+=(-display gtk,window-close=off -monitor none)
+    QEMU_ARGS+=(-display gtk,show-cursor=off,window-close=off -monitor none)
 fi
 
 if [[ "${DEBUG_QEMU_DEBUG:-n}" == "y" || "${DEBUG:-0}" != "0" ]]; then
@@ -688,7 +707,7 @@ start_tls_bad_cv_server() {
 }
 
 start_qemu() {
-    echo "[run] qemu accelerator=${QEMU_ACCEL} cpu=${QEMU_CPU} gpu=${QEMU_GPU_BACKEND} gl-display=${QEMU_GL_DISPLAY} network=${QEMU_NETWORK} mac=${QEMU_NETWORK_MAC}"
+    echo "[run] qemu pointer=${pointer_mode} accelerator=${QEMU_ACCEL} cpu=${QEMU_CPU} gpu=${QEMU_GPU_BACKEND} gl-display=${QEMU_GL_DISPLAY} network=${QEMU_NETWORK} mac=${QEMU_NETWORK_MAC}"
 
     qemu-system-x86_64 "${QEMU_ARGS[@]}" > >(tee -a "${SERIAL_LOG}") 2>&1 &
 

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 700" width="1040" height="700" role="img">
+  <title>mochiOS デスクトップの責務と通信</title>
+  <desc>シェルとアプリは各プロセス内のAppCoreを通してWorkspaceに接続。ユーザー設定はアプリデータを介して保存する。</desc>
+  <style>text{font-family:"Segoe UI","Yu Gothic UI",sans-serif;fill:#14273a;font-size:16px}.head{font-size:23px;font-weight:700}.name{font-size:18px;font-weight:700}.note{font-size:14px;fill:#42586d}</style>
+  <rect width="1040" height="700" fill="#ffffff" />
+  <text x="32" y="42" class="head">mochiOS   /   デスクトップの構成</text>
+  <text x="32" y="69" class="note">上から下へ操作要求を追う。結果と描画用のデータは呼び出し元へ戻る。</text>
+  <rect x="32" y="96" width="300" height="76" rx="9" fill="#f7f3e9" stroke="#abc0d2" />
+  <text x="48" y="124" class="name">OS の標準配置</text>
+  <text x="48" y="150" class="note">/system/control-center.conf</text>
+  <rect x="368" y="96" width="300" height="76" rx="9" fill="#f7f3e9" stroke="#abc0d2" />
+  <text x="384" y="124" class="name">Settings.app</text>
+  <text x="384" y="150" class="note">標準項目の宣言・設定画面</text>
+  <rect x="704" y="96" width="304" height="76" rx="9" fill="#f7f3e9" stroke="#abc0d2" />
+  <text x="720" y="124" class="name">アプリの manifest.toml</text>
+  <text x="720" y="150" class="note">項目 ID・操作・更新方法</text>
+  <path d="M182 172 V212 m-5 -6 l5 6 5 -6" fill="none" stroke="#466889" stroke-width="2" />
+  <path d="M518 172 V212 m-5 -6 l5 6 5 -6" fill="none" stroke="#466889" stroke-width="2" />
+  <path d="M856 172 V212 m-5 -6 l5 6 5 -6" fill="none" stroke="#466889" stroke-width="2" />
+  <rect x="32" y="212" width="636" height="76" rx="9" fill="#edf3fa" stroke="#abc0d2" />
+  <text x="48" y="240" class="name">Binder.app   /   ViewKit + AppCore</text>
+  <text x="48" y="266" class="note">登録の取得、配置、描画、入力、詳細表示、編集</text>
+  <rect x="704" y="212" width="304" height="76" rx="9" fill="#edf3fa" stroke="#abc0d2" />
+  <text x="720" y="240" class="name">プロバイダー   /   AppCore</text>
+  <text x="720" y="266" class="note">カードの作成・再発行</text>
+  <path d="M182 288 V364 m-5 -6 l5 6 5 -6" fill="none" stroke="#466889" stroke-width="2" />
+  <path d="M518 288 V364 m-5 -6 l5 6 5 -6" fill="none" stroke="#466889" stroke-width="2" />
+  <path d="M856 288 V364 m-5 -6 l5 6 5 -6" fill="none" stroke="#466889" stroke-width="2" />
+  <text x="193" y="330" class="note">設定の読書き</text>
+  <text x="530" y="330" class="note">更新要求</text>
+  <text x="868" y="330" class="note">カード発行</text>
+  <rect x="32" y="364" width="300" height="76" rx="9" fill="#e0f3ee" stroke="#abc0d2" />
+  <text x="48" y="392" class="name">ApplicationData</text>
+  <text x="48" y="418" class="note">アカウント別の Binder 設定</text>
+  <rect x="368" y="364" width="640" height="76" rx="9" fill="#e0f3ee" stroke="#abc0d2" />
+  <text x="384" y="392" class="name">Workspace サービス</text>
+  <text x="384" y="418" class="note">送信元と権限の検査、宣言の照合、プロバイダー起動、カード保持</text>
+  <path d="M182 440 V480 m-5 -6 l5 6 5 -6" fill="none" stroke="#466889" stroke-width="2" />
+  <path d="M688 440 V480 m-5 -6 l5 6 5 -6" fill="none" stroke="#466889" stroke-width="2" />
+  <rect x="32" y="480" width="976" height="76" rx="9" fill="#e0f3ee" stroke="#abc0d2" />
+  <text x="48" y="508" class="name">ユーザーランドの基盤</text>
+  <text x="48" y="534" class="note">サービス管理、ファイルシステム、プロセス起動、ドライバー、コンポジター</text>
+  <path d="M520 556 V595 m-5 -6 l5 6 5 -6" fill="none" stroke="#466889" stroke-width="2" />
+  <rect x="32" y="595" width="976" height="76" rx="9" fill="#e9eaf0" stroke="#abc0d2" />
+  <text x="48" y="623" class="name">mnu   /   カーネル</text>
+  <text x="48" y="649" class="note">プロセス、仮想メモリ、IPC、Capability、割り込み。起動時は MBOOT から制御を受け取る。</text>
+</svg>

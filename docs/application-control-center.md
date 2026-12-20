@@ -47,9 +47,29 @@ ControlCenterItem::register("org.example.app", "status")
 Cards are declarative and limited to four compact rows. Binder renders them with
 standard ViewKit components; application code is never loaded into the shell.
 
-The Control Center's Edit button opens a normal, foreground desktop window. Users
-can hide or restore registered and built-in items, move them with the arrow buttons,
-or drag one row onto another row to reorder it. Each change is saved immediately in
-the signed-in user's configuration directory. Removing an application removes its
-items from the panel and the next editor launch cleans its stale preferences without
-discarding the relative order of remaining items.
+## Background refresh
+
+Add `refresh = "background"` to a `show-card` declaration to request a fresh
+snapshot when the user opens the card. Handle `ControlCenterItem::requested_card()`
+before creating a window. Check the local item ID, publish the requested card
+and exit. A request only identifies the data to read. It conveys no permission
+to change settings. The [example provider](../applications/test.app/src/main.rs)
+and its [manifest](../applications/test.app/manifest.toml) implement this flow.
+
+Without this opt-in, the original card action continues to use the running
+provider's snapshot or launch the application when no snapshot exists.
+The registry survives a provider exit through the installed manifest.
+Snapshots live in the workspace service or the current Linux preview session.
+They are not durable user preferences.
+
+## Placement
+
+Use Edit, a secondary click or a long press to edit in the panel. Drag candidates
+from the side list. Drag a tile to move it, drag its lower corner to resize, or
+use the minus control to remove it. During keyboard editing, Tab and Shift+Tab
+move selection, arrows move the tile, Shift+arrows resize, Delete removes and
+Enter adds a selected candidate. A conflicting drop leaves other tiles in place.
+Restore defaults removes the grid override. Status bar pinning is independent.
+
+See [architecture and configuration](development/desktop-architecture.md) for
+the on-disk format, trust boundaries and verification paths.

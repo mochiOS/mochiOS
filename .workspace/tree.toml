@@ -19255,3 +19255,11 @@ path = "mboot"
 hash = "3d0b2fb640292434033c620d9a5dc0cf7ca0027a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Boot System with IPM and keep device dispatch disabled during adapter migration"
+
+[[entries]]
+date = "2026-12-20T20:54:06.602070037+09:00"
+snapshot = "6431fe2ee7c811ac474b2294"
+path = "mboot"
+hash = "76187b2089b518777b3ff6a90e6905845250e05f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Require PCI quarantine before protected dispatch and keep firmware DMA disabled"

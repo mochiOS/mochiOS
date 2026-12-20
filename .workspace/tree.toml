@@ -19151,3 +19151,11 @@ path = "ipm"
 hash = "77376df0bdf156fd7e4ebb29b762079a168c82e3"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record protected sector readback through Linux mDriver"
+
+[[entries]]
+date = "2026-12-20T17:06:17.992854466+09:00"
+snapshot = "b5adbd6292c8e056092fe170"
+path = "user"
+hash = "d2316019ba43bda90263d70a33d8ca22d21eb714"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record dependency locks from the verified desktop workspace build"

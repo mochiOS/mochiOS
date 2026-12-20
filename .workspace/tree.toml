@@ -19199,3 +19199,11 @@ path = "applications/binder"
 hash = "0a96bc3488d3c862845c782276fd9f216a697f65"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep Dock flush with display edges by default and retain optional floating behavior"
+
+[[entries]]
+date = "2026-12-20T18:37:42.057170700+09:00"
+snapshot = "785009a3508cbbe6db5ebf75"
+path = "applications/viewer"
+hash = "d7e1d007195bacdee646fc6537fa16b9ee75f337"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Track shared appearance SDK with Dock visibility preference"

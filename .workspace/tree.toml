@@ -19143,3 +19143,11 @@ path = "ipm"
 hash = "dc5f982e587bd83a0b13972be1822e0bc340eddd"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Separate native test evidence from pending mDriver verification"
+
+[[entries]]
+date = "2026-12-20T15:49:52.342765507+09:00"
+snapshot = "48f5bb3ced238bba6457c4ea"
+path = "ipm"
+hash = "77376df0bdf156fd7e4ebb29b762079a168c82e3"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record protected sector readback through Linux mDriver"

@@ -433,13 +433,10 @@ if [[ "${QEMU_TOUCH}" == "y" ]]; then
     QEMU_ARGS+=(-device "virtio-multitouch-pci,disable-legacy=on")
 fi
 
-# A USB tablet selects absolute coordinates in QEMU, which releases the
-# host pointer. Keep it for automated input and explicit tablet sessions.
+# Prefer absolute USB input when xHCI is available. Relative input is opt-in on these machines.
 pointer_mode=${QEMU_POINTER:-auto}
 if [[ $pointer_mode == auto ]]; then
-    if [[ ${DEBUG_QEMU_GUI:-y} == y && ${NOGUI:-0} != 1 && ${DRIVER_I8042:-n} == y && $QEMU_TOUCH != y ]]; then
-        pointer_mode=relative
-    elif [[ $ENABLE_XHCI == 1 ]]; then
+    if [[ $ENABLE_XHCI == 1 ]]; then
         pointer_mode=tablet
     else
         pointer_mode=relative

@@ -19239,3 +19239,11 @@ path = "mboot"
 hash = "abbbe6bc5492a7851ff372727bf734a0ead1f441"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Wake IPM on delivery, retain stop causes and authenticate boot modules"
+
+[[entries]]
+date = "2026-12-20T20:35:44.189917873+09:00"
+snapshot = "8bfa34a53ee0b19d2db25d8e"
+path = "mboot"
+hash = "fd09fda8305d88335d95884496ff6bb75da5ed8b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reject extra channels to Linux mDriver and the protected block adapter"

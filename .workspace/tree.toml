@@ -19167,3 +19167,11 @@ path = "mboot"
 hash = "5f2889bda00b2a89beafe5bd81a3bf66c403bfe1"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Fit the full desktop installer payload on Intel boot media"
+
+[[entries]]
+date = "2026-12-20T17:41:05.431980066+09:00"
+snapshot = "c82ed02c3ce0a42a098e5727"
+path = "applications/binder"
+hash = "f82672322afecf4d0e836c3caf52d9a4cf53af69"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Center control center captions by visible glyph bounds"

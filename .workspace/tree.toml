@@ -19247,3 +19247,11 @@ path = "mboot"
 hash = "fd09fda8305d88335d95884496ff6bb75da5ed8b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reject extra channels to Linux mDriver and the protected block adapter"
+
+[[entries]]
+date = "2026-12-20T20:49:16.399276730+09:00"
+snapshot = "9c7cca6d246e574523772c67"
+path = "mboot"
+hash = "3d0b2fb640292434033c620d9a5dc0cf7ca0027a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Boot System with IPM and keep device dispatch disabled during adapter migration"

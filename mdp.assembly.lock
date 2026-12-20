@@ -430,6 +430,18 @@
     {
       "package": {
         "abi": "mochios-1",
+        "name": "mboot",
+        "profile_sha256": "3d3a6ba199757acfcb258f36b85d710b4bbbb1f3bdd7857ba9c3306297b53e0a",
+        "target": "x86_64-mochios",
+        "version": "0.1.0",
+        "version_sha256": "b59355e4dba7c2767576402b2d24b1929480dea0e8f3bd1e9c28b57807052496"
+      },
+      "path": "mboot/out/mdp/mboot.tar.mdp",
+      "sha256": "731a639c41ca2c305c7349bd60e1c5ddd301e371a452b879d6e615797369c875"
+    },
+    {
+      "package": {
+        "abi": "mochios-1",
         "name": "std-demo",
         "profile_sha256": "3d3a6ba199757acfcb258f36b85d710b4bbbb1f3bdd7857ba9c3306297b53e0a",
         "target": "x86_64-mochios",

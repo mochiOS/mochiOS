@@ -19103,3 +19103,11 @@ path = "tools/devkit"
 hash = "33b8a2e5ccd14f6796ac1b2c42b92f500b368567"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "update lockfiles"
+
+[[entries]]
+date = "2026-12-20T12:23:11.304847381+09:00"
+snapshot = "72831127d3e0b4e5bd4f8eff"
+path = "mboot"
+hash = "a4d474fa72dbed152b9f8bf75215c0b40f498706"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Validate memory projections and enforce ancestor cutoff before mapping handoff"

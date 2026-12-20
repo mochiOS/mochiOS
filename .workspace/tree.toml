@@ -19207,3 +19207,11 @@ path = "applications/viewer"
 hash = "d7e1d007195bacdee646fc6537fa16b9ee75f337"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Track shared appearance SDK with Dock visibility preference"
+
+[[entries]]
+date = "2026-12-20T19:20:01.048765364+09:00"
+snapshot = "1e7229683ec89285e445b161"
+path = "tools/devkit"
+hash = "a80b9cef1726ec9497f198c17ae25287c068e594"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record desktop SDK build resolution"

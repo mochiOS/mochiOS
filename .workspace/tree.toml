@@ -19111,3 +19111,11 @@ path = "mboot"
 hash = "a4d474fa72dbed152b9f8bf75215c0b40f498706"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Validate memory projections and enforce ancestor cutoff before mapping handoff"
+
+[[entries]]
+date = "2026-12-20T12:29:55.964394940+09:00"
+snapshot = "dfd74f287c75e642bd18d3fe"
+path = "mboot"
+hash = "6d4549cfca3fae840f27a35a698362c9414025e7"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Track issued mapping ranges through cutoff and restore only after full range checks"

@@ -19095,3 +19095,11 @@ path = "tools/devkit"
 hash = "1ebc60cc470832c1fc71fa9dd77f5c840b541ddc"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record the DevKit lock ordering from the builder bootstrap"
+
+[[entries]]
+date = "2026-12-20T12:03:38.417940408+09:00"
+snapshot = "529159f55c533ba4b120df45"
+path = "tools/devkit"
+hash = "33b8a2e5ccd14f6796ac1b2c42b92f500b368567"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "update lockfiles"

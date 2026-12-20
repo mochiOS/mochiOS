@@ -18,6 +18,16 @@
 | アプリ共通の契約を変える | [AppCore](../../tools/devkit/crates/appcore/src/control_center.rs) | 公開型、入力検査、カード発行、操作要求。呼び出したアプリの権限で動く |
 | プロセス間の操作を変える | [workspace-protocol](../../user/crates/workspace-protocol/src/lib.rs)、[クライアント](../../user/crates/platform/src/workspace.rs)、[Workspaceサービス](../../services/workspace/src/main.rs) | 要求形式、通信相手の検証、送信元権限、起動、スナップショット |
 
+## Dock の表示
+
+「設定 → 外観 → デスクトップ → Dockを常に表示」で切り替える。
+既定はオン。画面の左右と下端に接し、角丸は付けない。最大化したウインドウは Dock の上まで広がる。
+オフにすると従来の余白と角丸に戻り、ウインドウと重なったときに隠れる。画面下端にポインタを移すと再表示する。
+
+Settings は外観設定の `dock_always_visible` を保存する。OS では `/var/config/appearance/settings.conf`、
+Linux プレビューでは `$MOCHIOS_PREVIEW_CONFIG_ROOT/appearance/settings.conf` を使用する。
+項目のない既存環境でもオンになる。アプリのピン留めや並び順はこの設定から独立している。
+
 ## 配置ファイルの読み方
 
 ```ini

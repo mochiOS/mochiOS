@@ -19279,3 +19279,11 @@ path = "tools/devkit"
 hash = "f3373a4233e940455c4230e9cefa2db200facb2d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Resolve latest compatible SDK releases and update Rust SDK inputs"
+
+[[entries]]
+date = "2026-12-21T15:34:32.252479035+09:00"
+snapshot = "cf1ce080274e1bdfea98f741"
+path = "mboot"
+hash = "a24a1c1a8b630e336b37ea68c444c9bceaa276f4"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Deliver queued status notices when the bound monitor enters mailbox wait"

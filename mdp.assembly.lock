@@ -350,7 +350,7 @@
         "version_sha256": "b59355e4dba7c2767576402b2d24b1929480dea0e8f3bd1e9c28b57807052496"
       },
       "path": "applications/terminal/out/mdp/app-terminal.tar.mdp",
-      "sha256": "6ace62e943587919e8245bd32372c1da15830f49f0a5a266b4e01b080706235a"
+      "sha256": "3b960d1a43aff9d5a596e8e6b8857c83e63b6390ef169850573f9b64f04be9f5"
     },
     {
       "package": {

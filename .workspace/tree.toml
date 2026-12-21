@@ -19335,3 +19335,11 @@ path = "tools/devkit"
 hash = "06d201912a4fd92ffd25f0eaffe5b4cd1aeb2200"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record dependency order from the desktop image build"
+
+[[entries]]
+date = "2026-12-21T18:58:12.785123934+09:00"
+snapshot = "92b814c4090569193a3a3415"
+path = "tools/devkit"
+hash = "fa4db1f5ca292f36c856f9b894d6e99d239a7138"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record dependency order from the desktop image build"

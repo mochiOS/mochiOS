@@ -706,15 +706,15 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mboot": {
-      "content_sha256": "745055a2a5bfd3b25ed30a558198af9e524b1fdea95e9d08c106642167d81318",
+      "content_sha256": "6eaff2eff5f3fb3f975da559288b57931d748def7040cc8415c970e0c21d00e3",
       "resolution": {
-        "Cargo.lock": "72260921547093a8806c6b85edd9ee0b162ddb2e21195f59dde6d76e3735f81e"
+        "Cargo.lock": "5b9168b152287859fe870866749ffd0b29ceda0baf50cc6ccbece898072eee29"
       },
       "resolution_graph": {
         "Cargo.lock": "ba7fd80164d9033f4d6944a2085b63d90792a451d13dba7e338d1e49a17d7ce3"
       },
-      "revision": "9d2f4f62b8f1cf6a5e6af7756f6b791f79e8a632",
-      "tracked_tree": "745055a2a5bfd3b25ed30a558198af9e524b1fdea95e9d08c106642167d81318",
+      "revision": "cdce7f17e7ca8692d0257befe864050d678806d4",
+      "tracked_tree": "6eaff2eff5f3fb3f975da559288b57931d748def7040cc8415c970e0c21d00e3",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mdev": {

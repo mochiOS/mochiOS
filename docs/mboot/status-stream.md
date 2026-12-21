@@ -57,6 +57,9 @@ HV_CPUS=1 mboot/scripts/test-ea-status.sh latency
 | --- | --- |
 | local | 同じ System 内で通常の判定処理と返信のデコードを毎回実行 |
 | local matched | local に返信の一致確認を適用 |
+| stream send | 先頭の要求の準備開始から、開始通知の送信後に System が復帰するまで |
+| stream wait | System の復帰から先頭の返信の検査完了まで |
+| stream first | 上記 2 区間の合計。接続済みの状態で 128 件ごとに測る最初の 1 件 |
 | stream active | 1 件ずつ応答を待つ。開始通知と先頭の 1 件を除く 127 件 |
 | stream inclusive | 開始通知を含む 128 件。接続時のページ設定は含まない |
 | stream width 2 / 8 | 2 件または 8 件ずつ送受信し、最初の組を除く。並列処理時の平均コスト |

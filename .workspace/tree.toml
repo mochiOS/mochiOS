@@ -19303,3 +19303,11 @@ path = "applications/terminal"
 hash = "021fedc0fd4f842f8bb82a6e64c2312b97011c62"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Poll terminal sessions once per frame and reuse the text run buffer"
+
+[[entries]]
+date = "2026-12-21T17:14:27.328329961+09:00"
+snapshot = "c9ceb56af7b5a24b2dfcb5b7"
+path = "applications/terminal"
+hash = "b865d06685dd4e5294ea0973ffde5108eab15a12"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record Terminal dependency order from the mochiOS image build"

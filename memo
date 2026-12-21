@@ -1,3 +1,5 @@
 secure-ui.service prompt wo kyoutuuka suru
 
 mmake失敗時に警告とコマンド全文を出力しているの直す
+
+メモリ足りないときにアプリが固まるのを直す

@@ -19287,3 +19287,11 @@ path = "mboot"
 hash = "a24a1c1a8b630e336b37ea68c444c9bceaa276f4"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Deliver queued status notices when the bound monitor enters mailbox wait"
+
+[[entries]]
+date = "2026-12-21T15:52:36.429052649+09:00"
+snapshot = "28e60cab1ca890eaf4000feb"
+path = "mboot"
+hash = "ef509bc76046be270d2f33f0054bc1bb38e44e08"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Check single-query timings and retain the stream yield limit"

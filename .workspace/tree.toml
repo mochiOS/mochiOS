@@ -19327,3 +19327,11 @@ path = "applications/terminal"
 hash = "d032565ce7e3e0db28dff9290caca2c3ce48a8da"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record Terminal dependency order from the mochiOS image build"
+
+[[entries]]
+date = "2026-12-21T17:51:55.713013248+09:00"
+snapshot = "a311f570fb4104fb3585ca9f"
+path = "tools/devkit"
+hash = "06d201912a4fd92ffd25f0eaffe5b4cd1aeb2200"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record dependency order from the desktop image build"

@@ -19319,3 +19319,11 @@ path = "applications/terminal"
 hash = "7c557a226aac5873ddb6341698aa512ce5a5ce2c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Collect shell output after input without repeating child status checks"
+
+[[entries]]
+date = "2026-12-21T17:17:35.551330535+09:00"
+snapshot = "a89b22a4f79a1d929554b889"
+path = "applications/terminal"
+hash = "d032565ce7e3e0db28dff9290caca2c3ce48a8da"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record Terminal dependency order from the mochiOS image build"

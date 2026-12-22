@@ -19383,3 +19383,11 @@ path = "user"
 hash = "951238dc62cfa2f947169ae479316635f4dcce71"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Avoid duplicate descriptor and static image copies during spawn"
+
+[[entries]]
+date = "2026-12-22T18:40:56.061811581+09:00"
+snapshot = "c2fbd76df5b37b116472f5e4"
+path = "user"
+hash = "dbba5da1cce913013df6e0ab90295049bf30549c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Install spawn signal defaults directly from runtime values"

@@ -19359,3 +19359,11 @@ path = "tools/devkit"
 hash = "9bfa5bc46ed21edb1983c3d6bd026e8a5ea0d2d9"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record dependency order from the desktop image build"
+
+[[entries]]
+date = "2026-12-22T09:42:01.669190434+09:00"
+snapshot = "2e5547993e2457759ad9c14b"
+path = "services"
+hash = "93efe3b0ccc52aed4617784abaf5aa6cc496f7ef"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Exercise idle CPU selection, affinity and handoff exclusions"

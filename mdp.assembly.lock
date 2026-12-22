@@ -35,7 +35,7 @@
         "version_sha256": "b59355e4dba7c2767576402b2d24b1929480dea0e8f3bd1e9c28b57807052496"
       },
       "path": "core/out/mdp/kernel.tar.mdp",
-      "sha256": "d1836d06ce6c61935843ceb4a21d7b43c68e5b6be1859eea2fc9a55685350883"
+      "sha256": "c25007d493a9c62a0f54cddfb0817a0690d9bf5def3328768380a1cd7f654ef1"
     },
     {
       "package": {
@@ -47,7 +47,7 @@
         "version_sha256": "b59355e4dba7c2767576402b2d24b1929480dea0e8f3bd1e9c28b57807052496"
       },
       "path": "boot/out/mdp/boot.tar.mdp",
-      "sha256": "d948cbe9b521ac4d9bc2c69e49da8e0e4086cdc73dcadcc655b6f5715a1086ea"
+      "sha256": "5309b2ac8d4006b2d10778550271aa5d816ff5c69adfc21be6bed21bb8a67a8d"
     },
     {
       "package": {
@@ -83,7 +83,7 @@
         "version_sha256": "b59355e4dba7c2767576402b2d24b1929480dea0e8f3bd1e9c28b57807052496"
       },
       "path": "services/out/mdp/services.tar.mdp",
-      "sha256": "1ebf2ddf6e36a346f9b9baebe0d528477f2738f59d3226242cd6ff079e850d6a"
+      "sha256": "0fced6accce57b7911b60cd329b76edd1c032aedda7ce1214a0f58321789b5d5"
     },
     {
       "package": {

@@ -19375,3 +19375,11 @@ path = "user"
 hash = "e3c74541c5e16e6d7482ff9b81ed7743a9c315b9"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record dependency order from the desktop image build"
+
+[[entries]]
+date = "2026-12-22T16:32:16.360415281+09:00"
+snapshot = "f8cf9934c3bb18dc27cfda3e"
+path = "user"
+hash = "951238dc62cfa2f947169ae479316635f4dcce71"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Avoid duplicate descriptor and static image copies during spawn"

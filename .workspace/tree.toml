@@ -19423,3 +19423,11 @@ path = "user"
 hash = "24e735d92de72ffe0e9d3f2bc3ff1dd0edc2fb37"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record build dependencies after the syscall return update"
+
+[[entries]]
+date = "2026-12-22T21:17:44.211747267+09:00"
+snapshot = "88243b89d8af2d2d558bc2a9"
+path = "user"
+hash = "9b18e618e15808fa9a2edd38f90767aa4fa56089"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record build dependencies after the idle wake update"

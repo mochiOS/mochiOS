@@ -19447,3 +19447,11 @@ path = "user"
 hash = "578220f5cd6ff20d44c1a96cfc5fe1b6912749fe"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record build dependencies after the process resume update"
+
+[[entries]]
+date = "2026-12-23T12:52:53.937557281+09:00"
+snapshot = "d020599dc3d08e0c9f8d7f69"
+path = "user"
+hash = "f62d6d1cadaef8ca46fb9ccafdd1e7681df45d9b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record build dependencies after the per-CPU scheduler update"

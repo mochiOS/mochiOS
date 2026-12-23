@@ -19471,3 +19471,11 @@ path = "services"
 hash = "301d3edbb9b7fe868b8338d9f95c97f425349dc3"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Test repeated COW permission transitions and update the TLB transport fixture"
+
+[[entries]]
+date = "2026-12-24T07:20:29.219793367+09:00"
+snapshot = "b9ae2eeafbe7fa50a6754adf"
+path = "user"
+hash = "594bbe6296516a2e73af03c4a0bcf3b9d1daa08b"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Create eligible POSIX children directly from measured images"

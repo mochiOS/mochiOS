@@ -114,6 +114,18 @@ if [[ $mode == run ]]; then
     [[ -d $preview_font_root ]] || preview_font_root="$root/libraries/viewkit/resources/fonts"
     export MOCHIOS_PREVIEW_FONTS_SYSTEM="${MOCHIOS_PREVIEW_FONTS_SYSTEM:-$preview_font_root}"
     export MOCHIOS_PREVIEW_MAIL_DEMO="${MOCHIOS_PREVIEW_MAIL_DEMO:-1}"
+    if [[ $app == appstore ]]; then
+        if [[ -d /mnt/wslg && -n ${DISPLAY:-} ]]; then
+            unset WAYLAND_DISPLAY
+            export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
+            export GALLIUM_DRIVER="${GALLIUM_DRIVER:-llvmpipe}"
+        fi
+        if [[ -z ${APPSTORE_API_BASE_URL:-} ]]; then
+            unset APPSTORE_API_BASE_URL
+            MOCHIOS_PREVIEW_CATALOG=$(python3 "$root/applications/appstore/preview.py")
+            export MOCHIOS_PREVIEW_CATALOG
+        fi
+    fi
     preview_root="$root/out/build/preview/home"
     mkdir -p "$preview_root"/{Desktop,Documents,Downloads,Movies,Music,Pictures}
     export MOCHIOS_PREVIEW_ROOT="$preview_root"

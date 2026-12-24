@@ -19487,3 +19487,11 @@ path = "user"
 hash = "89bbb143a48289915054ad5834952c8e86524615"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Fetch signal dispositions and session identity in one startup request"
+
+[[entries]]
+date = "2026-12-24T13:48:43.697770985+09:00"
+snapshot = "5dee374abbc1c153de483e71"
+path = "user"
+hash = "f76a9ba71bbc425fcd85b5387943fba6bc0a4928"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record Cargo resolution order from the integrated desktop build"

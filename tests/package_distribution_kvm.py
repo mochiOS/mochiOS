@@ -276,7 +276,11 @@ def boot_and_collect(options, directory, disk, run_id):
         if kvm != {"enabled": True, "present": True}:
             raise RuntimeError("QEMU did not enable KVM")
         serial_path = directory / "serial.log"
+        capture_at = time.monotonic() + 32 if getattr(options, "capture_pending", False) else None
         while not transport.finished:
+            if capture_at is not None and time.monotonic() >= capture_at:
+                vm.qmp.capture(directory / "pending.png")
+                capture_at = None
             if time.monotonic() > deadline:
                 raise TimeoutError("guest report timeout")
             vm.check()
@@ -376,7 +380,7 @@ def real_run(options):
     try:
         prepare_guest_disk(image, disk, inbox_files(packages, plan_host))
         collected = boot_and_collect(options, work, disk, run_id)
-        for name in ("serial.log", "completed.png", "failure.png", "vm.json"):
+        for name in ("serial.log", "completed.png", "failure.png", "pending.png", "vm.json"):
             if (work / name).is_file():
                 shutil.copyfile(work / name, directory / name)
         report.update(collected)
@@ -450,6 +454,8 @@ def main(argv=None):
     parser.add_argument("--v2", type=Path, help="signed v2 MPKG")
     parser.add_argument("--tampered", type=Path, help="signed-then-modified MPKG")
     parser.add_argument("--output", type=Path, default=ROOT / "out/reports/os-test-package-distribution")
+    parser.add_argument("--capture-pending", action="store_true",
+                        help="capture the guest once after 32 seconds to diagnose pending approval")
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument("--settle", type=int, default=20,
                         help="seconds to let the guest flush evidence before stopping the VM")

@@ -19479,3 +19479,11 @@ path = "user"
 hash = "594bbe6296516a2e73af03c4a0bcf3b9d1daa08b"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Create eligible POSIX children directly from measured images"
+
+[[entries]]
+date = "2026-12-24T10:04:19.504535608+09:00"
+snapshot = "9a2c4d6fa967a6402290caf0"
+path = "user"
+hash = "89bbb143a48289915054ad5834952c8e86524615"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Fetch signal dispositions and session identity in one startup request"

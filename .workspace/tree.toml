@@ -19495,3 +19495,11 @@ path = "user"
 hash = "f76a9ba71bbc425fcd85b5387943fba6bc0a4928"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record Cargo resolution order from the integrated desktop build"
+
+[[entries]]
+date = "2026-12-25T19:24:08.633000135+09:00"
+snapshot = "68142ed54b8f23288ce372fc"
+path = "applications/viewer"
+hash = "b8e3a18d6fa97792432c682e5a2c2481fabee6a6"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Sync application lock with the built source SDK"

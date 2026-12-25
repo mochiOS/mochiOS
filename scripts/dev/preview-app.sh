@@ -10,7 +10,7 @@ export MOCHIOS_PREVIEW_FONTS_SYSTEM="${MOCHIOS_PREVIEW_FONTS_SYSTEM:-$preview_fo
 
 app=${1:-}
 mode=${2:-run}
-shift 2 || true
+shift "$(( $# < 2 ? $# : 2 ))"
 cargo_patches=()
 while (($#)); do
     # Host previews use the installed Rust standard library. OS build-std

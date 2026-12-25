@@ -19503,3 +19503,11 @@ path = "applications/viewer"
 hash = "b8e3a18d6fa97792432c682e5a2c2481fabee6a6"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Sync application lock with the built source SDK"
+
+[[entries]]
+date = "2026-12-25T20:38:20.361708796+09:00"
+snapshot = "bf21d74b779778f7b88944a7"
+path = "user"
+hash = "69d16ff3db0a9bfa436693cea32846102b35c296"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Sync dependencies from the standard system image build"

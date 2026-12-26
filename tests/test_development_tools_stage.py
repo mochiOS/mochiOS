@@ -1,6 +1,7 @@
 """Verify the development-tools MPKG project staging layout."""
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import struct
 import subprocess
@@ -205,7 +206,13 @@ class DevelopmentToolsPackageStaging(unittest.TestCase):
             "import sys\n"
             "from pathlib import Path\n"
             "args = sys.argv[1:]\n"
-            "assert args[0] == 'package' and args[1] == 'sign'\n"
+            "when = int(args[args.index('--unix-time') + 1])\n"
+            "if args[:2] == ['package', 'verify']:\n"
+            "    assert Path(args[2]).read_bytes().endswith(b'-signed')\n"
+            "    assert int(Path(__file__ + '.time').read_text()) == when\n"
+            "    sys.exit(0)\n"
+            "Path(__file__ + '.time').write_text(str(when))\n"
+            "assert args[:2] == ['package', 'sign']\n"
             "source = Path(args[2])\n"
             "certificate = Path(args[args.index('--certificate') + 1])\n"
             "key = Path(args[args.index('--key') + 1])\n"
@@ -215,10 +222,13 @@ class DevelopmentToolsPackageStaging(unittest.TestCase):
             "output.write_bytes(source.read_bytes() + b'-signed')\n"
         )
         msign.chmod(0o755)
+        bindings = self.directory / "out/cache/mdp/native-bindings.json"
+        bindings.parent.mkdir(parents=True)
+        bindings.write_text(json.dumps({"RUST_SDK": str(self.sdk)}))
         artifacts = self.directory / "artifacts"
         result = subprocess.run(
             [sys.executable, str(BUILD), "--root", str(self.directory),
-             "--sdk", str(self.sdk), "--llvm", str(self.llvm),
+             "--root-public-key", str(FIXTURES / "issuer.pub"), "--llvm", str(self.llvm),
              "--rust-tools", str(self.tools), "--samples", str(SAMPLES),
              "--mpack", str(mpack), "--msign", str(msign),
              "--certificate", str(FIXTURES / "developer.cert.b64"),

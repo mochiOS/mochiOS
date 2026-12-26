@@ -14,10 +14,12 @@ import base64
 import binascii
 import hashlib
 import importlib.util
+import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 
 
 PACKAGE_ID = "org.mochios.development-tools"
@@ -79,7 +81,7 @@ def sha256_file(path: Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
-    parser.add_argument("--sdk", required=True, type=Path)
+    parser.add_argument("--sdk", type=Path, help="Override the native MDP SDK binding")
     parser.add_argument("--llvm", required=True, type=Path)
     parser.add_argument("--rust-tools", required=True, type=Path)
     parser.add_argument("--samples", required=True, type=Path)
@@ -94,7 +96,13 @@ def main() -> None:
     parser.add_argument("--force", action="store_true")
     options = parser.parse_args()
 
-    # --root is accepted for mmake-style invocation; every input is explicit.
+    if options.sdk is None:
+        bindings = options.root / "out/cache/mdp/native-bindings.json"
+        sdk = json.loads(bindings.read_text(encoding="utf-8")).get("RUST_SDK")
+        if not isinstance(sdk, str) or not Path(sdk).is_absolute():
+            raise ValueError(f"invalid RUST_SDK in {bindings}")
+        options.sdk = Path(sdk)
+
     output = options.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     asset_name = f"{PACKAGE_ID}-{options.version}-{ARCHITECTURE}.mpkg"
@@ -134,16 +142,15 @@ def main() -> None:
             msign, "package", "sign", unsigned,
             "--certificate", certificate, "--key", key, "--output", signed,
         ]
-        if options.unix_time is not None:
-            sign.extend(["--unix-time", str(options.unix_time)])
+        timestamp = int(time.time()) if options.unix_time is None else options.unix_time
+        sign.extend(["--unix-time", str(timestamp)])
         run(sign)
         if options.root_public_key is not None:
             verify = [
                 msign, "package", "verify", signed,
                 "--root-public-key", options.root_public_key.resolve(),
             ]
-            if options.unix_time is not None:
-                verify.extend(["--unix-time", str(options.unix_time)])
+            verify.extend(["--unix-time", str(timestamp)])
             run(verify)
 
         digest = sha256_file(signed)

@@ -75,6 +75,7 @@ esac
 # isolated workspace and a single build cache.
 python3 "$script_dir/prepare-preview.py" "$root"
 use_preview_framework
+test_targets=()
 if [[ $app == test ]]; then
     env CARGO_TARGET_DIR="$root/out/build/preview/target" CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-1}" \
         cargo test --manifest-path "$root/out/build/preview/Cargo.toml" \
@@ -82,7 +83,6 @@ if [[ $app == test ]]; then
     # Select exactly the catalogue's primary binaries in a single Cargo graph.
     # This shares framework dependencies without running auxiliary tools.
     app_catalog=$(python3 "$script_dir/preview_catalog.py" "$root" --pairs)
-    test_targets=()
     while IFS=$'\t' read -r directory binary; do
         [[ -n $directory ]] || continue
         test_targets+=(--bin "$binary")
@@ -172,7 +172,13 @@ if [[ ( $app == keychain || $app == mail ) && $mode == run && -z ${MOCHIOS_PREVI
     exit $?
 fi
 
-if [[ $app == test ]]; then
+# Keep focused application tests on the same feature graph as the full suite.
+# Select only the requested binary so switching scope reuses compiled artifacts.
+if [[ $mode == --test && $source_dir == "$root/applications/"* ]]; then
+    test_targets=(--bin "$preview_binary")
+    manifest="$root/out/build/preview/Cargo.toml"
+fi
+if (( ${#test_targets[@]} )); then
     exec cargo test --manifest-path "$manifest" "${cargo_patches[@]}" --workspace "${test_targets[@]}"
 fi
 if [[ $app == workspace ]]; then

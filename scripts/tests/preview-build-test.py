@@ -84,6 +84,14 @@ class PreviewBuildTests(unittest.TestCase):
             self.assertIn("mochios-appcore.path=", command)
             self.assertIn("out/build/preview/frameworks/appcore", command)
 
+            for alias, expected in (("files", "files"), ("file", "files"), ("test-app", "test_app")):
+                with self.subTest(alias=alias):
+                    log.write_text("")
+                    subprocess.run(["bash", str(scripts / "preview-app.sh"), alias, "--test"], env=env, check=True)
+                    single = log.read_text().splitlines()
+                    self.assertEqual(len(single), 1)
+                    self.assertEqual(single[0], command.splitlines()[1].split(" --bin ")[0] + " --bin " + expected)
+
     def test_catalog_uses_declared_binary_instead_of_directory_name(self):
         spec = importlib.util.spec_from_file_location("preview_catalog", ROOT / "scripts/dev/preview_catalog.py")
         catalog = importlib.util.module_from_spec(spec)

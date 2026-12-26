@@ -246,7 +246,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/file/out/mdp/app-file.tar.mdp",
-      "sha256": "78a1d12a92b6818e8e123af5125750bd50c3ff2081375447ebe48e9d57f40478"
+      "sha256": "a686a57b0cd228b25c1c6fdbb596fc2257aa9cff1f013a42febf6d26078d9fde"
     },
     {
       "package": {
@@ -363,7 +363,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/terra/out/mdp/app-terra.tar.mdp",
-      "sha256": "8c23bfa63b40d7c425f9e3c3e8497f890bdc4aa28591cd9efd0a4898e0994e11"
+      "sha256": "0b0d7dc328c3fba0a949b2f30d1cfc248e918ba03212aeeb7268e15c53230ebf"
     },
     {
       "package": {

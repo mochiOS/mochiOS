@@ -372,7 +372,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-file": {
-      "content_sha256": "251c1154261da4c54aa13fde34670a909ca0684084456388ac8e64eec6eeb592",
+      "content_sha256": "5c18cb7f17d5ca1c64a6311b6567685b910f5ccd6f93649444a56603aab1556a",
       "resolution": {
         "Cargo.lock": "5c21af3ed8eccc0effe897e2f2af11849023df1ccfd248f5a0b4551574ab7696",
         "mdp.lock": "5a00d5c10241fc66d8dac9bc374666eee64d1469292b0960b9865cc49ae6db36"
@@ -381,8 +381,8 @@
         "Cargo.lock": "0a144b83f38c81ac4542794c37370c3678b226dccf0d3a6b32af1d1d1cd67e60",
         "mdp.lock": "5a00d5c10241fc66d8dac9bc374666eee64d1469292b0960b9865cc49ae6db36"
       },
-      "revision": "0415c2d6f3267fa242dcdee76bd25f0a986e8982",
-      "tracked_tree": "251c1154261da4c54aa13fde34670a909ca0684084456388ac8e64eec6eeb592",
+      "revision": "8c9aeb3569bc659a1ac870f05e1a8dd7dd83460c",
+      "tracked_tree": "5c18cb7f17d5ca1c64a6311b6567685b910f5ccd6f93649444a56603aab1556a",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-fonts": {

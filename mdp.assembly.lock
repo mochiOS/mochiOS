@@ -324,7 +324,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/settings/out/mdp/app-settings.tar.mdp",
-      "sha256": "a80e859204879403a2b14df8def59d04613ddbde0cf483c8194ebea263c5a6b8"
+      "sha256": "6d900c65c726bd80f01fafd9afd22e40ee01760ae04e76d58ea56f639290feaf"
     },
     {
       "package": {

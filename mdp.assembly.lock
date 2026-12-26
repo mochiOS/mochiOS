@@ -233,7 +233,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/edit/out/mdp/app-edit.tar.mdp",
-      "sha256": "05fea5d7f8eff624bf800eacdedd0f039a7eee980ed69e87dfe7ee6eb96498ba"
+      "sha256": "c315f57ea6366123a8ade532bbf3162b95c16ac6d84d1b5bb3c2567d5829f06b"
     },
     {
       "package": {
@@ -246,7 +246,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/file/out/mdp/app-file.tar.mdp",
-      "sha256": "2622863c9fb24a274ae201402f3178698b5a1cbb89179ab9c25398195b9be5fe"
+      "sha256": "a94eedb5594596cb13a3e179e0e36c806cb4e9985a0979562596efe58c947bb8"
     },
     {
       "package": {
@@ -324,7 +324,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/settings/out/mdp/app-settings.tar.mdp",
-      "sha256": "8f6d759b9c0302780b8e5a795839c991813805c88190447b45a1154f14475cb3"
+      "sha256": "cf2b03ba2ce6dd59d0f398bd0ab21f0beb8c2a15ab4c8547c0f698510a04d13a"
     },
     {
       "package": {
@@ -363,7 +363,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/terra/out/mdp/app-terra.tar.mdp",
-      "sha256": "3698c8d0f9112f567e7f0e44317828718b07edf343adc17279c06953bdcd72a7"
+      "sha256": "a622daa6287d9c745f4b9a2b37186e942fdff41d640988f0552061384f2b3b6e"
     },
     {
       "package": {
@@ -376,7 +376,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/test.app/out/mdp/app-test-app.tar.mdp",
-      "sha256": "a53c7c8ff3a58fd72a1c7c4fc2c939ffe1155cf61dea4454d70c95decf2e99ec"
+      "sha256": "d871795021d357613acc108c89f0dc645c696dce0170cd9eb54f37b9c7f0a123"
     },
     {
       "package": {
@@ -389,7 +389,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/viewer/out/mdp/app-viewer.tar.mdp",
-      "sha256": "cf8348ed09a43ed1ab98a7f913458be80b329ff88e58204f5f8314168973a0ea"
+      "sha256": "8b42cd1320e9c2b8e1991bde848ce113f803b648d9e517944ace2d3715192915"
     },
     {
       "package": {

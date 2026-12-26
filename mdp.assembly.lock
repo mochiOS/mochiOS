@@ -131,7 +131,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "binaries/coreutils/out/mdp/coreutils.tar.mdp",
-      "sha256": "a3e5e69a10c9be7f0d96d0ee7ad562da71a5f9821a1bf57f655656f28ee7e0df"
+      "sha256": "c29a60a68be002b89286a5808f358c3836ad2bf62c2203f44c349db4b30137b1"
     },
     {
       "package": {

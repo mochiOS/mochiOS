@@ -12,7 +12,9 @@ native 開発ツール（clang / LLD / ld / msign、SDK、サンプル）は Sys
    libc++ / libc++abi / libunwind、Clang / LLD、ld、msign を生成します。
    既存の SDK・移植パッチ・クロスビルドスクリプトを使用し、この作業では
    LLVM を再ビルドしません。
-3. `mmake development-tools-package` を実行します。
+3. 下記の署名用環境変数を設定し、`mmake development-tools-package` を実行します。
+   SDK はプロデューサと同じ `out/cache/mdp/native-bindings.json` の
+   `RUST_SDK` を使います。古い SDK への自動切り替えはありません。
 
 `devkit-native` MDP プロデューサはツールのビルド入力として残りますが、System イメージへ
 `system` / `manifests` / `metadata` を export しません（`build/mdp/policy.toml`）。
@@ -20,7 +22,7 @@ native 開発ツール（clang / LLD / ld / msign、SDK、サンプル）は Sys
 `build/mdp/image.py` も `devkit-native` をイメージの必須プロデューサにしません。
 
 ```text
-out/artifacts/development-tools/
+out/images/system/development-tools/（従来の out/artifacts は移行済み環境の別名）
 |-- org.mochios.development-tools-<version>-x86_64.mpkg
 `-- org.mochios.development-tools-<version>-x86_64.mpkg.sha256
 ```
@@ -42,14 +44,24 @@ ustar の mtime / uid / gid を固定し、payload を path 順に並べるた�
 - `--certificate` / `--key`、または
 - `MOCHIOS_TEST_CERTIFICATE` / `MOCHIOS_TEST_SIGNING_KEY`
 
-E2E 試験では harness が `tools/devkit/fixtures/development` の試験専用
-identity を注入します。この fixture は公開済みのテスト材料であり、製品の
-信頼境界ではありません。既定値として暗黙に使うことはありません。
-署名に使う証明書は `org.mochios.development-tools` と上記の Capability を
-許可している必要があります。
-`--root-public-key` を指定すると `msign package verify` まで実行します。
+開発用の試験素材は `tools/devkit/fixtures/development` にあります。
+同梱の `developer.cert.b64` は `fs.write.tmp` などを許可していないため、
+このパッケージには使用できません。試験時にはパッケージ ID を
+`org.mochios.development-tools` に限定し、下記の4ツールの要求権限を満たす
+短期の開発用証明書と対応する鍵を使用してください。試験素材は公開されており、
+本番で信頼してはいけません。
 
-ゲストへは次のように導入します。
+スクリプトに `--root-public-key` を渡す場合、開発用証明書の検証には
+`issuer.pub` を使います。署名と検証の基準時刻は共通です。
+
+## ゲストへの導入条件
+
+標準ビルドの一例では MPKG 単体が約190 MiB あり、既定のデータ領域
+128 MiB には入りません。原本・検証用の一時領域・展開先の容量を確保してください。
+下記は `pkg` の起動権限がある環境での操作です。通常の Terminal の
+`msh` は `package.*` を持たず、管理者起動の許可項目にも
+`package.inspect` が含まれないため、現在は導入の同意前に拒否されます。
+パッケージの署名検証成功だけではゲストへの導入成功を意味しません。
 
 ```sh
 pkg install /path/to/org.mochios.development-tools-1.0.0-x86_64.mpkg

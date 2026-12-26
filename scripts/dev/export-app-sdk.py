@@ -16,19 +16,19 @@ def export(root, sdk, output):
         if not path.is_file():
             raise ValueError(f'SDK input is missing: {path}; build runtime and rust-sysroot first')
     patches = []
+    flags = []
     for line in (root / 'build/mmake/toolchain.mk').read_text().splitlines():
+        if line.startswith('RUST_LINK_FLAGS := '):
+            flags = shlex.split(line.split(':= ', 1)[1].replace('$(ROOT)', str(root))
+                                .replace('$(RUST_SDK)', str(sdk))
+                                .replace('${HOME}', str(pathlib.Path.home())))
         if line.startswith('CARGO_PATCHES ') and (' := ' in line or ' += ' in line):
             args = shlex.split(line.split('= ', 1)[1].replace('$(ROOT)', str(root)))
             if len(args) % 2 or any(args[i] != '--config' for i in range(0, len(args), 2)):
                 raise ValueError('Unsupported SDK Cargo configuration')
             patches.extend(args[1::2])
-    flags = ['--remap-path-prefix', '/home/jnix=/build', '--remap-path-prefix', f'{root}=/src/mochios']
-    for value in ['debuginfo=1', 'linker=x86_64-elf-gcc', f'link-arg=--sysroot={sdk}/sysroot', f'link-arg=-L{sdk}/sysroot/lib',
-                  'link-arg=-static', 'link-arg=-nostdlib', 'link-arg=-nostartfiles', f'link-arg=-Wl,-T,{sdk}/lib/linker.ld',
-                  'link-arg=-Wl,-no-pie', 'link-arg=-Wl,-z,noexecstack', 'link-arg=-Wl,--start-group',
-                  f'link-arg={sdk}/lib/crt0.o', f'link-arg={sdk}/lib/libmochi_user_newlib_runtime.a',
-                  'link-arg=-lc', 'link-arg=-lm', 'link-arg=-lgcc', 'link-arg=-Wl,--end-group']:
-        flags += ['-C', value]
+    if not flags:
+        raise ValueError('Missing SDK linker flags')
     version = tomllib.loads((root / 'version.toml').read_text())
     result = dict(format=1, sdk=str(sdk), cargo=str(overlay / 'bin/cargo'), rustc=str(overlay / 'bin/rustc'),
                   rustdoc=str(overlay / 'bin/rustdoc'), target=str(sdk / 'share/x86_64-unknown-mochios.json'),

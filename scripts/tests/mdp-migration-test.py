@@ -4,6 +4,8 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
+import shlex
 from pathlib import Path
 import struct
 import subprocess
@@ -41,6 +43,32 @@ class MigrationTests(unittest.TestCase):
             if (path/'manifest.toml').is_file() and (path/'Cargo.toml').is_file():
                 self.assertIn('applications/'+path.name,paths)
         self.assertEqual(len(names),len(set(names)))
+
+    def test_static_sdk_exports_preserve_cargo_fingerprint_and_remap_home(self):
+        context = ROOT / 'out/cache/mdp/context.json'
+        bindings = json.loads(context.read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sdk = root / 'sdk'
+            for path in ('sdk/lib/crt0.o', 'sdk/sysroot/lib/libc.a',
+                         'sdk/share/x86_64-unknown-mochios.json', 'out/cache/rust/sysroot-overlay/bin/rustc',
+                         'version.toml'):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).touch()
+            for path in ('build/mmake/toolchain.mk', 'tools/devkit/build-support/toolchain.mk'):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_bytes((ROOT / path).read_bytes())
+            bindings.update(ROOT=str(root), RUST_SDK=str(sdk))
+            expected = shlex.split(expand(bindings['RUST_LINK_FLAGS'], bindings)
+                                   .replace('${HOME}', str(Path.home())))
+            self.assertIn(f'{Path.home()}=/build', expected)
+            for script in ('scripts/dev/export-app-sdk.py', 'tools/devkit/build-support/export-app-sdk.py'):
+                output = root / 'sdk.json'
+                subprocess.run([sys.executable, ROOT / script, '--root', root, '--sdk', sdk, '--output', output],
+                               check=True, stdout=subprocess.DEVNULL,
+                               env=dict(os.environ, MDP_VARIABLES=str(context), MDP_VARIABLE_OVERLAYS='[]'))
+                self.assertEqual(json.loads(output.read_text())['rustflags'], expected, script)
+                output.unlink()
 
     def test_producer_shell_commands_expand_without_calling_root_build(self):
         _,data,projects=read(ROOT/'mdp.workspace.toml')

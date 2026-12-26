@@ -12,13 +12,15 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('image_applications', ROOT / 'scripts/mmake/image-applications.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
-SYSTEM = {'Binder.app', 'Settings.app', 'Files.app', 'Terminal.app', 'AppStore.app',
+SYSTEM = {'Binder.app', 'Settings.app', 'Files.app', 'Terminal.app',
           'DiskUtility.app', 'Viewer.app', 'Fonts.app', 'SystemMonitor.app', 'Keychain.app', 'Keyboard.app'}
 STORE = {'Terra.app', 'Edit.app', 'Calendar.app', 'Mail.app', 'Calculator.app'}
 
 
 class DistributionTests(unittest.TestCase):
     def test_exact_sets_and_generated_build_targets(self):
+        owner = module.plan(ROOT, 'system', {'APPLICATION_APPSTORE_OWNER': 'y'})
+        self.assertEqual({a['bundle'] for a in owner}, SYSTEM | {'AppStore.app'})
         data = module.catalog(ROOT)
         self.assertEqual({app['bundle'] for app in module.plan(ROOT, 'system', {})}, SYSTEM)
         self.assertEqual({app['bundle'] for app in module.plan(ROOT, 'installer', {})}, SYSTEM | {'Installer.app'})

@@ -19511,3 +19511,11 @@ path = "user"
 hash = "69d16ff3db0a9bfa436693cea32846102b35c296"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Sync dependencies from the standard system image build"
+
+[[entries]]
+date = "2026-12-26T19:59:43.022194664+09:00"
+snapshot = "614c110c8e426e2dcbae942c"
+path = "applications/terra"
+hash = "4abbf7728fbf9b1bd413a349a27be552223da44c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Release hidden tab frame copies across the native WebKit bridge"

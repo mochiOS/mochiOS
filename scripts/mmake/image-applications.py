@@ -12,16 +12,16 @@ def catalog(root):
         raise ValueError('Unsupported application set format')
     seen = set()
     packages = set()
-    for group in ('system', 'installer', 'optional'):
+    for group in ('system', 'installer', 'optional', 'owner'):
         if not isinstance(data.get(group), list) or not data[group]:
             raise ValueError('Missing image application set')
         for app in data[group]:
-            if set(app) != {'source', 'bundle', 'binary', 'package', 'target'} | ({'config'} if group == 'optional' else set()):
+            if set(app) != {'source', 'bundle', 'binary', 'package', 'target'} | ({'config'} if group in ('optional', 'owner') else set()):
                 raise ValueError('Incomplete image application entry')
             if any(not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', value)
                    for key, value in app.items() if key != 'config'):
                 raise ValueError('Invalid image application name')
-            if group == 'optional' and not re.fullmatch(r'[A-Z][A-Z0-9_]*', app['config']):
+            if group in ('optional', 'owner') and not re.fullmatch(r'[A-Z][A-Z0-9_]*', app['config']):
                 raise ValueError('Invalid application configuration key')
             if not app['bundle'].endswith('.app') or app['bundle'] in seen:
                 raise ValueError('Duplicate or invalid application bundle')
@@ -53,11 +53,11 @@ def selected(root, variant, config=None):
             if line and not line.startswith('#') and '=' in line:
                 key, value = line.split('=', 1)
                 config[key] = value.strip('"')
-    for app in data['optional']:
+    for app in data['optional'] + data['owner']:
         if config.get(app['config'], 'n') not in ('y', 'n'):
             raise ValueError('Invalid application selection: ' + app['config'])
     return (data['system'] + (data['installer'] if variant == 'installer' else [])
-            + [app for app in data['optional'] if config.get(app['config']) == 'y'])
+            + [app for app in data['optional'] + data['owner'] if config.get(app['config']) == 'y'])
 
 
 def plan(root, variant, config=None):
@@ -82,7 +82,7 @@ def makefile(root):
         targets = [app['target'] for app in data[group]]
         lines.append(group + '-apps: ' + ' '.join(targets))
         lines.append(group + '-applications-inputs: ' + ' '.join(target + '-inputs' for target in targets))
-    for app in data['optional']:
+    for app in data['optional'] + data['owner']:
         lines += ['ifeq ($(' + app['config'] + '),y)',
                   'system-apps: ' + app['target'],
                   'system-applications-inputs: ' + app['target'] + '-inputs', 'endif']

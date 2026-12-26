@@ -18,12 +18,12 @@ command = ["cargo", "test", "--manifest-path", "user/Cargo.toml", "-p", "mochios
 [[host]]
 id = "boot-selection"
 timeout = 180
-command = ["cargo", "test", "--manifest-path", "boot/Cargo.toml", "-p", "mochios-boot-selection", "--lib"]
+command = ["cargo", "test", "--manifest-path", "boot/Cargo.toml", "-p", "mochios-boot-selection", "-p", "mochios-mdriver-protocol", "--lib"]
 
 [[host]]
 id = "security-and-ipc"
 timeout = 180
-command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "trusted_broker_images", "--test", "signed_image_authorization", "--test", "consent_transactions", "--test", "exec_authority_revocation", "--test", "handle_authority_native", "--test", "ipc_receive_snapshot"]
+command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "trusted_broker_images", "--test", "signed_image_authorization", "--test", "consent_transactions", "--test", "consent_input_authority", "--test", "consent_input_channel", "--test", "exec_authority_revocation", "--test", "handle_authority_native", "--test", "ipc_receive_snapshot"]
 
 [[guest]]
 id = "native.identity"

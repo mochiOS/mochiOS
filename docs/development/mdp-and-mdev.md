@@ -197,6 +197,30 @@ uses the imported compiler/sysroot plus the just-built runtime; its metadata
 explicitly identifies this local overlay and does not claim to be a released
 SDK. No SDK or library is published by this workflow.
 
+### Linux C library packages
+
+Normal Rust consumers build only the rlibs. To verify the C packages locally
+from the OS checkout, use the same Cargo version as the Rust standard library.
+The older kernel Cargo can reject unchanged dependencies under `--locked`
+when multiple repositories provide unused patches in a different order.
+Keep the lock check enabled. Scope the toolchain selection to the subshell.
+
+```sh
+(
+    set -e
+    export RUSTUP_TOOLCHAIN="$(cat build/rust-std-toolchain)"
+    perl libraries/viewkit/scripts/release.pl --sdk-version local.check
+    perl tools/devkit/crates/appcore/scripts/release.pl --sdk-version local.check
+    (cd libraries/viewkit/target/release && sha256sum -c SHA256SUMS)
+    (cd tools/devkit/target/release && sha256sum -c SHA256SUMS)
+)
+```
+
+Each script writes its own `target/release/SHA256SUMS`. Run these checks in a
+development checkout without pending release files. No upload is performed.
+
+### Reusing the SDK
+
 After `sdk-context` completes, an independent application checkout can reuse the
 explicit SDK context without invoking any workspace-wide build:
 

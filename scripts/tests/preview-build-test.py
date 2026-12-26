@@ -58,7 +58,15 @@ class PreviewBuildTests(unittest.TestCase):
                 "f=p/'frameworks/appcore';f.mkdir(parents=True,exist_ok=True)\n"
                 "(f/'Cargo.toml').write_text('[package]\\nname=\"mochios-appcore\"\\n')\n"
             )
-            (root / "applications").mkdir()
+            (root / "version.toml").write_text('release = "26.0.0"\nbuild = 1\n')
+            for directory, executable in (("file", "files"), ("test.app", "test_app")):
+                app = root / "applications" / directory
+                app.mkdir(parents=True)
+                (app / "manifest.toml").write_text('[package]\nkind = "application"\n')
+                (app / "Cargo.toml").write_text(
+                    f'[package]\nname="{executable}"\n[[bin]]\nname="{executable}"\n'
+                    '[[bin]]\nname="auxiliary"\n'
+                )
             binary = root / "bin"
             binary.mkdir()
             cargo = binary / "cargo"
@@ -68,6 +76,10 @@ class PreviewBuildTests(unittest.TestCase):
             env = dict(os.environ, PATH=f"{binary}:{os.environ['PATH']}", CARGO_CALL_LOG=str(log))
             subprocess.run(["bash", str(scripts / "preview-app.sh"), "test", "all"], env=env, check=True)
             command = log.read_text()
+            self.assertEqual(len(command.splitlines()), 2)
+            self.assertIn("--workspace --bin files --bin test_app", command.splitlines()[1])
+            self.assertNotIn("auxiliary", command)
+            self.assertEqual(command.count("mochios-appcore.path="), 2)
             self.assertIn("-p viewkit --lib", command)
             self.assertIn("mochios-appcore.path=", command)
             self.assertIn("out/build/preview/frameworks/appcore", command)

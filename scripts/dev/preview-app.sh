@@ -32,22 +32,8 @@ use_preview_framework() {
 if [[ $app == check ]]; then
     exec "$0" workspace --check "${cargo_patches[@]}"
 fi
-if [[ $app == test ]]; then
-    python3 "$script_dir/prepare-preview.py" "$root"
-    use_preview_framework
-    env CARGO_TARGET_DIR="$root/out/build/preview/target" CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-1}" \
-        cargo test --manifest-path "$root/out/build/preview/Cargo.toml" \
-        "${cargo_patches[@]}" -p viewkit --lib
-    app_catalog=$(python3 "$script_dir/preview_catalog.py" "$root" --directories)
-    while IFS= read -r name; do
-        [[ -n $name ]] || continue
-        "$0" "$name" "--$app" "${cargo_patches[@]}"
-    done <<< "$app_catalog"
-    exit 0
-fi
-
 case "$app" in
-    workspace) source_dir="$root" ;;
+    workspace|test) source_dir="$root" ;;
     files) source_dir="$root/applications/file" ;;
     settings) source_dir="$root/applications/settings" ;;
     binder) source_dir="$root/applications/binder" ;;
@@ -89,11 +75,26 @@ esac
 # isolated workspace and a single build cache.
 python3 "$script_dir/prepare-preview.py" "$root"
 use_preview_framework
+if [[ $app == test ]]; then
+    env CARGO_TARGET_DIR="$root/out/build/preview/target" CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-1}" \
+        cargo test --manifest-path "$root/out/build/preview/Cargo.toml" \
+        "${cargo_patches[@]}" -p viewkit --lib
+    # Select exactly the catalogue's primary binaries in a single Cargo graph.
+    # This shares framework dependencies without running auxiliary tools.
+    app_catalog=$(python3 "$script_dir/preview_catalog.py" "$root" --pairs)
+    test_targets=()
+    while IFS=$'\t' read -r directory binary; do
+        [[ -n $directory ]] || continue
+        test_targets+=(--bin "$binary")
+    done <<< "$app_catalog"
+    (( ${#test_targets[@]} )) || exit 0
+    mode=--test
+fi
 preview_dir="$root/out/build/preview/applications/${source_dir##*/}"
 [[ $app != ime ]] || preview_dir="$root/out/build/preview/tools/desktop-ime"
 [[ $app != keychain-service ]] || preview_dir="$root/out/build/preview/tools/keychain-service"
 manifest="$preview_dir/Cargo.toml"
-[[ $app != workspace ]] || manifest="$root/out/build/preview/Cargo.toml"
+[[ $app != workspace && $app != test ]] || manifest="$root/out/build/preview/Cargo.toml"
 
 command -v cargo >/dev/null || { echo "cargo is required" >&2; exit 1; }
 case "$mode" in
@@ -171,6 +172,9 @@ if [[ ( $app == keychain || $app == mail ) && $mode == run && -z ${MOCHIOS_PREVI
     exit $?
 fi
 
+if [[ $app == test ]]; then
+    exec cargo test --manifest-path "$manifest" "${cargo_patches[@]}" --workspace "${test_targets[@]}"
+fi
 if [[ $app == workspace ]]; then
     [[ $mode == --check ]] || { echo "workspace preview only supports --check" >&2; exit 2; }
     exec cargo build --manifest-path "$manifest" "${cargo_patches[@]}" --workspace --bins

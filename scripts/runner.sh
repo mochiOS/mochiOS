@@ -107,6 +107,7 @@ QEMU_NETWORK_MAC="${QEMU_NETWORK_MAC:-52:54:00:12:34:56}"
 QEMU_NETWORK_PCAP="${QEMU_NETWORK_PCAP:-}"
 QEMU_TCP_ECHO_SERVER="${QEMU_TCP_ECHO_SERVER:-${QEMU_NETWORK}}"
 QEMU_SMP="${DEBUG_QEMU_SMP:-1}"
+QEMU_MEMORY_MIB="${QEMU_MEMORY_MIB:-2048}"
 QEMU_GL_DISPLAY="${QEMU_GL_DISPLAY:-auto}"
 QEMU_QMP_DIAGNOSTICS="${QEMU_QMP_DIAGNOSTICS:-n}"
 QEMU_LOW_LEVEL_TRACE="${QEMU_LOW_LEVEL_TRACE:-n}"
@@ -122,6 +123,9 @@ die() {
     echo "fatal: $*" >&2
     exit 1
 }
+
+# Runtime-only resource selection keeps the same image across memory tests.
+[[ "$QEMU_MEMORY_MIB" =~ ^[1-9][0-9]{0,6}$ ]] || die "QEMU_MEMORY_MIB must be a positive integer"
 
 if [[ "${EUID}" -eq 0 ]]; then
     die "runner must be started as a regular user; grant /dev/kvm access through the kvm group instead of using sudo"
@@ -370,7 +374,7 @@ if [[ "${QEMU_SECURE_BOOT}" == "1" ]]; then QEMU_MACHINE+=",smm=on"; fi
 
 QEMU_ARGS=(
     -machine "${QEMU_MACHINE}"
-    -m 2G
+    -m "${QEMU_MEMORY_MIB}M"
     -smp "${QEMU_SMP}"
     -cpu "${QEMU_CPU}"
     -rtc base=utc,clock=host

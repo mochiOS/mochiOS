@@ -363,7 +363,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/terra/out/mdp/app-terra.tar.mdp",
-      "sha256": "29daaf299fccde4a5ba2c4cbe4b0ff9ec9408d6f3650eb14b42e994b4e249a6d"
+      "sha256": "75f0fe7b1f2c1feb06c26b7b03b690f8f815e879672d2a8c343addf3ef31ec53"
     },
     {
       "package": {

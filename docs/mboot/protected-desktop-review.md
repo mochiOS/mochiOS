@@ -8,6 +8,7 @@
 
 | 場所 | 現在の制約 | 次に確認すること |
 | --- | --- | --- |
+| ipm/src/delegation.c と mboot/src/ea_clock.rs | 代理専用の論理変更を受理するには、保護端点と期限までの遅延保証が必要。通常のアプリは mnu と同じ保護境界にある | 専用 VM での本人確認と返却経路、休止を含む時刻保証。現行 VM で確認したのは拒否経路のみ |
 | ipm/src/boot_effect.c と mboot/src/effect/logical.rs | 再開時の参照番号 25・26 とダイジェストの順序は C と Rust に重複する。公開の成功と再遮断後の状態は区別する | 通常起動では再開の申請権限が未設定。両実装の照合は modules-repair-resume と modules-repair-loss で確認 |
 | mboot/src/ea_publication.rs の read_view と ipm/src/mapping_view.h | 固定した版の全計画を登録順に照合できる。両側がヘッダー131バイト、計画最大96バイト、末尾24バイトの配置を個別に定義する | 現状は最大3件。件数を増やす前に停止時の通信回数と形式変更時の互換性を確認する |
 | ipm/src/device_review.c と mboot/src/effect/lease.rs | 検査間隔 5 秒と失効までの 10 秒を C と Rust に重複定義している | 両側の境界値をホスト試験で検査。間隔を変更する際には両側と統合試験の条件を同時に更新する |

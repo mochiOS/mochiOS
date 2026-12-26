@@ -83,7 +83,7 @@ def inode_mode(entry: dict[str, object]) -> str:
     return f"0{kind | int(entry['mode']):o}"
 
 
-def record_dirty_ranges(image: Path, trace_path: Path) -> None:
+def record_dirty_ranges(image: Path, trace_path: Path, base_mtime_ns: int) -> None:
     writes: list[tuple[int, int]] = []
     positions: dict[tuple[str, str], int] = {}
     lines = trace_path.read_text(errors="replace").splitlines()
@@ -124,6 +124,7 @@ def record_dirty_ranges(image: Path, trace_path: Path) -> None:
         "inode": metadata.st_ino,
         "size": metadata.st_size,
         "mtime_ns": metadata.st_mtime_ns,
+        "base_mtime_ns": base_mtime_ns,
         "ranges": merged,
     }
     dirty_path = image.with_suffix(image.suffix + ".dirty.json")
@@ -199,6 +200,7 @@ def sync(root: Path, image: Path, state_path: Path) -> None:
         # An interrupted or partially failed update cannot be replayed from
         # the old metadata. A missing cache makes the next build regenerate
         # the image from the complete stage instead.
+        base_mtime_ns = image.stat().st_mtime_ns
         state_path.unlink()
         process = subprocess.run(
             command,
@@ -209,7 +211,7 @@ def sync(root: Path, image: Path, state_path: Path) -> None:
         )
         check_debugfs(process)
         if traced:
-            record_dirty_ranges(image, trace_path)
+            record_dirty_ranges(image, trace_path, base_mtime_ns)
             trace_path.unlink(missing_ok=True)
         else:
             image.with_suffix(image.suffix + ".dirty.json").unlink(missing_ok=True)

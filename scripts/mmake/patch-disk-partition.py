@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import errno
+import heapq
 import json
 import os
 import sys
@@ -16,14 +18,18 @@ def identity(path: Path) -> dict[str, int]:
 def load_state(path: Path) -> dict[str, object] | None:
     try:
         value = json.loads(path.read_text())
-    except (FileNotFoundError, json.JSONDecodeError, OSError):
+    except (UnicodeDecodeError, json.JSONDecodeError, OSError):
         return None
     return value if isinstance(value, dict) else None
 
 
-def dirty_ranges(path: Path, current: dict[str, int]) -> list[tuple[int, int]] | None:
+def dirty_ranges(path: Path, current: dict[str, int], base_mtime_ns: int) -> list[tuple[int, int]] | None:
     value = load_state(path)
     if value is None or any(value.get(key) != current[key] for key in current):
+        return None
+    # Each trace covers exactly one debugfs invocation. Earlier updates
+    # may not have reached this disk (e.g. a build stopped before assembly).
+    if value.get("base_mtime_ns") != base_mtime_ns:
         return None
     ranges = value.get("ranges")
     if not isinstance(ranges, list) or not ranges:
@@ -33,7 +39,7 @@ def dirty_ranges(path: Path, current: dict[str, int]) -> list[tuple[int, int]] |
         if not isinstance(item, list) or len(item) != 2:
             return None
         start, end = item
-        if not isinstance(start, int) or not isinstance(end, int) or start < 0 or end < start:
+        if type(start) is not int or type(end) is not int or not 0 <= start < end <= current["size"]:
             return None
         result.append((start, end))
     return result
@@ -45,26 +51,45 @@ def save_state(path: Path, value: dict[str, object]) -> None:
     os.replace(temporary, path)
 
 
-def data_ranges(source: int, size: int, scan_all: bool):
-    if scan_all or not hasattr(os, "SEEK_DATA"):
-        yield 0, size
-        return
-    cursor = 0
-    while cursor < size:
+def data_ranges(fd: int, offset: int, size: int):
+    """Yield allocated extents relative to a partition, or compare all on unsupported filesystems."""
+    cursor = offset
+    limit = offset + size
+    while cursor < limit:
         try:
-            start = os.lseek(source, cursor, os.SEEK_DATA)
-        except OSError:
+            start = os.lseek(fd, cursor, os.SEEK_DATA)
+        except (AttributeError, OSError) as error:
+            if isinstance(error, OSError) and error.errno == errno.ENXIO:
+                return
+            yield cursor - offset, size
             return
-        if start >= size:
+        if start >= limit:
             return
         try:
-            end = os.lseek(source, start, os.SEEK_HOLE)
-        except OSError:
-            end = size
-        start = start // BLOCK_SIZE * BLOCK_SIZE
-        end = min(size, (end + BLOCK_SIZE - 1) // BLOCK_SIZE * BLOCK_SIZE)
+            end = min(os.lseek(fd, start, os.SEEK_HOLE), limit)
+        except (AttributeError, OSError):
+            yield cursor - offset, size
+            return
+        if end <= start:
+            yield cursor - offset, size
+            return
+        yield start - offset, end - offset
+        cursor = end
+
+
+def comparison_ranges(source: int, destination: int, offset: int, size: int):
+    # Skip only holes shared by BOTH files. A hole in the source alone
+    # must clear old bytes in the destination.
+    ranges = heapq.merge(data_ranges(source, 0, size), data_ranges(destination, offset, size))
+    start = end = 0
+    for left, right in ranges:
+        if left > end:
+            if end > start:
+                yield start, end
+            start = left
+        end = max(end, right)
+    if end > start:
         yield start, end
-        cursor = max(end, cursor + BLOCK_SIZE)
 
 
 def patch_range(source: int, destination: int, destination_offset: int, start: int, end: int) -> None:
@@ -111,13 +136,15 @@ def main() -> None:
         "size": destination_identity["size"],
     }
     current_state = {
-        "version": 2,
+        "version": 3,
         "source": source_identity,
         "destination": destination_backing,
         "offset": offset,
         "size": size,
     }
     previous = load_state(state_path)
+    if offset < 0 or size <= 0 or offset + size > destination_identity["size"]:
+        raise SystemExit("partition outside destination disk image")
     if previous == current_state:
         return
     if source_identity["size"] > size:
@@ -131,18 +158,26 @@ def main() -> None:
     )
     same_destination_backing = (
         previous_destination == destination_backing
+        and previous.get("version") == current_state["version"]
         and previous.get("offset") == offset
         and previous.get("size") == size
     )
     ranges = (
-        dirty_ranges(dirty_path, source_identity)
-        if same_source_backing and same_destination_backing
+        dirty_ranges(dirty_path, source_identity, previous_source.get("mtime_ns"))
+        if same_source_backing and same_destination_backing and type(previous_source.get("mtime_ns")) is int
         else None
     )
+    # Until the entire partition has been applied there is no valid base
+    # for another incremental patch, including after process interruption.
+    state_path.unlink(missing_ok=True)
     with source_path.open("rb", buffering=0) as source_file, destination_path.open("r+b", buffering=0) as destination_file:
-        selected_ranges = ranges if ranges is not None else data_ranges(source_file.fileno(), size, True)
+        selected_ranges = ranges if ranges is not None else comparison_ranges(
+            source_file.fileno(), destination_file.fileno(), offset, size
+        )
         for start, end in selected_ranges:
             patch_range(source_file.fileno(), destination_file.fileno(), offset, start, end)
+    if identity(source_path) != source_identity:
+        raise SystemExit("partition source changed during assembly")
     save_state(state_path, current_state)
     dirty_path.unlink(missing_ok=True)
 

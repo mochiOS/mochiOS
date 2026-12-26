@@ -246,7 +246,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/file/out/mdp/app-file.tar.mdp",
-      "sha256": "b6fd0f9a33545504f0d7f2d534c9e01c7940a51e44b6848133ae3cfb05cca88e"
+      "sha256": "3ab3a988ab3c70f6b519221ec1ade6dadec3865ea62ba43a2dc125ef6fc82131"
     },
     {
       "package": {
@@ -311,7 +311,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/mail/out/mdp/app-mail.tar.mdp",
-      "sha256": "4818cbf39cdc09532bad51d1f03f5ba3f03493e58d4fbbd1e44c6cad3afeeef4"
+      "sha256": "e664b27a80ede8361a3741a61591b34335da15c1bcb01f6b8184f3d06cccdbd2"
     },
     {
       "package": {

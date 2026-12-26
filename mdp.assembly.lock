@@ -168,7 +168,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/appstore/out/mdp/app-appstore.tar.mdp",
-      "sha256": "6160c07d92412fa14a7941cce5a705a6b21b346cadd0a56051fde583e452ff0c"
+      "sha256": "facfcbb8b500a80d579e7196817db4d83d6e6fd001aa2ae97c7135f5ce7e6823"
     },
     {
       "package": {
@@ -181,7 +181,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/binder/out/mdp/app-binder.tar.mdp",
-      "sha256": "86571a50ee32f0c319c55fb67f367deedd1e38c01fb77e26ca1bd8969b1cd8f3"
+      "sha256": "d5873ae352fb8689e3b27d0a44d77e98074001492fb259128c6c8070f5d998ed"
     },
     {
       "package": {
@@ -194,7 +194,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/calculator/out/mdp/app-calculator.tar.mdp",
-      "sha256": "7e0f756f5517e85918cb6dddc6c5d7965c4f6c0c3c7e0e19e049ac203112b4b4"
+      "sha256": "05101dc2f6850df72f671c49108f523d4f92516ee2ecc82ab885e1f97946916c"
     },
     {
       "package": {
@@ -207,7 +207,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/calendar/out/mdp/app-calendar.tar.mdp",
-      "sha256": "216e5f8d2fddfd8d5ca3b70e8bb5c6d4feca4493c6898a5b900bdef6869d5339"
+      "sha256": "6e1757f00fde4ba55cf3751724e0fe3dd6950417ac89f5d87cf1dce399cf257f"
     },
     {
       "package": {
@@ -220,7 +220,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/disk-utility/out/mdp/app-disk-utility.tar.mdp",
-      "sha256": "f80fbaadd9a7be18eed99914412703c57068b0eb0d8b03201044aea12b167bb2"
+      "sha256": "3aebd20562ccd177431401a36a62362e0e7ab009f8ff389a3dbce1502c97c574"
     },
     {
       "package": {
@@ -233,7 +233,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/edit/out/mdp/app-edit.tar.mdp",
-      "sha256": "d24ad03843bf8d65d236f4e141276e7da312e1aedfbb873db809eeef3382a68c"
+      "sha256": "f4b1c82bd13982fa425b8156095154ad4bc297deab7485a931935b4f5375aea2"
     },
     {
       "package": {
@@ -246,7 +246,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/file/out/mdp/app-file.tar.mdp",
-      "sha256": "bdc56791d4733d26a4fc918082acb7c0510de19163b5b92ca7af65e5411b5358"
+      "sha256": "640a75529bac2218114372bb06da1a2c27f597225754c2205c16620574ee7bb1"
     },
     {
       "package": {
@@ -259,7 +259,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/fonts/out/mdp/app-fonts.tar.mdp",
-      "sha256": "58e219a984a5549ec8fb307d76d306a61c4ff2dc2e5424462e870a627d754cd3"
+      "sha256": "f37a5694ac5d7db48cab61aec0d3b6273639f2c41706a3cabef8478c22cd1c41"
     },
     {
       "package": {
@@ -272,7 +272,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/installer/out/mdp/app-installer.tar.mdp",
-      "sha256": "003445e7519083617a5f5cba64155ced82232aa15f02ef8d91b0e3d687a40675"
+      "sha256": "d2527f19da6c564b7e927d447fb118d1893e2e5755db9af73e2a88144b1cfcd1"
     },
     {
       "package": {
@@ -285,7 +285,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/keychain/out/mdp/app-keychain.tar.mdp",
-      "sha256": "b81da3e879b51d8dbb0731819880581821f847402b7bc61d25229dbe6451ff7a"
+      "sha256": "103c100f32478abe0699964aa6d5b90961f20cdd1feda302eaa436ba50e30d5d"
     },
     {
       "package": {
@@ -298,7 +298,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/keyboard/out/mdp/app-keyboard.tar.mdp",
-      "sha256": "9a824c2d51c2f93a322d5a46c3a3da5d01f4f48b1f71a32a19e11f4b803109a3"
+      "sha256": "4d5906be9b0b370daf7077894534c3e0e96f88db94208b82e7ed6b352207ada2"
     },
     {
       "package": {
@@ -311,7 +311,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/mail/out/mdp/app-mail.tar.mdp",
-      "sha256": "e6e1be36a0dd32f6fa04e6a616c773fdd664fcccaec6cc2819335a916cc16abc"
+      "sha256": "ccf27c398003939a6f089a34ba0064bdb04974d5d10545c2e8e49bacab194902"
     },
     {
       "package": {
@@ -324,7 +324,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/settings/out/mdp/app-settings.tar.mdp",
-      "sha256": "511314c6365d85a488e31d3ce2c975a746e7ac36349d31690e5034ce0b99abb9"
+      "sha256": "1e8e24d0e37e2fe433f9242c0adf9a25fb14cf340c1c87884264d2a9411fd173"
     },
     {
       "package": {
@@ -337,7 +337,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/system-monitor/out/mdp/app-system-monitor.tar.mdp",
-      "sha256": "8d314cb3edab2a9164ae2d57ceaa7b66bc5935689274dc97f9485d86512b7939"
+      "sha256": "816d120e1eba8aa19271ca365237beaea05023925dd418e44a11d67db0b4f984"
     },
     {
       "package": {
@@ -350,7 +350,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/terminal/out/mdp/app-terminal.tar.mdp",
-      "sha256": "19ff4a44dcab5851ef0fc8f01357aa26b36c72dd6480123c1aa43604df8a7e33"
+      "sha256": "d3ac1b4944c5586589ecd6b5b67eccef332c5abbfc4606e83a84281fd19a5518"
     },
     {
       "package": {
@@ -363,7 +363,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/terra/out/mdp/app-terra.tar.mdp",
-      "sha256": "f3ddb37701b823bb51d237be1161da77265a35f09c9bf8a369b559db3e91914d"
+      "sha256": "2667832d53cd3df17c99f6c53cc4506e0e15e40bb7646e59ec06b7434134571f"
     },
     {
       "package": {
@@ -376,7 +376,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/test.app/out/mdp/app-test-app.tar.mdp",
-      "sha256": "f99d9b27b1cfaabc399f599157e21048c5ca42b63c81acd4ba7cea000e6e77c1"
+      "sha256": "fa1bb62565d1ab9a62a3b3d6b7686d7942da48663950e34b0194c91c35bbf2e2"
     },
     {
       "package": {
@@ -389,7 +389,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/viewer/out/mdp/app-viewer.tar.mdp",
-      "sha256": "cf8a8d008ebc3675c585301ed93559138c491930fef1e38681e2782d930a1bad"
+      "sha256": "6be05848b3aeb5ab326cf517231a2cdffd3e3f3cedb4727ee2469cda30fa8261"
     },
     {
       "package": {
@@ -401,7 +401,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "tools/devkit/out/mdp/devkit-native.tar.mdp",
-      "sha256": "5d267820ca7ff49d28d25d78fc707b897782b49d32f15c90593af586ec951258"
+      "sha256": "989a8a91b695244a505991a4537fc54b5145a5bef80abcc2c5f3a593afae86ea"
     },
     {
       "package": {

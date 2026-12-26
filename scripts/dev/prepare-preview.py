@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Create one ignored Cargo workspace for Linux UI development."""
 
+import os
 import pathlib
 import re
 import shutil
 import sys
+import tempfile
 import tomllib
 
 root = pathlib.Path(sys.argv[1]).resolve()
@@ -14,8 +16,25 @@ applications = tuple(name for name, _ in discover_applications(root))
 
 
 def link(source, target):
-    if not target.exists():
-        target.symlink_to(source, target_is_directory=source.is_dir())
+    # A resource may already be covered by a linked parent directory.
+    # Do not replace anything inside the actual source tree.
+    if target.parent.resolve() == source.parent.resolve() and target.name == source.name:
+        return
+    parent = target.parent.resolve()
+    if not parent.is_relative_to(preview.resolve()):
+        raise ValueError(f"Preview link outside generated workspace: {target}")
+    relative = pathlib.Path(os.path.relpath(source, parent))
+    if target.is_symlink():
+        if target.readlink() == relative:
+            return
+        # Repair both dangling links and links into a different checkout.
+        # Readers see either complete link, never a missing source directory.
+        with tempfile.TemporaryDirectory(dir=parent) as temp:
+            replacement = pathlib.Path(temp) / "link"
+            replacement.symlink_to(relative, target_is_directory=source.is_dir())
+            replacement.replace(target)
+    else:
+        target.symlink_to(relative, target_is_directory=source.is_dir())
 
 
 def write_if_changed(path, text):

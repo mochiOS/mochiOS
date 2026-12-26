@@ -157,6 +157,30 @@ class PreviewBuildTests(unittest.TestCase):
             subprocess.run(command, check=True)
             self.assertEqual(target.read_text(), source.read_text())
 
+            # A copied workspace may have live links into the original checkout
+            # as well as dangling links left behind after a directory move.
+            with tempfile.TemporaryDirectory() as other:
+                moved = Path(other) / "workspace"
+                shutil.copytree(root, moved, symlinks=True)
+                preview = moved / "out/build/preview"
+                app_link = preview / "applications/appstore/src"
+                app_link.unlink()
+                app_link.symlink_to(store / "src")
+                core_link = preview / "frameworks/appcore/src"
+                core_link.unlink()
+                core_link.symlink_to(root / "missing")
+                (moved / "applications/appstore/src/main.rs").write_text("fn main() { /* moved */ }")
+                subprocess.run([*command[:-1], str(moved)], check=True)
+                self.assertIn("moved", (app_link / "main.rs").read_text())
+                self.assertEqual(core_link.resolve(), moved / "tools/devkit/crates/appcore/src")
+                self.assertFalse(app_link.readlink().is_absolute())
+                self.assertFalse(core_link.readlink().is_absolute())
+                self.assertEqual((store / "src/main.rs").read_text(), "fn main() {}\n")
+                before = app_link.lstat().st_mtime_ns
+                subprocess.run([*command[:-1], str(moved)], check=True)
+                self.assertEqual(app_link.lstat().st_mtime_ns, before)
+
+
 
 if __name__ == "__main__":
     unittest.main()

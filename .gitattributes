@@ -1,0 +1,4 @@
+# Scripts executed by Unix interpreters must keep LF even with core.autocrlf=true.
+*.sh text eol=lf
+*.pl text eol=lf
+*.py text eol=lf

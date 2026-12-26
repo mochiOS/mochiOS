@@ -194,7 +194,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/calculator/out/mdp/app-calculator.tar.mdp",
-      "sha256": "d219ff72574c152fe12e9a563122ca04b49602fd1df2c5c6124b4e8dbb779b31"
+      "sha256": "246aa3d66f8d8a647b0d5bff91ecd3cb19e15446d67d857f19ce57b85cf992c1"
     },
     {
       "package": {
@@ -207,7 +207,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/calendar/out/mdp/app-calendar.tar.mdp",
-      "sha256": "530b43293a3b6640970db0d764fc1aa66f8eb7c79ead982c3f7e9fcc93fb0f34"
+      "sha256": "f2ce690bf71743f513febd40caf0337a3c2aacefb040988e3e7a8fd31211900e"
     },
     {
       "package": {

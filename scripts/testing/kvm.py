@@ -205,7 +205,6 @@ def run(root, directory, image, cases, run_id, timeout):
             vm.qmp.tap("ret")
         transport = SerialReport(session)
         with (directory / "serial.log").open("rb") as source, (directory / "guest.jsonl").open("wb") as log:
-            pending = b""
             received = 0
             phase_deadline = time.monotonic() + 40
             while not transport.finished:
@@ -219,18 +218,13 @@ def run(root, directory, image, cases, run_id, timeout):
                 received += len(data)
                 if received > 16 * 1024 * 1024:
                     raise ValueError("guest serial log exceeded the 16 MiB limit")
-                pending += data
-                while b"\n" in pending:
-                    raw, pending = pending.split(b"\n", 1)
-                    raw += b"\n"
+                for raw in transport.lines(data):
                     if raw.startswith(transport.RECORD):
                         log.write(raw[len(transport.RECORD):])
                         log.flush()
                     frame = transport.accept_line(raw)
                     if frame is not None:
                         phase_deadline = time.monotonic() + (next(c["timeout"] for c in cases if c["id"] == session.active) + 5 if session.active else 10)
-                if len(pending) > 65568:
-                    raise ValueError("guest result exceeds the frame limit")
         vm.qmp.capture(directory / "completed.png")
         results.extend(session.results)
         results.append(Result("kvm.report-complete", "pass", time.monotonic()-start))

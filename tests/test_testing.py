@@ -73,6 +73,22 @@ class ProtocolTests(unittest.TestCase):
         for raw in [b'{"a":1,"a":2}\n',b'{}',b'x'*65537+b'\n',b'[]\n']:
             with self.assertRaises(ValueError): decode_frame(raw)
 
+    def test_serial_memory_sample_during_frame(self):
+        sample = (b"[memory] tick=5332 usable_pages=481418 free_pages=379357 "
+                  b"heap_bytes=29085696 recycled=0 largest_run=371233 exhausted=0 "
+                  b"contiguous_failed=0\n")
+        record = SerialReport.RECORD + b'{"elapsed_ms":338}\n'
+        for cut in range(1, len(record)):
+            report = SerialReport(self.session())
+            self.assertEqual(list(report.lines(record[:cut] + sample[:30])), [])
+            self.assertEqual(list(report.lines(sample[30:] + record[cut:])), [record])
+        report = SerialReport(self.session())
+        broken = record[:-3] + b"[memory] invalid\n"
+        with self.assertRaises(ValueError):
+            report.accept_line(next(report.lines(broken)))
+        with self.assertRaises(ValueError):
+            list(report.lines(b"x" * 65569))
+
     def test_serial_completion_requires_the_exact_run_and_result(self):
         session = self.session()
         transport = SerialReport(session)

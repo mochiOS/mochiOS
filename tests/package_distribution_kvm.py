@@ -192,7 +192,6 @@ def boot_and_collect(options, directory, disk, run_id):
     frames = []
     error = ""
     position = 0
-    pending = b""
     try:
         while not (directory / "qmp.sock").exists():
             if time.monotonic() > deadline:
@@ -213,11 +212,9 @@ def boot_and_collect(options, directory, disk, run_id):
             vm.check()
             serial = serial_path.read_bytes() if serial_path.exists() else b""
             if len(serial) > position:
-                pending += serial[position:]
+                data = serial[position:]
                 position = len(serial)
-                while b"\n" in pending:
-                    raw, pending = pending.split(b"\n", 1)
-                    raw += b"\n"
+                for raw in transport.lines(data):
                     frame = transport.accept_line(raw)
                     if frame is not None:
                         frames.append(frame)

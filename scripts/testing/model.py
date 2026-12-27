@@ -121,6 +121,35 @@ class SerialReport:
     def __init__(self, session):
         self.session = session
         self.finished = False
+        self._pending = self._fragment = b""
+
+    # debug_write releases the serial lock between chunks. A complete
+    # kernel pressure sample may interrupt a record at any byte boundary.
+    _sample = re.compile(
+        rb"\[memory\] tick=\d+ usable_pages=\d+ free_pages=\d+ heap_bytes=\d+ "
+        rb"recycled=\d+ largest_run=\d+ exhausted=\d+ contiguous_failed=\d+\r?\n"
+    )
+
+    def lines(self, data):
+        pending = self._pending + data
+        start = 0
+        while (end := pending.find(b"\n", start)) != -1:
+            raw = self._fragment + pending[start:end + 1]
+            start = end + 1
+            self._fragment = b""
+            sample = self._sample.search(raw)
+            if sample and sample.start():
+                prefix = raw[:sample.start()]
+                if any(prefix.startswith(tag) or tag.startswith(prefix)
+                       for tag in (self.RECORD, self.FINISH)):
+                    if len(prefix) > 65568:
+                        raise ValueError("guest result exceeds the frame limit")
+                    self._fragment = prefix
+                    continue
+            yield raw
+        self._pending = pending[start:]
+        if len(self._pending) + len(self._fragment) > 65568:
+            raise ValueError("guest result exceeds the frame limit")
 
     def accept_line(self, raw):
         if not raw.startswith((self.RECORD, self.FINISH)):

@@ -2,6 +2,7 @@
 """Keep generated built-in manifests compatible with native readers and TOML."""
 import importlib.util
 from pathlib import Path
+import tempfile
 import tomllib
 import unittest
 
@@ -12,6 +13,20 @@ spec.loader.exec_module(image)
 
 
 class ManifestSerializationTests(unittest.TestCase):
+    def test_web_trust_profile_rejects_stale_artifacts(self):
+        development = dict(DEVELOPMENT_TEST_WEB_PKI='y', DEVELOPMENT_SYSTEM_SIGNATURES='y')
+        with tempfile.TemporaryDirectory() as directory:
+            service = Path(directory) / 'network.service'
+            service.write_bytes(b'normal')
+            image.check_web_trust({}, service)
+            with self.assertRaises(image.Error):
+                image.check_web_trust(development, service)
+            service.write_bytes((ROOT/'user/crates/tls-client/test-fixtures/test-root.cert.pem').read_bytes())
+            image.check_web_trust(development, service)
+            for config in ({}, dict(DEVELOPMENT_TEST_WEB_PKI='y')):
+                with self.assertRaises(image.Error):
+                    image.check_web_trust(config, service)
+
     def test_native_catalog_fields_are_bare_and_round_trip(self):
         data = {'package': {'name': 'Files', 'id': 'org.mochios.files'},
                 'application': {'entry': 'entry.elf'},

@@ -47,7 +47,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "boot/out/mdp/boot.tar.mdp",
-      "sha256": "7d7060f3e6199cafdc854ee2fce21f1a4a63c5fb02c138f6af2756a376a5e540"
+      "sha256": "da1dbea38fae27e4832e2a5f13dbc720f893bd7f35e7b81616ae2d0564aa2d3e"
     },
     {
       "package": {

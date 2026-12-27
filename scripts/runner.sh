@@ -379,8 +379,6 @@ QEMU_ARGS=(
     -cpu "${QEMU_CPU}"
     -rtc base=utc,clock=host
     -serial stdio
-    -no-reboot
-    -no-shutdown
     -boot order=c,menu=off,strict=on
     -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}"
     -drive "if=pflash,format=raw,file=${OVMF_VARS}"
@@ -462,6 +460,9 @@ esac
 
 if [[ "${DEBUG_QEMU_GUI:-y}" != "y" || "${NOGUI:-0}" == "1" ]]; then
     GUI_MODE=0
+    # Preserve a stopped guest for smoke diagnostics. Interactive sessions
+    # must honor guest-initiated restart and power-off.
+    QEMU_ARGS+=(-no-reboot -no-shutdown)
     if [[ "${QEMU_VIRTIO_GPU_ENABLED}" == "y" && "${QEMU_GPU_BACKEND}" == "virgl" ]]; then
         if [[ "${QEMU_GL_DISPLAY}" == "auto" ]]; then
             if [[ -n "${DRM_RENDER_NODE}" ]]; then

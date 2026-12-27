@@ -111,6 +111,7 @@ def require_tools(names):
 
 def default_host_tool(name):
     for candidate in (
+        ROOT / "out/build/os/host-tools/release" / name,
         ROOT / "out/build/os/host-tools" / name,
         ROOT / "out/host-tools" / name,
         ROOT / "out/build/host-tools" / name,
@@ -548,8 +549,8 @@ def package_release(options, work, version, binary, log_path):
             steps[name] = result.returncode
             log.write(f"$ {' '.join(map(str, argv))}\n")
             log.write(f"exit={result.returncode}\n{result.stdout}{result.stderr}\n")
-            if name != "verify" and result.returncode != 0:
-                break
+            if result.returncode != 0:
+                raise RuntimeError(f"{name} failed for {version}; see {log_path}")
     if not signed.is_file():
         raise RuntimeError(f"signing did not produce {signed.name}; see {log_path}")
     manifest = mpkg_manifest(signed)
@@ -1175,7 +1176,7 @@ def parse_options(argv):
     parser.add_argument("--msign", type=Path, default=default_host_tool("msign"))
     parser.add_argument("--certificate", type=Path, default=ROOT / "tools/devkit/fixtures/development/developer.cert.b64")
     parser.add_argument("--signing-key", type=Path, default=ROOT / "tools/devkit/fixtures/development/developer.key")
-    parser.add_argument("--root-public-key", type=Path, default=ROOT / "tools/devkit/fixtures/development/root.pub")
+    parser.add_argument("--root-public-key", type=Path, default=ROOT / "tools/devkit/fixtures/development/issuer.pub")
     parser.add_argument("--consent-pattern", default=r"(?i)(approve|allow|consent|permission)")
     parser.add_argument("--consent-response", default="y")
     parser.add_argument("--unix-time", type=int, default=None, help="certificate validity time (default: now)")

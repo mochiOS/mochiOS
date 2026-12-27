@@ -47,7 +47,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "boot/out/mdp/boot.tar.mdp",
-      "sha256": "17f59c5d6cb4ad6413f1228f81999ddac973998348a4e9d322bdecd5687ac6fd"
+      "sha256": "6f6650bcb3911a54e3bb20dca2bb8de652e6b03613e674f8f331beeaabd4ea7d"
     },
     {
       "package": {
@@ -83,7 +83,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "services/out/mdp/services.tar.mdp",
-      "sha256": "0c6843cbcbb52f40a41edaca20d66760b7e75bb968edc37ca9e6f6a9b5b55d14"
+      "sha256": "d13b1f1a05d009eeb948c15ceed59bf90082bc5007f2ca11fcace4f62fa0ecd4"
     },
     {
       "package": {
@@ -181,7 +181,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "applications/binder/out/mdp/app-binder.tar.mdp",
-      "sha256": "e839c0c1a4550df1ae6e532e069781bfc26701339ed42d67d2ed99b023aa4c55"
+      "sha256": "5c65b738193ac7a818223f730dbf2f84854aef378f1e67a2f857d267055c5cd5"
     },
     {
       "package": {

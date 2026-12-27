@@ -83,7 +83,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "services/out/mdp/services.tar.mdp",
-      "sha256": "d13b1f1a05d009eeb948c15ceed59bf90082bc5007f2ca11fcace4f62fa0ecd4"
+      "sha256": "094e1f4714e930fbb1881a082e89605026e7de9ec985b3a5094fcaf0a8175b54"
     },
     {
       "package": {

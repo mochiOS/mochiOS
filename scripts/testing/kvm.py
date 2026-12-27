@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,6 +8,7 @@ import time
 
 from .model import GuestSession, Result, SerialReport
 from .qmp import Qmp
+from .inbox import prepare_guest_disk
 from .evidence import digest
 
 
@@ -94,7 +96,7 @@ class VM:
             time.sleep(.1)
         raise TimeoutError("timed out waiting for " + label)
 
-    def boot(self):
+    def boot(self, *, autorun=False):
         self.wait(lambda: (self.directory / "qmp.sock").exists(), "QMP")
         self.qmp = Qmp(self.directory / "qmp.sock")
         self.details["kvm"] = self.qmp.command("query-kvm")
@@ -117,8 +119,16 @@ class VM:
                 if self.qmp.frame(self.directory / ".frame.ppm").launcher():
                     return True
             return False
-        self.wait(open_launcher, "desktop and launcher input readiness")
-        self.details["stages"]["launcher"] = round(time.monotonic() - self.started, 3)
+        if autorun:
+            # The development startup profile opens Terminal itself. Sending
+            # the launcher chord here would obscure it and steal focus.
+            self.wait(lambda: SerialReport.RECORD.decode() in self.serial()
+                      and self.qmp.frame(self.directory / ".frame.ppm").terminal(),
+                      "autorun Terminal and first guest record")
+            self.qmp.capture(self.directory / "terminal.png")
+        else:
+            self.wait(open_launcher, "desktop and launcher input readiness")
+        self.details["stages"]["autorun" if autorun else "launcher"] = round(time.monotonic() - self.started, 3)
         nodes = []
         for entry in Path(f"/proc/{self.process.pid}/fd").iterdir():
             try:
@@ -161,19 +171,38 @@ class VM:
         (self.directory / "vm.json").write_text(json.dumps(self.details, indent=2) + "\n")
 
 
+def guest_plan(run_id, cases):
+    GuestSession(run_id, cases)
+    if not re.fullmatch(r"[a-f0-9]{32}", run_id) or any(
+        not re.fullmatch(r"[a-z0-9.-]{1,64}", case["id"]) for case in cases
+    ):
+        raise ValueError("invalid autorun plan")
+    return f"run_id={run_id}\ncases={','.join(case['id'] for case in cases)}\n"
+
+
 def run(root, directory, image, cases, run_id, timeout):
     results = []
     session = GuestSession(run_id, cases)
     vm = None
+    scratch = None
     start = time.monotonic()
     try:
+        autorun = os.environ.get("MOCHIOS_TEST_AUTORUN") == "1"
+        if autorun:
+            plan = directory / "plan.conf"
+            plan.write_text(guest_plan(run_id, cases), encoding="ascii")
+            scratch = directory / "autorun.raw"
+            prepare_guest_disk(image, scratch, {"/tmp/test-inbox/plan.conf": plan})
+            image = scratch
         vm = VM(root, directory, image, timeout)
-        vm.boot()
+        vm.boot(autorun=autorun)
         results.append(Result("kvm.boot", "pass", time.monotonic()-start))
-        vm.terminal()
+        if not autorun:
+            vm.terminal()
         results.append(Result("desktop.terminal", "pass", time.monotonic()-start))
-        vm.qmp.text(f"os-test {run_id}")
-        vm.qmp.tap("ret")
+        if not autorun:
+            vm.qmp.text(f"os-test {run_id}")
+            vm.qmp.tap("ret")
         transport = SerialReport(session)
         with (directory / "serial.log").open("rb") as source, (directory / "guest.jsonl").open("wb") as log:
             pending = b""
@@ -216,6 +245,8 @@ def run(root, directory, image, cases, run_id, timeout):
     finally:
         if vm is not None:
             vm.close()
+        if scratch is not None:
+            scratch.unlink(missing_ok=True)
     present = {r.id for r in results}
     for case in cases:
         if case["id"] not in present:

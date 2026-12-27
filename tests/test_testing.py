@@ -11,6 +11,18 @@ from scripts.testing.qmp import Frame
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_autorun_plan_preserves_inventory_and_rejects_extra_fields(self):
+        from scripts.testing.kvm import guest_plan
+        nonce = "a" * 32
+        cases = [{"id": "native.identity"}, {"id": "posix.fd-sharing"}]
+        self.assertEqual(guest_plan(nonce, cases),
+                         f"run_id={nonce}\ncases=native.identity,posix.fd-sharing\n")
+        for invalid in ([], cases * 2, [{"id": "one,two"}], [{"id": "a\nb=c"}]):
+            with self.assertRaises(ValueError):
+                guest_plan(nonce, invalid)
+        with self.assertRaises(ValueError):
+            guest_plan(nonce + "\n", cases)
+
     def session(self):
         return GuestSession("run", [{"id": "first"}, {"id": "second"}])
 

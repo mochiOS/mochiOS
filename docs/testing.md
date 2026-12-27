@@ -34,6 +34,20 @@ python3 scripts/test.py host --list
 python3 scripts/test.py kvm --list
 ```
 
+### 開発用イメージの自動起動試験
+
+デスクトップのランチャーを介さずにゲスト試験を実行する場合は、開発用構成で
+`USER_AUTORUN_OS_TEST=y` を選び、次のコマンドを実行します。
+
+```sh
+MOCHIOS_TEST_AUTORUN=1 MOCHIOS_TEST_DISPLAY=egl-headless mmake -v test
+```
+
+KVM、VirGL、EGL と、Data パーティションの処理に使う sfdisk、debugfs が必要です。
+テスト計画は起動ごとにディスクの作業コピーへ書き込みます。元のイメージは変更しません。
+Terminal の画面とシリアル上のゲスト試験開始を待ちます。ランチャーのキーボード操作はこの経路の検査対象外です。
+製品構成では使えません。試験後は元の設定に戻し、`mmake image` で通常イメージを再生成します。
+
 ## 登録と共通ライブラリ
 
 試験一覧は [`tests/catalog.toml`](../tests/catalog.toml) に置きます。ホスト試験はコマンドと制限時間、

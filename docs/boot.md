@@ -184,5 +184,17 @@ FACS先頭ページもデバイス用のマッピングから除外します。
 `AP trampoline reserved` と `S3 resume page reserved` が別のページを示すこと、
 `entry: retained S3 resume page and firmware descriptor` に続いて
 カーネル初期化とデスクトップ表示が完了することを確認しました。
-この試験はページの確保と引き継ぎまでを対象とします。復帰コードは未配置で、
-ファームウェアの復帰先は変更しません。
+カーネルは補助CPUと復帰用の各ページに同じ16・32・64ビット移行コードを配置し、
+各ページの先頭を基準にジャンプ先とGDTを補正します。補助CPUの起動が全て完了すると
+起動用ページのCR3と一時スタックの参照を消去します。起動確認がタイムアウトした場合、
+遅れて起動するCPUのためにスタックを保持し、後続CPUへの起動要求を打ち切ります。
+
+復帰用ページのCR3・スタック・引き渡し先は未設定です。CR3がゼロの場合は
+ページングを有効にする前に停止します。FACSの復帰先は変更しません。
+
+標準の `mmake image` 後、次の試験で両ページの配置と記述子、補助CPUの起動完了、
+ランチャーの入力応答を確認できます。S3への移行・復帰はこの試験の対象外です。
+
+```sh
+MOCHIOS_TEST_DISPLAY=egl-headless python3 scripts/tests/resume-page-kvm.py out/artifacts/disk.img
+```

@@ -52,3 +52,36 @@ timeout = 30
 [[guest]]
 id = "security.signed-image"
 timeout = 30
+[[guest]]
+id = "runtime.memory-alias"
+timeout = 30
+[[guest]]
+id = "runtime.usage"
+timeout = 30
+[[guest]]
+id = "runtime.sleep-and-resume"
+timeout = 30
+[[guest]]
+id = "runtime.child-stdio"
+timeout = 30
+[[guest]]
+id = "runtime.path-resolution"
+timeout = 30
+[[guest]]
+id = "runtime.service-lookup"
+timeout = 30
+[[guest]]
+id = "runtime.c-allocator"
+timeout = 30
+[[guest]]
+id = "runtime.cpu-features"
+timeout = 30
+[[guest]]
+id = "runtime.mapped-file"
+timeout = 60
+[[guest]]
+id = "runtime.io-errors"
+timeout = 60
+[[guest]]
+id = "runtime.ipc-profile"
+timeout = 60

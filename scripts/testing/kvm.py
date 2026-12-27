@@ -100,8 +100,25 @@ class VM:
         self.details["kvm"] = self.qmp.command("query-kvm")
         if self.details["kvm"] != {"enabled": True, "present": True}:
             raise RuntimeError("QEMU did not enable KVM")
-        self.wait(lambda: all(marker in self.serial() for marker in (
-            "Binder.app ready", "resident requests enabled", "execution presenter ready", "IME initialization finished")), "desktop and input readiness")
+        # Normal images keep service logs private. Require an observable
+        # response to input instead of waiting for debug-only serial messages.
+        self.wait(lambda: "Kernel initialization complete" in self.serial(), "kernel initialization")
+        def open_launcher():
+            frame = self.qmp.frame(self.directory / ".frame.ppm")
+            if frame.launcher():
+                return False
+            self.qmp.capture(self.directory / "desktop.png")
+            self.qmp.key("alt", True)
+            self.qmp.tap("spc")
+            self.qmp.key("alt", False)
+            for _ in range(10):
+                time.sleep(.15)
+                self.check()
+                if self.qmp.frame(self.directory / ".frame.ppm").launcher():
+                    return True
+            return False
+        self.wait(open_launcher, "desktop and launcher input readiness")
+        self.details["stages"]["launcher"] = round(time.monotonic() - self.started, 3)
         nodes = []
         for entry in Path(f"/proc/{self.process.pid}/fd").iterdir():
             try:
@@ -113,13 +130,8 @@ class VM:
         if not nodes:
             raise RuntimeError("QEMU has no DRM render device; GL environment was not verified")
         self.details["render_devices"] = nodes
-        self.qmp.capture(self.directory / "desktop.png")
 
     def terminal(self):
-        self.qmp.key("alt", True)
-        self.qmp.tap("spc")
-        self.qmp.key("alt", False)
-        self.wait(lambda: self.qmp.frame(self.directory / ".frame.ppm").launcher(), "application launcher", 15)
         self.qmp.text("terminal")
         time.sleep(.5)
         self.qmp.tap("ret")

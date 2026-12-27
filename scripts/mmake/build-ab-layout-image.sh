@@ -96,7 +96,7 @@ truncate -s "${data_mb}M" "$data_image"
 cp -a "$rootfs_stage/bin" "$rootfs_stage/applications" "$rootfs_stage/libraries" \
     "$rootfs_stage/home" "$rootfs_stage/var" "$rootfs_stage/tmp" "$data_stage/"
 if [[ -f $rootfs_stage/.mochios-ownership ]]; then
-    awk '$1 ~ /^(home|var|tmp)\//' \
+    awk '$1 ~ /^(bin|applications|libraries|home|var|tmp)(\/|$)/' \
         "$rootfs_stage/.mochios-ownership" > "$data_stage/.mochios-ownership"
 fi
 fakeroot -- sh -c 'stage=$1; image=$2; chown -R 0:0 "$stage"; exec mke2fs -q -t ext4 -O ^has_journal -b 4096 -d "$stage" -F -L MOCHI_DATA "$image"' \

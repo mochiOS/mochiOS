@@ -140,6 +140,16 @@ for directory in /bin /applications /libraries /libraries/fonts /home/root /var/
         echo "data partition is missing $directory" >&2; exit 1;
     }
 done
+owners=$(dirname "$image")/rootfs/.mochios-ownership
+if [[ -f $owners ]]; then
+    while read -r path uid gid; do
+        [[ $path == libraries/users/* ]] || continue
+        debugfs -R "stat /$path" "$data_image" 2>/dev/null |
+            grep -Eq "User: +$uid +Group: +$gid( |$)" || {
+                echo "wrong Data owner for $path" >&2; exit 1;
+            }
+    done < "$owners"
+fi
 cmp -s "$(dirname "$image")/rootfs/var/lib/accounts/users.db" \
     <(debugfs -R 'cat /var/lib/accounts/users.db' "$data_image" 2>/dev/null) || {
     echo "data partition has the wrong initial account database" >&2; exit 1;

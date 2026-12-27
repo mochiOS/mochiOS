@@ -10,6 +10,40 @@ from scripts.testing.process import command
 from scripts.testing.qmp import Frame
 
 
+class TrialBootTests(unittest.TestCase):
+    def test_host_confirmation_never_changes_the_reboot_image(self):
+        from scripts.testing.trial import MIB, verify_state
+        from subprocess import CompletedProcess
+
+        def confirm(args, **kwargs):
+            self.assertEqual(args[1].read_bytes(), b"B" * MIB)
+            args[1].write_bytes(b"confirmed by host")
+            return CompletedProcess(args, 0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            disk = Path(tmp) / "disk.img"
+            disk.write_bytes(b"A" * MIB + b"B" * MIB)
+            copy = Path(tmp) / "state"
+            with patch("scripts.testing.trial.partition_range", return_value=(MIB, MIB)), \
+                 patch("scripts.testing.trial.subprocess.run", side_effect=confirm):
+                with self.assertRaisesRegex(RuntimeError, "left B pending"):
+                    verify_state(disk, copy, "confirm")
+            self.assertEqual(disk.read_bytes(), b"A" * MIB + b"B" * MIB)
+
+    def test_corrupt_state_is_not_a_successful_confirmation(self):
+        from scripts.testing.trial import MIB, verify_state
+        from subprocess import CompletedProcess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            disk = Path(tmp) / "disk.img"
+            disk.write_bytes(bytes(MIB))
+            failure = CompletedProcess([], 1, stderr="boot-state load failed")
+            with patch("scripts.testing.trial.partition_range", return_value=(0, MIB)), \
+                 patch("scripts.testing.trial.subprocess.run", return_value=failure):
+                with self.assertRaisesRegex(RuntimeError, "boot-state load failed"):
+                    verify_state(disk, Path(tmp) / "copy", "confirm")
+
+
 class ProtocolTests(unittest.TestCase):
     def test_autorun_plan_preserves_inventory_and_rejects_extra_fields(self):
         from scripts.testing.kvm import guest_plan

@@ -4,6 +4,12 @@ set -euo pipefail
 root=$1
 trial_image=$2
 confirm_tool=$3
+# Release images keep service logs private. Use the standard desktop KVM
+# probe and the on-disk trial state. Keep the serial checks for diagnostics.
+if [[ ${SMOKE_CHECK_SERVICE_LOGS:-0} != 1 ]]; then
+    export PYTHONPATH="$root/scripts"
+    exec python3 -m testing.trial "$root" "$trial_image" "$confirm_tool"
+fi
 test_dir=$(mktemp -d "$root/out/build/os/ab-trial-confirm.XXXXXX")
 finish() {
     result=$?

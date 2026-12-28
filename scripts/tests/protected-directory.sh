@@ -7,6 +7,7 @@ case ${1:-} in
     '') export DIRECTORY_FEATURE=directory-acceptance; target=system-data-directory-update-test ;;
     integrity) export DIRECTORY_FEATURE=content-acceptance; target=system-data-directory-readback-test ;;
     generation) export DIRECTORY_FEATURE=generation-acceptance; target=system-data-directory-content-test ;;
+    replay) export DIRECTORY_FEATURE=replay-acceptance; target=system-data-directory-content-test ;;
     authority) export DIRECTORY_FEATURE=authority-acceptance; target=system-data-directory-content-test ;;
     content) export DIRECTORY_FEATURE=content-acceptance; target=system-data-directory-content-test ;;
     extent) export DIRECTORY_FEATURE=extent-acceptance; target=system-data-directory-extent-test ;;
@@ -19,6 +20,21 @@ test -r /dev/kvm && test -w /dev/kvm || exit 1
 
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
+unset MOCHIOS_TEST_PRIOR_FILE_GENERATION
+if [[ $DIRECTORY_FEATURE == replay-acceptance ]]; then
+    # 同じファイル番号を使う独立した試験媒体で、参照の世代だけを前の起動から引き継ぐ。
+    evidence_root=${EA_EVIDENCE_DIR:-$work}
+    mkdir -p -- "$evidence_root"
+    EA_EVIDENCE_DIR=$(mktemp -d "$evidence_root/file-replay.XXXXXXXX")
+    export EA_EVIDENCE_DIR
+    bash scripts/tests/protected-directory.sh extent
+    first=("$EA_EVIDENCE_DIR"/system-data-directory-extent.boot-1.*)
+    [[ ${#first[@]} == 1 && $(<"${first[0]}/result") == PASS ]]
+    prior=$(awk '/^\[mBoot\] Data directory generation / { sub(/\r$/, ""); print $NF }' "${first[0]}/serial.log")
+    [[ $prior =~ ^[1-9][0-9]*$ ]]
+    export MOCHIOS_TEST_PRIOR_FILE_GENERATION="$prior"
+fi
+
 export MDP_CONTEXT="$root" MDP_VARIABLES="$work/vars.json" MMAKE_JOBS=${JOBS:-3}
 python3 tools/devkit/build-support/context.py
 

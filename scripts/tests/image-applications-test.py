@@ -63,7 +63,7 @@ class DistributionTests(unittest.TestCase):
         write('libraries/fonts/out/fonts/fixture.ttf')
         write('out/cache/newlib/hello/hello.elf')
         write('.config', b'USER_INSTALL_DEVELOPER_TOOLS=n\nUSER_BUILD_SELFTESTS=n\n')
-        binaries = {'rust-std-demo', 'msh', 'sudo', 'echo', 'ls', 'pwd', 'true', 'false', 'cat', 'touch', 'rm', 'id',
+        binaries = {'rust-std-demo', 'msh', 'sudo', 'echo', 'ls', 'pwd', 'true', 'false', 'cat', 'touch', 'mkdir', 'cp', 'mv', 'rm', 'id',
                     'useradd', 'userdel', 'userlist', 'mpk', 'net', 'gcc', 'os-test', 'test_gui', 'test_desktop',
                     'pkg'}
         binaries |= {app['binary'] for app in module.plan(ROOT, 'installer', {a['config']: 'y' for a in module.catalog(ROOT)['optional']})}

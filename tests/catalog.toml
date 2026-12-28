@@ -33,7 +33,7 @@ command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "fil
 [[host]]
 id = "ext4-access"
 timeout = 180
-command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "ext4_mount_namespace", "volume_access"]
+command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "ext4_mount_namespace", "--test", "filesystem_timestamp_updates", "--", "volume_access", "rename", "retention"]
 
 [[host]]
 id = "rename-wire"

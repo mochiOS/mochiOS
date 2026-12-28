@@ -79,7 +79,7 @@ test_targets=()
 if [[ $app == test ]]; then
     env CARGO_TARGET_DIR="$root/out/build/preview/target" CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-1}" \
         cargo test --manifest-path "$root/out/build/preview/Cargo.toml" \
-        "${cargo_patches[@]}" -p viewkit -p mochios-file-publication --lib
+        "${cargo_patches[@]}" -p mochios-appcore -p mochios-file-publication -p viewkit --lib
     # Select exactly the catalogue's primary binaries in a single Cargo graph.
     # This shares framework dependencies without running auxiliary tools.
     app_catalog=$(python3 "$script_dir/preview_catalog.py" "$root" --pairs)

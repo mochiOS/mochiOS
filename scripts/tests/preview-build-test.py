@@ -81,6 +81,8 @@ class PreviewBuildTests(unittest.TestCase):
             self.assertNotIn("auxiliary", command)
             self.assertEqual(command.count("mochios-appcore.path="), 2)
             self.assertIn("-p viewkit --lib", command)
+            self.assertIn("-p mochios-appcore", command.splitlines()[0])
+            self.assertIn("-p mochios-file-publication", command.splitlines()[0])
             self.assertIn("mochios-appcore.path=", command)
             self.assertIn("out/build/preview/frameworks/appcore", command)
 

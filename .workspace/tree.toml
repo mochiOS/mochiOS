@@ -19527,3 +19527,11 @@ path = "cexts"
 hash = "8e38e62fb974d4130985bd109f8bd616b2840512"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Add typed V1 services, single-source declarations and a standalone Rust SDK"
+
+[[entries]]
+date = "2026-12-28T22:47:30.649823035+09:00"
+snapshot = "2e88684faabed6e74914f7f4"
+path = "mboot"
+hash = "e0b63e36b14014adb99d79e85be7b00cded79cb2"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record final Cargo patch ordering for the boot build"

@@ -17,7 +17,32 @@ from .model import Result, SerialReport
 
 MIB = 1024 * 1024
 FAULTS = ("storage.interrupted", "storage.unclean", "storage.bitmap", "storage.unclean-bitmap")
-CASES = tuple(name for fault in FAULTS for name in (fault, fault + ".repaired"))
+REPAIRED = ("storage.inventory", "storage.repaired", "posix.files", "posix.document-save")
+
+
+def protected_cases(fault):
+    if fault == "storage.interrupted":
+        return ("storage.checkpoint", fault)
+    return ("storage.bitmap" if fault == "storage.unclean-bitmap" else fault,)
+
+
+def report_id(phase, primary, name):
+    return phase if name == primary else f"{phase}.{name}"
+
+
+def required_results():
+    """Keep later checks visible even if preparation or the first boot fails."""
+    for fault in FAULTS:
+        protected = protected_cases(fault)
+        for phase, primary, names in (
+            (fault, protected[-1], protected),
+            (fault + ".repaired", "storage.repaired", REPAIRED),
+        ):
+            for name in ("kvm.boot", "desktop.terminal", *names, "kvm.report-complete"):
+                yield report_id(phase, primary, name)
+
+
+CASES = tuple(required_results())
 
 
 def damage_bitmap(partition, *, unclean=False):
@@ -197,7 +222,7 @@ def check_repaired(root, work, raw, partition, seed, run_id, timeout):
         raise RuntimeError("offline repair changed the original file")
     plan = [
         {"id": name, "timeout": 30}
-        for name in ("storage.inventory", "storage.repaired", "posix.files", "posix.document-save")
+        for name in REPAIRED
     ]
     inbox = repaired / "plan.conf"
     inbox.write_text(guest_plan(run_id, plan), encoding="ascii")
@@ -232,10 +257,8 @@ def run_recovery(root, directory, image, run_id, timeout):
                 seed.write_bytes(b"original contents\n")
                 # Both bitmap fixtures require the same strict guest diagnosis.
                 combined = case == "storage.unclean-bitmap"
-                guest_case = "storage.bitmap" if combined else case
-                plan = [{"id": guest_case, "timeout": 30}]
-                if case == "storage.interrupted":
-                    plan.insert(0, {"id": "storage.checkpoint", "timeout": 30})
+                names = protected_cases(case)
+                plan = [{"id": name, "timeout": 30} for name in names]
                 inbox = work / "plan.conf"
                 inbox.write_text(guest_plan(run_id, plan), encoding="ascii")
                 files = {"/tmp/test-inbox/plan.conf": inbox}
@@ -285,10 +308,7 @@ def run_recovery(root, directory, image, run_id, timeout):
                 observed = run_guest(root, work, raw, plan, run_id, timeout,
                                      prepared=True, dismiss_warning=True)
                 for result in observed:
-                    if result.id == guest_case:
-                        result.id = case
-                    else:
-                        result.id = case + "." + result.id
+                    result.id = report_id(case, names[-1], result.id)
                 if observed and all(item.status == "pass" for item in observed):
                     check_protection(work, raw, partition)
                     if case == "storage.interrupted":
@@ -300,7 +320,7 @@ def run_recovery(root, directory, image, run_id, timeout):
                 start = time.monotonic()
                 fixed = check_repaired(root, work, raw, partition, seed, run_id, timeout)
                 for result in fixed:
-                    result.id = case if result.id == "storage.repaired" else case + "." + result.id
+                    result.id = report_id(case, "storage.repaired", result.id)
                 results.extend(fixed)
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             results.append(Result(case, "error", time.monotonic() - start, str(exc)))

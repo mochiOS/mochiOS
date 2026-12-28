@@ -1,3 +1,5 @@
+import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -50,6 +52,32 @@ class StorageRecoveryTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     damage_bitmap(path)
                 self.assertEqual(path.read_bytes(), data)
+
+    def test_failed_preparation_keeps_all_reboot_checks_in_report(self):
+        from scripts.testing.cli import main
+        from scripts.testing.recovery import CASES
+
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+            "MOCHIOS_TEST_AUTORUN": "1", "MOCHIOS_TEST_STORAGE_RECOVERY": "1",
+        }), patch("scripts.testing.cli.source_state", return_value={}), patch(
+            "scripts.testing.kvm.run", return_value=[]
+        ), patch("scripts.testing.recovery.prepare_guest_disk", side_effect=RuntimeError("prepare failed")):
+            root = Path(tmp)
+            (root / "tests").mkdir()
+            shutil.copyfile(Path(__file__).with_name("catalog.toml"), root / "tests/catalog.toml")
+            image = root / "disk"
+            image.touch()
+            self.assertEqual(main(root, ["kvm", "--image", str(image)]), 1)
+            report = json.loads((root / "out/reports/tests/kvm/latest/result.json").read_text())
+            checks = [row for row in report["results"] if row["id"] in CASES]
+            self.assertEqual(len(checks), len(set(CASES)))
+            self.assertEqual({row["id"] for row in checks}, set(CASES))
+            details = {row["id"]: row["detail"] for row in checks}
+            for fault in FAULTS:
+                self.assertEqual(details[fault], "prepare failed")
+                self.assertEqual(details[fault + ".repaired.posix.document-save"],
+                                 "required test did not execute")
+            self.assertIn("storage.interrupted.storage.checkpoint", details)
 
     def test_fixture_failure_is_reported_for_each_required_boot(self):
         with tempfile.TemporaryDirectory() as tmp, patch(

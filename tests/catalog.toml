@@ -31,6 +31,16 @@ timeout = 180
 command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "ext4_mount_namespace", "volume_access"]
 
 [[host]]
+id = "rename-wire"
+timeout = 180
+command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "protocol", "rename_wire"]
+
+[[host]]
+id = "document-save"
+timeout = 180
+command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "workspace-service", "save_transaction"]
+
+[[host]]
 id = "partition-discovery"
 timeout = 180
 command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "partition_discovery"]

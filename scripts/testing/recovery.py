@@ -158,12 +158,16 @@ def allocation_diagnosis(check):
     The boot scan verifies bitmap checksums and free counters. Only e2fsck
     walks every inode to find blocks allocated but not yet linked at power loss.
     """
+    # e2fsck -fn can exit 0 even after reporting a global free count
+    # mismatch. The mount compares these counters against the bitmaps.
+    report = check.stdout + check.stderr
+    if check.returncode in (0, 4) and re.search(
+        r"Free (blocks|inodes) count wrong|bitmap does not match checksum", report
+    ):
+        return "Errors"
     if check.returncode == 0:
         return "Unclean"
     if check.returncode == 4:
-        report = check.stdout + check.stderr
-        if re.search(r"Free (blocks|inodes) count wrong|bitmap does not match checksum", report):
-            return "Errors"
         differences = re.findall(r"^Block bitmap differences:(.*)$", report, re.MULTILINE)
         if (len(differences) == 1 and re.fullmatch(r"(?: +-(?:[0-9]+|\([0-9]+--[0-9]+\)))+ *", differences[0])
                 and "Inode bitmap differences:" not in report):

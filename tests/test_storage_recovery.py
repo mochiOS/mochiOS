@@ -239,6 +239,7 @@ class StorageRecoveryTests(unittest.TestCase):
 
         for result, output, expected in [
             (0, "", "Unclean"),
+            (0, "Free blocks count wrong (22219, counted=22220).\nFix? no", "Errors"),
             (4, "Block bitmap differences:  -10571", "Unclean"),
             (4, "Block bitmap differences:  -10571\nFree blocks count wrong (1, counted=2).", "Errors"),
             (4, "Free inodes count wrong for group #0", "Errors"),

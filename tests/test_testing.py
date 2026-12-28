@@ -194,6 +194,22 @@ class ExecutionTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     catalog(path)
 
+    def test_launcher_waits_for_a_populated_dock(self):
+        def frame(icons, launcher=False):
+            data = bytearray([150] * (200 * 100 * 3))
+            for x in icons:
+                i = (96 * 200 + x) * 3
+                data[i:i+3] = bytes(3)
+            if launcher:
+                i = (13 * 200 + 50) * 3
+                data[i:i+3] = bytes([255]*3)
+            return Frame(b"P6\n200 100\n255\n" + data)
+
+        self.assertFalse(frame([]).desktop())
+        self.assertFalse(frame([100]).desktop())
+        self.assertTrue(frame([92, 100, 108]).desktop())
+        self.assertFalse(frame([92, 100, 108], launcher=True).desktop())
+
     def test_malformed_frames_cannot_be_used_as_gui_evidence(self):
         for data in [b"",b"P6\n1 1\n255\n",b"P6\n99999 1\n255\nabc"]:
             with self.assertRaises(ValueError): Frame(data)

@@ -111,20 +111,6 @@ class VM:
         # Normal images keep service logs private. Require an observable
         # response to input instead of waiting for debug-only serial messages.
         self.wait(lambda: "Kernel initialization complete" in self.serial(), "kernel initialization")
-        def open_launcher():
-            frame = self.qmp.frame(self.directory / ".frame.ppm")
-            if frame.launcher():
-                return False
-            self.qmp.capture(self.directory / "desktop.png")
-            self.qmp.key("alt", True)
-            self.qmp.tap("spc")
-            self.qmp.key("alt", False)
-            for _ in range(10):
-                time.sleep(.15)
-                self.check()
-                if self.qmp.frame(self.directory / ".frame.ppm").launcher():
-                    return True
-            return False
         if autorun:
             if on_autorun is not None:
                 on_autorun()
@@ -135,7 +121,17 @@ class VM:
                       "autorun Terminal and first guest record")
             self.qmp.capture(self.directory / "terminal.png")
         else:
-            self.wait(open_launcher, "desktop and launcher input readiness")
+            # Alt+Space toggles the launcher. Retrying while Binder is still
+            # processing the first chord can close it as the query is typed.
+            frame = self.directory / ".frame.ppm"
+            deadline = time.monotonic() + 60
+            self.wait(lambda: self.qmp.frame(frame).desktop(), "populated desktop")
+            self.qmp.capture(self.directory / "desktop.png")
+            self.qmp.key("alt", True)
+            self.qmp.tap("spc")
+            self.qmp.key("alt", False)
+            self.wait(lambda: self.qmp.frame(frame).launcher(),
+                      "launcher input readiness", deadline - time.monotonic())
         self.details["stages"]["autorun" if autorun else "launcher"] = round(time.monotonic() - self.started, 3)
         nodes = []
         for entry in Path(f"/proc/{self.process.pid}/fd").iterdir():

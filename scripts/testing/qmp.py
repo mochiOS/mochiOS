@@ -75,6 +75,14 @@ class Frame:
         offset = (int(y * self.height) * self.width + int(x * self.width)) * 3
         return self.data[offset:offset + 3]
 
+    def desktop(self):
+        # The standard desktop paints the wallpaper before populating the
+        # Dock. Wait for distinct icon edges along its central strip.
+        line = [self.pixel(x / 200, .965) for x in range(80, 121)]
+        edges = sum(max(abs(a - b) for a, b in zip(left, right)) > 55
+                    for left, right in zip(line, line[1:]))
+        return edges >= 4 and not self.launcher()
+
     def launcher(self):
         return min(self.pixel(.25, .13)) > 230 and max(self.pixel(.15, .5)) < 225
 

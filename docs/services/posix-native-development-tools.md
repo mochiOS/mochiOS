@@ -87,8 +87,7 @@ pkg install /path/to/org.mochios.development-tools-1.0.0-x86_64.mpkg
 | `tools/devkit/samples/` | `/libraries/mochios-sdk/samples/` | 0644、`.sh` は 0755 |
 
 `/libraries/mochios-sdk/bin` を `PATH` へ追加すると、絶対パスなしで clang / ld /
-msign を実行できます。clang はリンカを名前で起動するため、サンプルの
-`build.sh` もこのディレクトリを `PATH` の先頭へ置きます。
+msign を実行できます。clang はリンカを名前で起動するため、標準シェルの msh では下記の手順で設定します。
 
 ### `/bin` 入口を置かない理由
 
@@ -147,13 +146,25 @@ manifest のない従来 SDK は `libgcc` です。
 
 ## サンプル
 
+開発者ツールの導入後、Terminal の msh で書き込み可能なフォルダーに移動します。
+出力先に同名の `hello` がないことを確認し、次のコマンドを1行ずつ実行します。
+
 ```sh
-/libraries/mochios-sdk/samples/hello/build.sh
+export SDK=/libraries/mochios-sdk
+export PATH="$SDK/bin:$PATH"
+clang --version
+clang -O2 -o hello "$SDK/samples/hello/hello.c"
 ```
 
-`build.sh` は `/libraries/mochios-sdk/bin/clang`（`CC` で上書き可能）を使い、
-`${TMPDIR:-/tmp}/hello` へ出力して成功時だけ実行します。`OUTPUT` で出力先を
-変更できます。
+コンパイルに成功した場合だけ `./hello Kinako` を実行します。
+期待する出力は `hello from mochiOS, Kinako` です。
+Edit で保存したファイルを使う場合は、最後の引数をそのファイルのパスに変更します。
+エラーが出たら、表示された行を修正して保存し、再度コンパイルしてください。
+
+`clang` が見つからないときは `ls /libraries/mochios-sdk/bin` と `echo $PATH` で
+導入先と検索先を確認します。設定は現在のシェルだけに有効です。
+標準の `gcc` は mBoot 接続が必要です。付属の `build.sh` は Bash 用であり、
+標準の msh では使えません。
 
 ## 試験用 identity を含めない
 
@@ -172,7 +183,8 @@ manifest のない従来 SDK は `libgcc` です。
 - `scripts/tests/image-applications-test.py`: 既存の `pkg` fixture 不足で 3 件失敗
   （この変更とは独立。stage-rootfs.sh は `pkg` を配置するが test fixture が
   古い）
-- 実際の MPKG ビルド、実 `mpack` / `msign` の実行、VM での導入は、ビルド環境が
-  ないため未確認です。`linker-driver` の SDK 探索単体試験は追加しましたが、
-  この環境に Rust toolchain と rustfmt がないため、Cargo ビルド・試験・
-  `rustfmt --check` は未実行です。
+- 開発用のパッケージ限定証明書を使い、`mmake development-tools-package` で
+  実際の MPKG を作成し、`msign package verify` と SHA-256 の照合に成功。
+  約190 MiBのため、既定の128 MiBのDataには配布ファイル単体も収まりません。
+- 1 GiB の QEMU/KVM で msh の変数展開と PATH によるコマンド探索を確認。
+  MPKG のゲストへの導入と導入後のサンプル実行は未確認です。

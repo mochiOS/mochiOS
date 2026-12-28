@@ -6,6 +6,7 @@ root=$PWD
 case ${1:-} in
     '') export DIRECTORY_FEATURE=directory-acceptance; target=system-data-directory-update-test ;;
     integrity) export DIRECTORY_FEATURE=content-acceptance; target=system-data-directory-readback-test ;;
+    loss) export DIRECTORY_FEATURE=loss-acceptance; target=system-data-directory-loss-test ;;
     stop) export DIRECTORY_FEATURE=stop-acceptance; target=system-data-directory-stop-test ;;
     generation) export DIRECTORY_FEATURE=generation-acceptance; target=system-data-directory-content-test ;;
     replay) export DIRECTORY_FEATURE=replay-acceptance; target=system-data-directory-content-test ;;

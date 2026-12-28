@@ -22,6 +22,22 @@ class StorageRecoveryTests(unittest.TestCase):
                 data[5 * block + 32] = 1
                 self.assertEqual(path.read_bytes(), data)
 
+    def test_combined_fault_requires_a_dirty_volume_and_preserves_dirty_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture"
+            data = bytearray(8192)
+            data[1080:1084] = bytes.fromhex("53ef0100")
+            data[2048] = 5
+            path.write_bytes(data)
+            with self.assertRaises(ValueError):
+                damage_bitmap(path, unclean=True)
+            self.assertEqual(path.read_bytes(), data)
+            data[1082] = 0
+            path.write_bytes(data)
+            damage_bitmap(path, unclean=True)
+            data[5 * 1024 + 32] = 1
+            self.assertEqual(path.read_bytes(), data)
+
     def test_bad_geometry_does_not_extend_or_change_fixture(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fixture"

@@ -11,11 +11,11 @@ from .kvm import VM, guest_plan, run as run_guest
 from .model import Result
 
 MIB = 1024 * 1024
-FAULTS = ("storage.unclean", "storage.bitmap")
+FAULTS = ("storage.unclean", "storage.bitmap", "storage.unclean-bitmap")
 CASES = tuple(name for fault in FAULTS for name in (fault, fault + ".repaired"))
 
 
-def damage_bitmap(partition):
+def damage_bitmap(partition, *, unclean=False):
     """Flip one bit in group zero without touching the primary superblock."""
     with partition.open("r+b") as stream:
         def read(offset, size):
@@ -25,8 +25,8 @@ def damage_bitmap(partition):
                 raise ValueError("truncated Data partition")
             return int.from_bytes(data, "little")
 
-        if read(1024 + 56, 2) != 0xef53 or read(1024 + 58, 2) != 1:
-            raise ValueError("expected a clean ext4 Data partition")
+        if read(1024 + 56, 2) != 0xef53 or read(1024 + 58, 2) != (0 if unclean else 1):
+            raise ValueError("unexpected ext4 Data state")
         shift = read(1024 + 24, 4)
         if shift > 6:
             raise ValueError("invalid ext4 block size")
@@ -163,7 +163,10 @@ def run_recovery(root, directory, image, run_id, timeout):
                 raw, partition = scratch / "base.raw", scratch / "data.ext4"
                 seed = scratch / "seed"
                 seed.write_bytes(b"original contents\n")
-                plan = [{"id": case, "timeout": 30}]
+                # Both bitmap fixtures require the same strict guest diagnosis.
+                combined = case == "storage.unclean-bitmap"
+                guest_case = "storage.bitmap" if combined else case
+                plan = [{"id": guest_case, "timeout": 30}]
                 inbox = work / "plan.conf"
                 inbox.write_text(guest_plan(run_id, plan), encoding="ascii")
                 files = {"/tmp/test-inbox/plan.conf": inbox}
@@ -190,7 +193,10 @@ def run_recovery(root, directory, image, run_id, timeout):
                     prepare_guest_disk(image, raw, files)
                     export_partition(raw, partition)
                     run(["e2fsck", "-fn", partition])
-                    damage_bitmap(partition)
+                    if combined:
+                        # Update the superblock checksum before damaging the bitmap.
+                        run(["debugfs", "-w", "-R", "set_super_value state 0", partition])
+                    damage_bitmap(partition, unclean=combined)
                     check = subprocess.run(["e2fsck", "-fn", partition], text=True, capture_output=True)
                     (work / "e2fsck.log").write_text(check.stdout + check.stderr)
                     if check.returncode != 4:
@@ -199,7 +205,9 @@ def run_recovery(root, directory, image, run_id, timeout):
                 observed = run_guest(root, work, raw, plan, run_id, timeout,
                                      prepared=True, dismiss_warning=True)
                 for result in observed:
-                    if result.id != case:
+                    if result.id == guest_case:
+                        result.id = case
+                    else:
                         result.id = case + "." + result.id
                 if observed and all(item.status == "pass" for item in observed):
                     check_protection(work, partition)

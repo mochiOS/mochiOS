@@ -225,6 +225,11 @@ def run(root, directory, image, cases, run_id, timeout, *, prepared=False, dismi
             while not transport.finished:
                 vm.check()
                 if time.monotonic() > phase_deadline:
+                    if not session.started and not autorun:
+                        raise TimeoutError(
+                            "no initial guest report; inspect failure.png for Terminal errors. "
+                            "If kernel.debug is denied, use the development autorun profile in docs/testing.md"
+                        )
                     raise TimeoutError("guest result timeout: " + (session.active or "protocol completion"))
                 data = source.read(65536)
                 if not data:

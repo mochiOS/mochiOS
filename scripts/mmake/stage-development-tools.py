@@ -97,7 +97,8 @@ def required(path: Path) -> Path:
     return path
 
 
-def executable(path: Path) -> Path:
+def executable_layout(path: Path):
+    """Read the entry point and program headers of a native SDK tool."""
     required(path)
     with path.open("rb") as stream:
         header = stream.read(64)
@@ -110,16 +111,20 @@ def executable(path: Path) -> Path:
             raise ValueError(f"expected a static x86_64 executable: {path}")
         if offset + stride * count > path.stat().st_size:
             raise ValueError(f"truncated ELF program headers: {path}")
-        loaded = False
+        segments = []
         for index in range(count):
             stream.seek(offset + index * stride)
-            segment = struct.unpack("<I", stream.read(4))[0]
-            if segment == 3:
+            segment = struct.unpack("<IIQQQQQQ", stream.read(56))
+            if segment[0] == 3:
                 raise ValueError(f"native tool must not require an ELF interpreter: {path}")
-            loaded |= segment == 1
-        if not loaded:
+            segments.append(segment)
+        if not any(segment[0] == 1 for segment in segments):
             raise ValueError(f"native tool has no loadable segment: {path}")
-    # This verifies the build profile, not the producer's identity or authority.
+        return struct.unpack_from("<Q", header, 24)[0], segments
+
+
+def executable(path: Path) -> Path:
+    executable_layout(path)
     return path
 
 
@@ -223,6 +228,37 @@ def sdk_inputs(sdk: Path, llvm: Path, rust_tools: Path) -> dict[Path, Path]:
     return inputs
 
 
+def verify_stripped_tool(source: Path, target: Path) -> None:
+    entry, original = executable_layout(source)
+    new_entry, stripped = executable_layout(target)
+    if new_entry != entry or len(original) != len(stripped):
+        raise ValueError(f"strip changed executable layout: {target}")
+
+    with source.open("rb") as before, target.open("rb") as after:
+        for old, new in zip(original, stripped):
+            kind, flags, offset, address, physical, size, memory, align = old
+            if (kind, flags, address, physical, memory, align) != (
+                    new[0], new[1], new[3], new[4], new[6], new[7]):
+                raise ValueError(f"strip changed segment layout: {target}")
+            if kind not in (1, 7):  # PT_LOAD and PT_TLS
+                continue
+            # objcopy may replace trailing file zeros with implicit BSS.
+            # Compare initialized bytes in bounded chunks, never allocating BSS.
+            if max(size, new[5]) > memory:
+                raise ValueError(f"invalid segment size: {target}")
+            before.seek(offset)
+            after.seek(new[2])
+            chunk = 256 * 1024
+            for pos in range(0, max(size, new[5]), chunk):
+                left = min(chunk, max(0, size - pos))
+                right = min(chunk, max(0, new[5] - pos))
+                a, b = before.read(left), after.read(right)
+                if len(a) != left or len(b) != right:
+                    raise ValueError(f"truncated segment: {target}")
+                if a.ljust(right, bytes(1)) != b.ljust(left, bytes(1)):
+                    raise ValueError(f"strip changed segment contents: {target}")
+
+
 def copy_payload(source: Path, target: Path, relative: Path) -> None:
     # Only distribution executables need compacting. The host retains its
     # symbols for diagnostics, and SDK archives need theirs for linking.
@@ -231,7 +267,7 @@ def copy_payload(source: Path, target: Path, relative: Path) -> None:
             section_offset = struct.unpack_from("<Q", stream.read(64), 40)[0]
         if section_offset:
             subprocess.run(["objcopy", "--strip-all", source, target], check=True)
-            executable(target)
+            verify_stripped_tool(source, target)
             return
     shutil.copyfile(source, target)
 

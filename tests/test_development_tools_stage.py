@@ -158,6 +158,38 @@ class DevelopmentToolsPackageStaging(unittest.TestCase):
         self.assertEqual(source.read_bytes(), data)
         self.assertEqual((self.output / "sdk/lib/crt0.o").read_bytes(), data)
 
+    def test_strip_preserves_loaded_bytes_and_tls_across_zero_fill_boundary(self):
+        stager = load_stager()
+        source, target = self.directory / "original", self.directory / "stripped"
+        data = bytearray(elf()) + bytes(56)
+        struct.pack_into("<H", data, 56, 2)
+        size = 256 * 1024 + 9
+        struct.pack_into("<IIQQQQQQ", data, 64, 1, 5, 4096, 0x400000, 0x400000,
+                         size, size + 16, 4096)
+        struct.pack_into("<IIQQQQQQ", data, 120, 7, 4, 2048, 0x500000, 0x500000,
+                         4, 64, 16)
+        data.extend(bytes(4096 - len(data)) + bytes(size))
+        source.write_bytes(data)
+        struct.pack_into("<Q", data, 96, size - 8)
+        target.write_bytes(data[:-8])
+        stager.verify_stripped_tool(source, target)
+        for offset in (24, 68, 136, 2048, 4096 + size - 9):
+            with self.subTest(offset=offset):
+                changed = data[:-8]
+                changed[offset] ^= 1
+                target.write_bytes(changed)
+                with self.assertRaises(ValueError):
+                    stager.verify_stripped_tool(source, target)
+        target.write_bytes(data[:-9])
+        with self.assertRaisesRegex(ValueError, "truncated segment"):
+            stager.verify_stripped_tool(source, target)
+        target.write_bytes(data[:-8])
+        struct.pack_into("<Q", data, 96, size)
+        data[-1] = 1
+        source.write_bytes(data)
+        with self.assertRaisesRegex(ValueError, "segment contents"):
+            stager.verify_stripped_tool(source, target)
+
     def test_output_is_deterministic(self):
         first = self.directory / "first"
         second = self.directory / "second"

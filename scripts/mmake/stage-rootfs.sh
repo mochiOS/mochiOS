@@ -91,7 +91,7 @@ install -m 0644 "$root/build/ime/ja.mime.sha256" "$stage_new/system/libraries/im
 
 install -m 0755 "$root/out/cache/newlib/hello/hello.elf" "$stage_new/system/bin/hello"
 for program in rust-std-demo msh; do install -m 0755 "$bin/$program" "$stage_new/system/bin/$program"; done
-coreutils=(sudo echo ls pwd true false cat touch mkdir cp mv rm id useradd userdel userlist mpk net gcc os-test test_gui test_desktop pkg)
+coreutils=(sudo echo ls pwd true false cat df touch mkdir cp mv rm id useradd userdel userlist mpk net gcc os-test test_gui test_desktop pkg)
 grep -qx 'KERNEL_PERFORMANCE_INSTRUMENTATION=y' "$config" && coreutils+=(mperf) || true
 grep -qx 'USER_BUILD_SELFTESTS=y' "$config" && coreutils+=(selftest-capability selftest-process selftest-ext2-write selftest-system-layout) || true
 for program in "${coreutils[@]}"; do install -m 0755 "$bin/$program" "$stage_new/system/bin/$program"; done

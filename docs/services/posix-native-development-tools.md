@@ -58,14 +58,19 @@ ustar の mtime / uid / gid を固定し、payload を path 順に並べるた�
 
 標準ビルドの一例では MPKG 単体が約190 MiB あり、既定のデータ領域
 128 MiB には入りません。原本・検証用の一時領域・展開先の容量を確保してください。
-下記は `pkg` の起動権限がある環境での操作です。通常の Terminal の
-`msh` は `package.*` を持たず、管理者起動の許可項目にも
-`package.inspect` が含まれないため、現在は導入の同意前に拒否されます。
-パッケージの署名検証成功だけではゲストへの導入成功を意味しません。
+初回設定で作成した管理者として Terminal を開き、署名済みのファイルを指定します。
+以下は試験用の Data に原本を配置した場合の例です。
 
 ```sh
-pkg install /path/to/org.mochios.development-tools-1.0.0-x86_64.mpkg
+sudo /system/bin/mpk install /tmp/sdk.mpkg
 ```
+
+最初にコマンドの管理者実行を認証します。次に、パッケージ名・版・発行者を確認し、
+導入を認証します。2回目に `root` が表示された場合は、初回設定で作成した
+管理者のアカウント名に変更します。`Installation complete.` が出るまで待ちます。
+
+通常の Terminal の `msh` には `package.*` がなく、直接の `mpk` 起動は拒否されます。
+一覧・検査も扱う `pkg` は管理者起動の許可項目にない `package.inspect` も要求します。
 
 `package.service` が署名・manifest・payload・配置先・既存 path との衝突を
 検証し、管理者の同意を得てから `/libraries/mochios-sdk` へ配置します。
@@ -187,4 +192,10 @@ Edit で保存したファイルを使う場合は、最後の引数をそのフ
   実際の MPKG を作成し、`msign package verify` と SHA-256 の照合に成功。
   約190 MiBのため、既定の128 MiBのDataには配布ファイル単体も収まりません。
 - 1 GiB の QEMU/KVM で msh の変数展開と PATH によるコマンド探索を確認。
-  MPKG のゲストへの導入と導入後のサンプル実行は未確認です。
+- 2 vCPU、メモリ 1 GiB、Data 1 GiB、`DEVELOPMENT_DEFAULT_ACCOUNT=n` の
+  `mmake image` で初回設定から管理者を作成し、署名済み 1.0.0 の導入完了を1回確認。
+  使用した MPKG の SHA-256 は
+  `6ea93775fef4b00a7f17aafddb7a67dba32ea7eb417c352334294cdfd42d9001`。
+- 同じセッションで `clang --version` がメモリ不足（errno 12）で失敗。
+  後続入力中に `capability.service` でユーザーモードのページフォルトが発生し、
+  ゲスト試験を終了しました。コンパイルとサンプル実行は未確認です。

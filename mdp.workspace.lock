@@ -670,11 +670,11 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "ipm-source": {
-      "content_sha256": "ab9caf0b19c6b084c5af89a22ad7f86bb09426fac5071308efc6b5a7b620791f",
+      "content_sha256": "f8f35ee5345bcbdc1a27eaab98be339f88704d8ada545e341178f720a8ff7518",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "bcc23e830e25de510a5f1ee202dc33980dd674f2",
-      "tracked_tree": "ab9caf0b19c6b084c5af89a22ad7f86bb09426fac5071308efc6b5a7b620791f",
+      "revision": "88c04da99d5eaf4484d942d0f2408be487d8a206",
+      "tracked_tree": "f8f35ee5345bcbdc1a27eaab98be339f88704d8ada545e341178f720a8ff7518",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {

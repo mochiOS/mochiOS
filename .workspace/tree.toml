@@ -19519,3 +19519,11 @@ path = "applications/terra"
 hash = "4abbf7728fbf9b1bd413a349a27be552223da44c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Release hidden tab frame copies across the native WebKit bridge"
+
+[[entries]]
+date = "2026-12-28T22:42:56.956418479+09:00"
+snapshot = "1cc0c0b72b01d556a3ca8a21"
+path = "cexts"
+hash = "8e38e62fb974d4130985bd109f8bd616b2840512"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Add typed V1 services, single-source declarations and a standalone Rust SDK"

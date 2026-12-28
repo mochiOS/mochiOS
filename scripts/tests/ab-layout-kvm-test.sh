@@ -10,16 +10,18 @@ case "$slot" in
     *) echo "slot must be A or B" >&2; exit 2 ;;
 esac
 command -v sfdisk >/dev/null || { echo "sfdisk is required" >&2; exit 1; }
-command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
-partition_table=$(sfdisk -J "$image")
-system_partition=$(jq -ce --arg name "mochiOS System $slot" '
-    .partitiontable.partitions | map(select(.name == $name)) |
-    if length == 1 then .[0] else error("missing or ambiguous System partition") end
-' <<< "$partition_table")
-rootfs_start=$(jq -er '.start' <<< "$system_partition")
-rootfs_size=$(jq -er '.size' <<< "$system_partition")
-data_start=$(jq -r '.partitiontable.partitions[] | select(.name == "mochiOS Data") | .start' <<< "$partition_table")
-data_size=$(jq -r '.partitiontable.partitions[] | select(.name == "mochiOS Data") | .size' <<< "$partition_table")
+read -r rootfs_start rootfs_size data_start data_size < <(
+    sfdisk -J "$image" | python3 -c '
+import json, sys
+parts = json.load(sys.stdin)["partitiontable"]["partitions"]
+def extent(name):
+    matches = [part for part in parts if part.get("name") == name]
+    if len(matches) != 1:
+        sys.exit("missing or ambiguous " + name)
+    return matches[0]["start"], matches[0]["size"]
+print(*extent("mochiOS System " + sys.argv[1]), *extent("mochiOS Data"))
+' "$slot"
+)
 [[ $rootfs_start =~ ^[1-9][0-9]*$ && $rootfs_size =~ ^[1-9][0-9]*$ ]] || {
     echo "could not determine system $slot partition boundaries" >&2; exit 1;
 }

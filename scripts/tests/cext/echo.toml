@@ -1,0 +1,15 @@
+[cext]
+name = "org.mochios.test.echo"
+version = 1
+abi = 1
+entry = "entry.mcx"
+
+[load]
+stage = "boot"
+required = true
+
+[provides]
+interfaces = ["org.mochios.transport.device0.v1"]
+
+[requires]
+interfaces = []

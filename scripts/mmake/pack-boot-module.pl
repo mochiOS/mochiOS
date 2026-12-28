@@ -7,6 +7,7 @@ use File::Temp qw(tempfile);
 # The generated ext2 image reserves its first 1024 bytes for boot code. Use
 # only the first 64 bytes for the generic mnu boot-module range descriptor;
 # append selected configuration, module index and ELF without changing filesystem blocks.
+my $selector = 'pack-cext-v1.py';
 my ($operation, $image, $resource_bytes, $executable, $configuration, $extension_stage, $platform_data) = @ARGV;
 die "usage: $0 check <image> <resource-bytes> | pack <image> <resource-bytes> <ELF> [<kernel-config>|-] [<extension-stage>] [<platform-data>|-]\n"
     unless defined($operation) && defined($resource_bytes)
@@ -53,7 +54,7 @@ if (defined($configuration) && $configuration ne '-') {
 my $configuration_length = length($configuration_bytes);
 my $module_bytes = '';
 if (defined($extension_stage)) {
-    open my $modules, '-|', 'python3', dirname($0) . '/pack-boot-extensions.py', $extension_stage
+    open my $modules, '-|', 'python3', dirname($0) . "/$selector", $extension_stage
         or die "start boot module selector: $!\n";
     while (1) {
         my $read = read($modules, my $chunk, 1048576);

@@ -790,7 +790,7 @@ while ((SECONDS < DEADLINE)); do
         if [[ "${line}" == *"PAGE FAULT"* || "${line}" == *"Faulting user context:"* || "${line}" == *"panic"* || "${line}" == *"Error: MochiOs("* ]]; then
             die "fatal runtime error observed during QEMU run"
         fi
-        if [[ "${line}" == *"cext: no boot bundles loaded"* || "${line}" == *"core.service: manifest read timed out"* ]]; then
+        if [[ "${line}" == *"core.service: manifest read timed out"* ]]; then
             die "boot filesystem unavailable during QEMU run; see ${SERIAL_LOG}"
         fi
     done < <(sed -n "${NEXT_LINE},\$p" "${SERIAL_LOG}")
@@ -827,8 +827,7 @@ while ((SECONDS < DEADLINE)); do
         fi
     fi
 
-    if log_has "cext: loaded bundle disk" \
-        && log_has "filesystem.service: native System mounted at LBA " \
+    if log_has "filesystem.service: native System mounted at LBA " \
         && log_has "Kernel initialization complete. Entering idle loop" \
         && log_has "exec: boot-selected initial image" \
         && log_has "exec: loaded '/system/services/logger.service'" \

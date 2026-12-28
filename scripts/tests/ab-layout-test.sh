@@ -56,25 +56,9 @@ fi
 
 cmp -s "$esp_image" <(dd if="$image" bs=1M skip="$esp_start" count="$esp_mb" status=none)
 initfs_image=$initfs
-initfs_source=$(dirname "$initfs")/mdp-initfs
-for bundle in disk; do
-    manifest="$initfs_source/$bundle.cext/manifest.toml"
-    expected_abi=$(sed -n 's/^abi = \([0-9][0-9]*\)$/\1/p' "$manifest")
-    [[ $expected_abi =~ ^[1-9][0-9]*$ ]] || { echo "invalid $bundle CEXT ABI" >&2; exit 1; }
-    debugfs -R "dump /$bundle.cext/entry $temp_dir/$bundle.entry" "$initfs_image" >/dev/null 2>&1
-    [[ -s "$temp_dir/$bundle.entry" ]] || { echo "missing $bundle CEXT in initfs" >&2; exit 1; }
-    cmp -s "$manifest" <(debugfs -R "cat /$bundle.cext/manifest.toml" "$initfs_image" 2>/dev/null)
-    [[ $(dd if="$temp_dir/$bundle.entry" bs=1 count=4 status=none) == MCEX ]] || {
-        echo "invalid $bundle CEXT package magic" >&2; exit 1;
-    }
-    read -r abi_low abi_high < <(od -An -tu1 -j4 -N2 "$temp_dir/$bundle.entry")
-    [[ $((abi_low + abi_high * 256)) -eq $expected_abi ]] || {
-        echo "$bundle CEXT package ABI does not match its manifest" >&2; exit 1;
-    }
-done
 if debugfs -R 'ls -p /' "$initfs_image" 2>/dev/null \
-    | awk -F/ '$6 == "ext2.cext" { found=1 } END { exit !found }'; then
-    echo "retired filesystem CEXT must not be staged in initfs" >&2
+    | awk -F/ '$6 == "ext2.cext" || $6 == "disk.cext" { found=1 } END { exit !found }'; then
+    echo "retired CEXT must not be staged in initfs" >&2
     exit 1
 fi
 boot_a_image=$temp_dir/boot-a.img

@@ -63,6 +63,9 @@ timeout = 30
 id = "posix.files"
 timeout = 30
 [[guest]]
+id = "posix.document-save"
+timeout = 30
+[[guest]]
 id = "cli.files"
 timeout = 30
 [[guest]]

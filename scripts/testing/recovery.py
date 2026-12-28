@@ -130,7 +130,10 @@ def check_repaired(root, work, raw, partition, seed, run_id, timeout):
     run(["debugfs", "-R", f"dump /tmp/recovery-original {original}", partition])
     if original.read_bytes() != seed.read_bytes():
         raise RuntimeError("offline repair changed the original file")
-    plan = [{"id": name, "timeout": 30} for name in ("storage.inventory", "storage.repaired", "posix.files")]
+    plan = [
+        {"id": name, "timeout": 30}
+        for name in ("storage.inventory", "storage.repaired", "posix.files", "posix.document-save")
+    ]
     inbox = repaired / "plan.conf"
     inbox.write_text(guest_plan(run_id, plan), encoding="ascii")
     run(["debugfs", "-w", "-R", "rm /tmp/test-inbox/plan.conf", partition])

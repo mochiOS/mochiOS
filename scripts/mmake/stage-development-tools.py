@@ -20,6 +20,7 @@ from pathlib import Path
 import re
 import shutil
 import struct
+import subprocess
 import tempfile
 import tomllib
 
@@ -222,6 +223,19 @@ def sdk_inputs(sdk: Path, llvm: Path, rust_tools: Path) -> dict[Path, Path]:
     return inputs
 
 
+def copy_payload(source: Path, target: Path, relative: Path) -> None:
+    # Only distribution executables need compacting. The host retains its
+    # symbols for diagnostics, and SDK archives need theirs for linking.
+    if relative.parent == Path("bin") and relative.name in TOOLS:
+        with source.open("rb") as stream:
+            section_offset = struct.unpack_from("<Q", stream.read(64), 40)[0]
+        if section_offset:
+            subprocess.run(["objcopy", "--strip-all", source, target], check=True)
+            executable(target)
+            return
+    shutil.copyfile(source, target)
+
+
 def package_manifest(prefix: Path) -> str:
     """Bind the actual staged tools, without changing the supplied SDK metadata."""
     lines = [
@@ -378,7 +392,7 @@ def stage_package(
         for relative in sorted(inputs):
             target = tree / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(inputs[relative], target)
+            copy_payload(inputs[relative], target, relative)
             target.chmod(staged_mode(relative))
         for directory in (tree, *(p for p in tree.rglob("*") if p.is_dir())):
             directory.chmod(0o755)

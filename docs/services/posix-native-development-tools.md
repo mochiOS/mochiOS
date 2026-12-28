@@ -32,6 +32,10 @@ out/images/system/development-tools/（従来の out/artifacts は移行済み�
 `mochios-package.toml` を生成して host の `mpack project` と
 `msign package sign` を実行します。version は `--version`（既定 `1.0.0`）です。
 
+配布用の実行ファイルは署名前に binutils の `objcopy --strip-all` で
+シンボル表などを除きます。解析には生成元に保持した同一ビルドの実行ファイルを
+使います。リンクに必要な SDK のオブジェクトとライブラリは加工しません。
+
 `mpack project` は payload の size と SHA-256 を実測して manifest を作り、
 ustar の mtime / uid / gid を固定し、payload を path 順に並べるため、
 同じ入力からは同じ MPKG が得られます。署名も決定的です。
@@ -231,3 +235,21 @@ clang -O2 -o hello "$SDK/samples/hello/hello.c"
 - 一括実行では clang が別の clang を起動する構成を `-###` で確認しました。
   実行時に `exec: map ELF failed` と `posix_spawn failed: Not enough space` が出て、
   枯渇カウンターは 1 になりました。リンク完了と hello の実行は未確認です。
+
+### ヒープ拡張と配布用 ELF の軽量化後
+
+同じゲスト構成、同じコマンド順で、`hello.o` 生成後のカーネルヒープ確保量
+（シリアルの `heap_bytes`）を比較しました。プロセスの常駐量やピーク値とは異なります。
+
+| 条件 | 確保済みヒープ（バイト） | 一括実行が停止した段階 |
+| --- | ---: | --- |
+| 変更前 | 205651968 | 子プロセスの ELF 配置 |
+| ヒープを段階的に拡張、同一 MPKG | 142868480 | 子プロセスの ELF 配置 |
+| 上記に加えて配布用 ELF を軽量化 | 103284736 | リンク |
+
+軽量化後の MPKG の SHA-256 は
+`6d7fc6b52a8b597981c50cc079d0e6a0411d3e81160f84ff56df25c45a89911b` です。
+一括実行の終了まで物理ページ枯渇は 0 回でした。分割・一括ともに ld.lld が
+SIGKILL で終了しました。この版の ld.lld は一時ファイル名の生成で
+`arc4random` を使い、`getentropy` が失敗すると `raise(9)` を呼びます。
+この MPKG の ld.lld は `system.random.read` を要求していません。

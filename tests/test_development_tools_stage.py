@@ -127,6 +127,37 @@ class DevelopmentToolsPackageStaging(unittest.TestCase):
             self.assertEqual(payload["kind"], "application")
             self.assertEqual(payload["mode"], "0755")
 
+    def test_distribution_strips_only_executable_copies_before_signing(self):
+        # A sectioned static ELF with one loadable instruction and a local
+        # symbol. Section headers and symbol names are outside PT_LOAD.
+        data = bytearray(elf())
+        names = b"\0.text\0.symtab\0.strtab\0.shstrtab\0"
+        strings = b"\0local_symbol\0"
+        data.extend(bytes(4096 - len(data)) + b"\xc3" + bytes(7))
+        data.extend(bytes(24) + struct.pack("<IBBHQQ", 1, 2, 0, 1, 0x400000, 1))
+        data.extend(strings + names)
+        data.extend(bytes(-len(data) % 8))
+        struct.pack_into("<Q", data, 40, len(data))
+        struct.pack_into("<HH", data, 60, 5, 4)
+        struct.pack_into("<IIQQQQQQ", data, 64, 1, 5, 4096, 0x400000, 0x400000, 1, 1, 4096)
+        data.extend(bytes(64))
+        for section in [
+            (1, 1, 6, 0x400000, 4096, 1, 0, 0, 1, 0),
+            (7, 2, 0, 0, 4104, 48, 3, 2, 8, 24),
+            (15, 3, 0, 0, 4152, len(strings), 0, 0, 1, 0),
+            (23, 3, 0, 0, 4152 + len(strings), len(names), 0, 0, 1, 0),
+        ]:
+            data.extend(struct.pack("<IIQQQQIIQQ", *section))
+        source = self.llvm / "bin/clang-18"
+        source.write_bytes(data)
+        (self.sdk / "lib/crt0.o").write_bytes(data)
+        self.run_package()
+        result = (self.output / "sdk/bin/clang").read_bytes()
+        self.assertNotIn(b"local_symbol", result)
+        self.assertEqual(result[4096:4097], b"\xc3")
+        self.assertEqual(source.read_bytes(), data)
+        self.assertEqual((self.output / "sdk/lib/crt0.o").read_bytes(), data)
+
     def test_output_is_deterministic(self):
         first = self.directory / "first"
         second = self.directory / "second"

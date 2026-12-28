@@ -47,7 +47,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "boot/out/mdp/boot.tar.mdp",
-      "sha256": "7a3723a196d78e0efa903f50b526abdd02a9010aa03664fd33de8317c6dc6e92"
+      "sha256": "022a574b4400678032370311697796b79f159c2a6c40529664c139827c113057"
     },
     {
       "package": {
@@ -83,7 +83,7 @@
         "version_sha256": "801fd9dd24e1d8ef2e7b0b7f6f3f9c9e41401612219d8821c60eaef7c75e2901"
       },
       "path": "services/out/mdp/services.tar.mdp",
-      "sha256": "50fa3c2db92dc0e74728b0b1d2feb8b9c39098517fa1a0ffca0d425b246370ab"
+      "sha256": "973356cc84c8a149eab15b54302fe61e822a561a98bb7621f31c9abf6814d6a5"
     },
     {
       "package": {

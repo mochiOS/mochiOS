@@ -59,6 +59,7 @@ class DistributionTests(unittest.TestCase):
         write('build/system-libraries.toml', b'format = 1\ncomponents = []\n')
         write('build/ime/ja.mime.sha256')
         write('resources/system/users/users.db')
+        write('resources/system/users/groups.db')
         (root / 'resources/libraries').mkdir(parents=True)
         write('libraries/fonts/out/fonts/fixture.ttf')
         write('out/cache/newlib/hello/hello.elf')

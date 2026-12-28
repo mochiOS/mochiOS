@@ -17,7 +17,7 @@ class ImageCachePropagationTests(unittest.TestCase):
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_text(text)
             write('build/mmake/image.mk', (ROOT / 'build/mmake/image.mk').read_text())
-            for path in ['.config', 'build/mdp/policy.toml', 'build/application-sets.toml', 'scripts/mmake/development-users.db', 'scripts/mmake/image-applications.py', 'scripts/mmake/sync-ext2.py', 'resources/system/base', 'resources/libraries/base']:
+            for path in ['.config', 'build/mdp/policy.toml', 'build/application-sets.toml', 'scripts/mmake/development-users.db', 'scripts/mmake/development-groups.db', 'scripts/mmake/image-applications.py', 'scripts/mmake/sync-ext2.py', 'resources/system/base', 'resources/libraries/base']:
                 write(path, '')
             write('build/mdp/image.py', "from pathlib import Path\np=Path('out/build/os/image/rootfs/payload');p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(Path('mdp.assembly.lock').read_bytes())\n")
             write('scripts/mmake/make-ext2-image.sh', '#!/bin/sh\nset -eu\necho built >> rootfs-runs\ncp "$1/payload" "$2"\n')

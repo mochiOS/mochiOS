@@ -65,7 +65,7 @@ truncate -s "${disk_mb}M" "$temporary"
     printf 'start=%s, size=%s, type=%s, name="mochiOS Boot State"\n' "$((state_start * 2048))" "$((state_mb * 2048))" "$state_type"
 } | sfdisk "$temporary" >/dev/null
 
-[[ -d $rootfs_stage/system && -d $rootfs_stage/home && -d $rootfs_stage/var && -f $rootfs_stage/var/lib/accounts/users.db ]] || {
+[[ -d $rootfs_stage/system && -d $rootfs_stage/home && -d $rootfs_stage/var && -f $rootfs_stage/var/lib/accounts/users.db && -f $rootfs_stage/var/lib/accounts/groups.db ]] || {
     echo "rootfs data directories are missing" >&2; exit 1;
 }
 mkdir -p "$system_stage/system" "$data_stage"

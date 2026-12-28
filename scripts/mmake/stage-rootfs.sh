@@ -67,11 +67,13 @@ python3 "$root/scripts/mmake/stage-system-libraries.py" \
     --root "$root" --catalog "$root/build/system-libraries.toml" \
     --stage "$stage_new" --msign "$msign"
 install -m 0600 "$root/resources/system/users/users.db" "$stage_new/var/lib/accounts/users.db"
+install -m 0600 "$root/resources/system/users/groups.db" "$stage_new/var/lib/accounts/groups.db"
 rm -rf "$stage_new/system/users"
 install -d -m 0700 "$stage_new/libraries/users/root"
 for directory in Desktop Documents Downloads Movies Music Pictures; do mkdir -p "$stage_new/home/root/$directory"; chmod 0700 "$stage_new/home/root/$directory"; done
 if grep -qx 'DEVELOPMENT_DEFAULT_ACCOUNT=y' "$config"; then
     install -m 0600 "$root/scripts/mmake/development-users.db" "$stage_new/var/lib/accounts/users.db"
+    install -m 0600 "$root/scripts/mmake/development-groups.db" "$stage_new/var/lib/accounts/groups.db"
     printf 'auto_login=true\nauto_login_user=testuser\n' > "$stage_new/var/config/account/settings.conf"
     chmod 0644 "$stage_new/var/config/account/settings.conf"
     : > "$stage_new/.mochios-ownership"

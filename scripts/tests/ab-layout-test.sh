@@ -150,10 +150,17 @@ if [[ -f $owners ]]; then
             }
     done < "$owners"
 fi
-cmp -s "$(dirname "$image")/rootfs/var/lib/accounts/users.db" \
-    <(debugfs -R 'cat /var/lib/accounts/users.db' "$data_image" 2>/dev/null) || {
-    echo "data partition has the wrong initial account database" >&2; exit 1;
-}
+for db in users.db groups.db; do
+    path=/var/lib/accounts/$db
+    cmp -s "$(dirname "$image")/rootfs$path" <(debugfs -R "cat $path" "$data_image" 2>/dev/null) || {
+        echo "data partition has the wrong initial $db" >&2; exit 1;
+    }
+    metadata=$(debugfs -R "stat $path" "$data_image" 2>/dev/null)
+    if ! grep -Eq 'Type: +regular +Mode: +0600( |$)' <<< "$metadata" ||
+       ! grep -Eq 'User: +0 +Group: +0( |$)' <<< "$metadata"; then
+        echo "unsafe ownership or permissions on $path" >&2; exit 1
+    fi
+done
 for path in /system /system/bin /system/applications /system/libraries; do
     if debugfs -R "stat $path" "$data_image" 2>&1 | grep -q 'Type:'; then
         echo "data partition unexpectedly contains system path $path" >&2; exit 1;

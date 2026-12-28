@@ -540,15 +540,15 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "boot": {
-      "content_sha256": "823a9d52e149c89214aa8c58081137ebbb1016441d988cd440acc20a2112788b",
+      "content_sha256": "76c808c1067571d7fd4c2dd269e80573724d8b221ffdfaa65a6ed0a057df2af2",
       "resolution": {
-        "Cargo.lock": "0456da71e570b2bcfc4b2df6245a8b8cc2ef36a84534382440e912330c979bd6"
+        "Cargo.lock": "cd06559b7b4cb5fcc94c04fef862a45a1724d2733c3104e05c3b3e9bfb5df1e1"
       },
       "resolution_graph": {
         "Cargo.lock": "6adf5f00e29c04b46941a8185bd3b1e98d616ddd5dacb0466284857b08145a6d"
       },
-      "revision": "464e5af6f9c15646f13b39fbb1624bee725ef617",
-      "tracked_tree": "823a9d52e149c89214aa8c58081137ebbb1016441d988cd440acc20a2112788b",
+      "revision": "909c181180fcd16fcd5b10f6fe2d12e807b9de1e",
+      "tracked_tree": "76c808c1067571d7fd4c2dd269e80573724d8b221ffdfaa65a6ed0a057df2af2",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "boot-hardware": {
@@ -706,15 +706,15 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mboot": {
-      "content_sha256": "28c992c55a5d66a13724cd16c70f73360a6983c6b7f3da4eda798bb7d77eda45",
+      "content_sha256": "01c68ba7f73bedc1f0c67a7a27d8cacff4aa3fcd11a9aab7c5d8392bd61cd426",
       "resolution": {
-        "Cargo.lock": "499be6bb70ddb92d2c4e2883d6c1aaf65f5d456a99e65b9ce6dee9d28d524722"
+        "Cargo.lock": "41947dfad6a9e60f348df1ac526d05dfbd28198fab1e290b41699499ad5768e7"
       },
       "resolution_graph": {
         "Cargo.lock": "e1038f7137447165982ca4433ad23386cdbc81cf9b8a99579835f6e7a8191e09"
       },
-      "revision": "86d89754a3e4b2d69957d70b35e7d4476cda0064",
-      "tracked_tree": "28c992c55a5d66a13724cd16c70f73360a6983c6b7f3da4eda798bb7d77eda45",
+      "revision": "8bcb2d0d9353db331ad5ac8399ddda73eb06b7d3",
+      "tracked_tree": "01c68ba7f73bedc1f0c67a7a27d8cacff4aa3fcd11a9aab7c5d8392bd61cd426",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mdev": {

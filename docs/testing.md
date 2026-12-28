@@ -70,7 +70,9 @@ MOCHIOS_TEST_AUTORUN=1 MOCHIOS_TEST_DISPLAY=egl-headless \
 MOCHIOS_TEST_MEMORY_MIB=1024 MOCHIOS_TEST_STORAGE_RECOVERY=1 mmake -v test
 ```
 
-- `storage.unclean` はゲスト内で `cp` と同じコピー処理を呼び出し、
+- `storage.unclean` は、まずゲスト内の `storage.checkpoint` で一時ファイルを同期し、
+  保存先が未作成であることを条件に改名して親ディレクトリを同期します。
+  保存成功の報告を確認し、ゲスト内で `cp` と同じコピー処理を呼び出し、
   32 MiBのファイルで上書き中に仮想CPUを停止し、
   ゲストの終了処理を通さずにVMを終了します。Dataの未同期フラグ、元ファイルの内容、
   この試験で生じた書き込み途中のファイルを確認し、同じディスクから再起動します。

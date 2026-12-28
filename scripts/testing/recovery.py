@@ -1,6 +1,7 @@
 """Destructive storage fault injection on private copies of a standard image."""
 from pathlib import Path
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -61,14 +62,18 @@ def stop_during_copy(root, directory, disk, timeout, run_id):
         def interrupt():
             marker = f'"run_id":"{run_id}","event":"start","id":"storage.unclean"'
             vm.wait(lambda: marker in vm.serial(), "storage.unclean case start")
+            checkpoint = (f'"run_id":"{run_id}","event":"result",'
+                          '"id":"storage.checkpoint","status":"pass"')
+            if checkpoint not in vm.serial():
+                raise RuntimeError("guest did not confirm durable publication before copy")
             before = written()
-            vm.wait(lambda: written() - before >= MIB, "copy in progress", 20)
+            vm.wait(lambda: written() - before >= 4 * MIB, "copy in progress", 20)
             vm.qmp.command("stop")
             vm.details["write_bytes"] = written() - before
 
         vm.boot(autorun=True, on_autorun=interrupt)
         amount = vm.details["write_bytes"]
-        if not MIB <= amount < 32 * MIB:
+        if not 4 * MIB <= amount < 32 * MIB:
             raise RuntimeError("copy not interrupted in the required window")
         vm.qmp.capture(directory / "interrupted.png")
     finally:
@@ -82,7 +87,7 @@ def check_interruption(partition, scratch, directory):
             raise RuntimeError("interrupted Data was not marked dirty")
     original = scratch / "restored"
     run(["debugfs", "-R", f"dump /tmp/recovery-original {original}", partition])
-    if original.read_bytes() != (scratch / "seed").read_bytes():
+    if not original.is_file() or original.read_bytes() != (scratch / "seed").read_bytes():
         raise RuntimeError("interrupted copy replaced the original")
     listing = run(["debugfs", "-R", "ls -l /tmp", partition])
     (directory / "tmp.log").write_text(listing.stdout)
@@ -183,6 +188,8 @@ def run_recovery(root, directory, image, run_id, timeout):
                 combined = case == "storage.unclean-bitmap"
                 guest_case = "storage.bitmap" if combined else case
                 plan = [{"id": guest_case, "timeout": 30}]
+                if case == "storage.unclean":
+                    plan.insert(0, {"id": "storage.checkpoint", "timeout": 30})
                 inbox = work / "plan.conf"
                 inbox.write_text(guest_plan(run_id, plan), encoding="ascii")
                 files = {"/tmp/test-inbox/plan.conf": inbox}
@@ -205,6 +212,11 @@ def run_recovery(root, directory, image, run_id, timeout):
                         (first / "disk.qcow2").unlink(missing_ok=True)
                     export_partition(raw, partition)
                     check_interruption(partition, scratch, work)
+                    check = subprocess.run(["e2fsck", "-fn", partition], text=True,
+                                           capture_output=True, env={**os.environ, "LC_ALL": "C"})
+                    (work / "e2fsck.log").write_text(check.stdout + check.stderr)
+                    if check.returncode not in (0, 4):
+                        raise RuntimeError("unable to diagnose interrupted Data")
                 else:
                     files["/tmp/recovery-original"] = seed
                     prepare_guest_disk(image, raw, files)

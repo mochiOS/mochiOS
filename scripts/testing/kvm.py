@@ -13,7 +13,7 @@ from .evidence import digest
 
 
 class VM:
-    def __init__(self, root, directory, image, timeout):
+    def __init__(self, root, directory, image, timeout, *, storage_fixture=False):
         self.root, self.directory = root, directory
         self.process = self.qmp = self.log = None
         self.started = time.monotonic()
@@ -57,6 +57,12 @@ class VM:
             "-serial", f"file:{directory / 'serial.log'}", "-monitor", "none",
             "-qmp", "unix:qmp.sock,server=on,wait=off",
         ]
+        if storage_fixture:
+            # A read-only, zero-backed secondary device with no host-file access.
+            arguments += [
+                "-blockdev", "driver=null-co,node-name=auxdisk,size=34603008,read-only=on",
+                "-device", "virtio-blk-pci,disable-modern=on,drive=auxdisk,logical_block_size=4096,physical_block_size=4096",
+            ]
         if display == "egl-headless":
             arguments += ["-vnc", "unix:" + str(directory / "vnc.sock")]
         self.details = {"arguments": arguments, "cpus": 2, "memory_mib": memory_mib, "graphics": "virgl", "display": display, "stages": {}}
@@ -194,14 +200,15 @@ def run(root, directory, image, cases, run_id, timeout):
             scratch = directory / "autorun.raw"
             prepare_guest_disk(image, scratch, {"/tmp/test-inbox/plan.conf": plan})
             image = scratch
-        vm = VM(root, directory, image, timeout)
+        vm = VM(root, directory, image, timeout,
+                storage_fixture=any(case["id"] == "storage.inventory" for case in cases))
         vm.boot(autorun=autorun)
         results.append(Result("kvm.boot", "pass", time.monotonic()-start))
         if not autorun:
             vm.terminal()
         results.append(Result("desktop.terminal", "pass", time.monotonic()-start))
         if not autorun:
-            vm.qmp.text(f"os-test {run_id}")
+            vm.qmp.text(f"os-test --kvm {run_id}")
             vm.qmp.tap("ret")
         transport = SerialReport(session)
         with (directory / "serial.log").open("rb") as source, (directory / "guest.jsonl").open("wb") as log:

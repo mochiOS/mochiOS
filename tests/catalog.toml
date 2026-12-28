@@ -44,6 +44,9 @@ timeout = 30
 id = "cli.volumes"
 timeout = 30
 [[guest]]
+id = "storage.inventory"
+timeout = 30
+[[guest]]
 id = "posix.fd-sharing"
 timeout = 30
 [[guest]]

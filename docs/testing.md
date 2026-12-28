@@ -28,6 +28,12 @@ KVMや描画環境が利用できない場合はエラーになり、TCGや描�
 MOCHIOS_TEST_DISPLAY=egl-headless mmake test
 ```
 
+標準のKVM試験は起動ディスクに加え、読み取り専用の空の仮想ディスク（33 MiB、論理セクター4 KiB）を接続します。
+`storage.inventory` はこのディスクの容量と読み取り専用状態、起動側のマウントを確認します。
+追加ディスクへの読み書きやマウントは試験範囲に含みません。
+通常の1台構成での `os-test RUN_ID` はこの試験を除き、KVMの `os-test --kvm RUN_ID` と
+自動起動試験はカタログに従って実行します。
+
 既定のUEFI環境は開発用鍵が登録されたOVMFです。別の署名環境を確認する場合は
 `MOCHIOS_TEST_OVMF_CODE` と `MOCHIOS_TEST_OVMF_VARS` で対象ファームウェアと登録済み変数ファイルを指定します。
 変数ファイルとOSディスクは実行ごとにコピー／overlayを作成するため、入力成果物は書き換えません。

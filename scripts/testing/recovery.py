@@ -1,12 +1,16 @@
 """Destructive storage fault injection on private copies of a standard image."""
 from pathlib import Path
+import json
 import re
 import subprocess
 import tempfile
 import time
 
 from .evidence import digest
-from .inbox import debugfs_import, export_partition, import_partition, prepare_guest_disk, run
+from .inbox import (
+    DATA_PARTITION, debugfs_import, export_partition, import_partition,
+    partition_range, prepare_guest_disk, run,
+)
 from .kvm import VM, guest_plan, run as run_guest
 from .model import Result
 
@@ -98,19 +102,28 @@ def check_interruption(partition, scratch, directory):
     raise RuntimeError("no partially copied file on the interrupted disk")
 
 
-def read_back(work, partition):
-    """Read the guest's final Data, including writes to the disposable overlay."""
-    snapshot = partition.with_name("after.raw")
-    try:
-        run(["qemu-img", "convert", "-O", "raw", work / "disk.qcow2", snapshot])
-        export_partition(snapshot, partition)
-    finally:
-        snapshot.unlink(missing_ok=True)
+def read_back(work, raw, partition):
+    """Read only the original Data extent, including writes in the guest overlay."""
+    start, size = partition_range(raw, DATA_PARTITION)
+    if size != partition.stat().st_size:
+        raise ValueError("unexpected Data partition size before read-back")
+    # QEMU's raw slice sits above qcow2 so unchanged sectors come from the
+    # backing image. JSON also keeps paths with commas out of option syntax.
+    view = {
+        "driver": "raw", "offset": start, "size": size,
+        "file": {
+            "driver": "qcow2",
+            "file": {"driver": "file", "filename": str(work / "disk.qcow2")},
+        },
+    }
+    run(["qemu-img", "convert", "-O", "raw", "json:" + json.dumps(view), partition])
+    if partition.stat().st_size != size:
+        raise RuntimeError("incomplete Data partition read-back")
 
 
-def check_protection(work, partition):
+def check_protection(work, raw, partition):
     before = digest(partition)
-    read_back(work, partition)
+    read_back(work, raw, partition)
     after = digest(partition)
     (work / "data.sha256").write_text(f"{before}  before\n{after}  after\n")
     if after != before:
@@ -143,7 +156,7 @@ def check_repaired(root, work, raw, partition, seed, run_id, timeout):
     try:
         observed = run_guest(root, repaired, raw, plan, run_id, timeout, prepared=True)
         if observed and all(item.status == "pass" for item in observed):
-            read_back(repaired, partition)
+            read_back(repaired, raw, partition)
             original.unlink()
             run(["debugfs", "-R", f"dump /tmp/recovery-original {original}", partition])
             if original.read_bytes() != seed.read_bytes():
@@ -185,8 +198,9 @@ def run_recovery(root, directory, image, run_id, timeout):
                     first.mkdir()
                     try:
                         stop_during_copy(root, first, raw, timeout, run_id)
-                        raw = scratch / "interrupted.raw"
-                        run(["qemu-img", "convert", "-O", "raw", first / "disk.qcow2", raw])
+                        interrupted = scratch / "interrupted.raw"
+                        run(["qemu-img", "convert", "-O", "raw", first / "disk.qcow2", interrupted])
+                        interrupted.replace(raw)
                     finally:
                         (first / "disk.qcow2").unlink(missing_ok=True)
                     export_partition(raw, partition)
@@ -213,7 +227,7 @@ def run_recovery(root, directory, image, run_id, timeout):
                     else:
                         result.id = case + "." + result.id
                 if observed and all(item.status == "pass" for item in observed):
-                    check_protection(work, partition)
+                    check_protection(work, raw, partition)
                 results.extend(observed)
                 if not observed or any(item.status != "pass" for item in observed):
                     continue

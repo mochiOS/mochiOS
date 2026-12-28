@@ -1,3 +1,4 @@
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -111,7 +112,26 @@ class StorageRecoveryTests(unittest.TestCase):
             data = work / "data"
             data.write_bytes(b"original")
             with patch("scripts.testing.recovery.read_back") as read_back:
-                check_protection(work, data)
-                read_back.side_effect = lambda _, path: path.write_bytes(b"originaL")
+                check_protection(work, work / "base.raw", data)
+                read_back.side_effect = lambda _, raw, path: path.write_bytes(b"originaL")
                 with self.assertRaisesRegex(RuntimeError, "protected boot changed"):
-                    check_protection(work, data)
+                    check_protection(work, work / "base.raw", data)
+
+    @unittest.skipUnless(shutil.which("qemu-img") and shutil.which("qemu-io"),
+                         "requires QEMU disk utilities")
+    def test_read_back_includes_overlay_and_backing_only_inside_data(self):
+        from scripts.testing.recovery import read_back, run
+
+        with tempfile.TemporaryDirectory(prefix="data, overlay ") as tmp:
+            work = Path(tmp)
+            base, overlay, data = work / "base", work / "disk.qcow2", work / "data"
+            base.write_bytes(b"x" * 65536 + b"a" * 131072 + b"y" * 65536)
+            data.write_bytes(b"z" * 131072)
+            run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "raw", "-b", base, overlay])
+            run(["qemu-io", "-f", "qcow2", "-c", "write -P 0x62 65536 4096", overlay])
+            with patch("scripts.testing.recovery.partition_range", return_value=(65536, 131072)):
+                read_back(work, base, data)
+            full = work / "full"
+            run(["qemu-img", "convert", "-O", "raw", overlay, full])
+            self.assertEqual(data.read_bytes(), full.read_bytes()[65536:196608])
+            self.assertEqual(data.read_bytes(), b"b" * 4096 + b"a" * 126976)

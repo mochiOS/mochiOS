@@ -35,8 +35,8 @@ PACKAGE_VERSION_PATTERN = re.compile(r"[A-Za-z0-9._+-]+")
 # Capabilities actually needed by each executable. The union is the set that
 # was verified for the native compiler pipeline from msh; entries are split by
 # role so no tool receives authority it does not use. clang and ld spawn
-# child tools, clang/msign create temporary names from the kernel random
-# source, and every tool reads/writes files through the POSIX service.
+# child tools and need RandomFill for the child startup vector. clang and
+# msign also use randomness directly. File I/O goes through POSIX.
 # ipc.server is deliberately absent: none of these tools serves an endpoint.
 TOOL_CAPABILITIES = {
     "clang": (
@@ -48,7 +48,7 @@ TOOL_CAPABILITIES = {
     ),
     "ld": (
         "fs.read.all", "fs.write.tmp", "fs.write.user", "ipc.client",
-        "process.spawn",
+        "process.spawn", "system.random.read",
     ),
     "msign": (
         "fs.read.all", "fs.write.tmp", "fs.write.user", "ipc.client",

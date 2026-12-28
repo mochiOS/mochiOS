@@ -135,14 +135,14 @@ manifest のない従来 SDK は `libgcc` です。
 | --- | --- |
 | `clang` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client`, `process.spawn`, `system.random.read` |
 | `ld.lld` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client` |
-| `ld` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client`, `process.spawn` |
+| `ld` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client`, `process.spawn`, `system.random.read` |
 | `msign` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client`, `system.random.read` |
 
 - `fs.read.all` は System の SDK を読むため、`fs.write.tmp` / `fs.write.user` は
   `/tmp` とユーザー領域へ出力するために使います。
 - `process.spawn` は子ツールを起動する clang と ld だけに与えます。
-- `system.random.read` は、一時名と署名鍵操作に乱数を読む clang / msign だけに
-  与えます。
+- `system.random.read` は clang と ld が子プロセスの起動時に乱数を用意するために必要です。
+  clang と msign は一時名の生成や署名鍵の操作にも乱数を使います。
 - `ipc.server` は与えません。4 ツールはいずれも endpoint を提供しません。
 
 この分割は、以前 msh から検証した 7 権限の和集合を役割ごとに分けたものであり、

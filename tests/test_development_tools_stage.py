@@ -120,6 +120,10 @@ class DevelopmentToolsPackageStaging(unittest.TestCase):
         expected = load_stager().TOOL_CAPABILITIES
         for name, payload in binaries.items():
             self.assertEqual(tuple(payload["requires"]), expected[name])
+            if "process.spawn" in payload["requires"]:
+                self.assertIn("system.random.read", payload["requires"], name)
+            if name == "ld.lld":
+                self.assertNotIn("system.random.read", payload["requires"])
             self.assertEqual(payload["kind"], "application")
             self.assertEqual(payload["mode"], "0755")
 

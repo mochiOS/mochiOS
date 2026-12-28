@@ -205,8 +205,8 @@ def run(root, directory, image, cases, run_id, timeout, *, prepared=False, dismi
         def dismiss():
             # The read-only warning covers Terminal. Preserve the frame and
             # dismiss it only after this boot has reported its storage result.
-            marker = f'"run_id":"{run_id}","event":"result","id":"{cases[0]["id"]}"'
-            vm.wait(lambda: marker in vm.serial(), "protected storage result")
+            vm.wait(lambda: SerialReport.has_event(vm.serial(), run_id, "result", cases[0]["id"]),
+                    "protected storage result")
             vm.qmp.capture(directory / "warning.png")
             vm.qmp.tap("esc")
 

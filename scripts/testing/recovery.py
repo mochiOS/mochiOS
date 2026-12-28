@@ -13,7 +13,7 @@ from .inbox import (
     partition_range, prepare_guest_disk, run,
 )
 from .kvm import VM, guest_plan, run as run_guest
-from .model import Result
+from .model import Result, SerialReport
 
 MIB = 1024 * 1024
 FAULTS = ("storage.interrupted", "storage.unclean", "storage.bitmap", "storage.unclean-bitmap")
@@ -60,11 +60,9 @@ def stop_during_copy(root, directory, disk, timeout, run_id):
             raise RuntimeError("OS disk statistics unavailable")
 
         def interrupt():
-            marker = f'"run_id":"{run_id}","event":"start","id":"storage.interrupted"'
-            vm.wait(lambda: marker in vm.serial(), "storage.interrupted case start")
-            checkpoint = (f'"run_id":"{run_id}","event":"result",'
-                          '"id":"storage.checkpoint","status":"pass"')
-            if checkpoint not in vm.serial():
+            vm.wait(lambda: SerialReport.has_event(vm.serial(), run_id, "start", "storage.interrupted"),
+                    "storage.interrupted case start")
+            if not SerialReport.has_event(vm.serial(), run_id, "result", "storage.checkpoint", status="pass"):
                 raise RuntimeError("guest did not confirm durable publication before copy")
             before = written()
             vm.wait(lambda: written() - before >= 4 * MIB, "copy in progress", 20)
@@ -80,17 +78,40 @@ def stop_during_copy(root, directory, disk, timeout, run_id):
         vm.close()
 
 
+def extract_file(partition, path, output, log):
+    """debugfs can return success for a failed request or a partial dump."""
+    output.unlink(missing_ok=True)
+    env = {**os.environ, "LC_ALL": "C"}
+    with log.open("a") as evidence:
+        def request(command):
+            evidence.write(command + "\n")
+            result = run(["debugfs", "-R", command, partition], env=env)
+            evidence.write(result.stdout + (result.stderr or ""))
+            return result.stdout
+
+        info = request(f"stat {path}")
+        size = re.search(r"\bSize:\s+(\d+)\b", info)
+        if not size or not re.search(r"\bType:\s+regular\b", info):
+            raise RuntimeError(f"cannot read metadata for {path}; see {log.name}")
+        request(f'dump {path} "{output}"')
+        if not output.is_file():
+            raise RuntimeError(f"cannot read {path}; see {log.name}")
+        actual = output.stat().st_size
+        if actual != int(size[1]):
+            raise RuntimeError(f"incomplete dump of {path}: {actual}/{size[1]} bytes; see {log.name}")
+
+
 def check_interruption(partition, scratch, directory):
     with partition.open("rb") as stream:
         stream.seek(1024 + 58)
         if stream.read(2) != bytes(2):
             raise RuntimeError("interrupted Data was not marked dirty")
     original = scratch / "restored"
-    run(["debugfs", "-R", f"dump /tmp/recovery-original {original}", partition])
-    if not original.is_file() or original.read_bytes() != (scratch / "seed").read_bytes():
-        raise RuntimeError("interrupted copy replaced the original")
     listing = run(["debugfs", "-R", "ls -l /tmp", partition])
-    (directory / "tmp.log").write_text(listing.stdout)
+    (directory / "tmp.log").write_text(listing.stdout + (listing.stderr or ""))
+    extract_file(partition, "/tmp/recovery-original", original, directory / "original.log")
+    if original.read_bytes() != (scratch / "seed").read_bytes():
+        raise RuntimeError(f"original content differs after interruption ({original.stat().st_size} bytes)")
     # Disk counters include metadata. Require a partially written staging
     # file with actual source bytes before accepting a power cut.
     for line in listing.stdout.splitlines():
@@ -98,9 +119,8 @@ def check_interruption(partition, scratch, directory):
         if not fields or not re.fullmatch(r"\.cp-[a-zA-Z0-9-]+", fields[-1]):
             continue
         stage = scratch / "partial"
-        stage.unlink(missing_ok=True)
-        run(["debugfs", "-R", f"dump /tmp/{fields[-1]}/data {stage}", partition])
-        if stage.is_file() and 4096 <= stage.stat().st_size < 32 * MIB:
+        extract_file(partition, f"/tmp/{fields[-1]}/data", stage, directory / "stage.log")
+        if 4096 <= stage.stat().st_size < 32 * MIB:
             with stage.open("rb") as partial, (scratch / "source").open("rb") as original:
                 if partial.read(4096) == original.read(4096):
                     return
@@ -119,15 +139,18 @@ def allocation_diagnosis(check):
         report = check.stdout + check.stderr
         if re.search(r"Free (blocks|inodes) count wrong|bitmap does not match checksum", report):
             return "Errors"
-        if re.search(r"^Block bitmap differences: +-", report, re.MULTILINE):
+        differences = re.findall(r"^Block bitmap differences:(.*)$", report, re.MULTILINE)
+        if (len(differences) == 1 and re.fullmatch(r"(?: +-(?:[0-9]+|\([0-9]+--[0-9]+\)))+ *", differences[0])
+                and "Inode bitmap differences:" not in report):
             return "Unclean"
     raise RuntimeError("inconclusive offline diagnosis; see e2fsck.log")
 
 
 def check_diagnosis(work, run_id, expected):
-    records = [line for line in (work / "serial.log").read_text(errors="replace").splitlines()
-               if line.startswith("MOCHIOS_STORAGE_REASON ")]
-    if records != [f"MOCHIOS_STORAGE_REASON {run_id} {expected}"]:
+    transport = SerialReport(None)
+    records = [line.rstrip(b"\r\n") for line in transport.lines((work / "serial.log").read_bytes())
+               if line.startswith(SerialReport.STORAGE_REASON)]
+    if records != [SerialReport.STORAGE_REASON + f"{run_id} {expected}".encode("ascii")]:
         raise RuntimeError(f"expected {expected} from offline check, got {records!r}")
 
 
@@ -169,7 +192,7 @@ def check_repaired(root, work, raw, partition, seed, run_id, timeout):
         raise RuntimeError(f"offline repair failed ({repair.returncode}); see fixed/repair.log")
     run(["e2fsck", "-fn", partition])
     original = partition.with_name("repaired-original")
-    run(["debugfs", "-R", f"dump /tmp/recovery-original {original}", partition])
+    extract_file(partition, "/tmp/recovery-original", original, repaired / "original.log")
     if original.read_bytes() != seed.read_bytes():
         raise RuntimeError("offline repair changed the original file")
     plan = [
@@ -186,8 +209,7 @@ def check_repaired(root, work, raw, partition, seed, run_id, timeout):
         observed = run_guest(root, repaired, raw, plan, run_id, timeout, prepared=True)
         if observed and all(item.status == "pass" for item in observed):
             read_back(repaired, raw, partition)
-            original.unlink()
-            run(["debugfs", "-R", f"dump /tmp/recovery-original {original}", partition])
+            extract_file(partition, "/tmp/recovery-original", original, repaired / "original.log")
             if original.read_bytes() != seed.read_bytes():
                 raise RuntimeError("original file changed during repaired boot")
         return observed
@@ -235,10 +257,10 @@ def run_recovery(root, directory, image, run_id, timeout):
                     finally:
                         (first / "disk.qcow2").unlink(missing_ok=True)
                     export_partition(raw, partition)
-                    check_interruption(partition, scratch, work)
                     check = subprocess.run(["e2fsck", "-fn", partition], text=True,
                                            capture_output=True, env={**os.environ, "LC_ALL": "C"})
                     (work / "e2fsck.log").write_text(check.stdout + check.stderr)
+                    check_interruption(partition, scratch, work)
                     expected = allocation_diagnosis(check)
                     (work / "expected-reason").write_text(expected + "\n")
                 else:

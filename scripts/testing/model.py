@@ -117,6 +117,7 @@ class SerialReport:
 
     RECORD = b"MOCHIOS_TEST_JSON "
     FINISH = b"MOCHIOS_TEST_FINISH "
+    STORAGE_REASON = b"MOCHIOS_STORAGE_REASON "
 
     def __init__(self, session):
         self.session = session
@@ -141,7 +142,7 @@ class SerialReport:
             if sample and sample.start():
                 prefix = raw[:sample.start()]
                 if any(prefix.startswith(tag) or tag.startswith(prefix)
-                       for tag in (self.RECORD, self.FINISH)):
+                       for tag in (self.RECORD, self.FINISH, self.STORAGE_REASON)):
                     if len(prefix) > 65568:
                         raise ValueError("guest result exceeds the frame limit")
                     self._fragment = prefix
@@ -150,6 +151,18 @@ class SerialReport:
         self._pending = pending[start:]
         if len(self._pending) + len(self._fragment) > 65568:
             raise ValueError("guest result exceeds the frame limit")
+
+    @classmethod
+    def has_event(cls, serial, run_id, event, case_id, **fields):
+        """Inspect a live serial snapshot without treating a partial line as a frame."""
+        for raw in cls(None).lines(serial.encode()):
+            if raw.startswith(cls.RECORD):
+                frame = decode_frame(raw[len(cls.RECORD):])
+                if (frame.get("run_id") == run_id and frame.get("event") == event
+                        and frame.get("id") == case_id and frame.get("protocol") == 1
+                        and all(frame.get(key) == value for key, value in fields.items())):
+                    return True
+        return False
 
     def accept_line(self, raw):
         if not raw.startswith((self.RECORD, self.FINISH)):

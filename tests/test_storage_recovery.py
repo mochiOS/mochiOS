@@ -60,6 +60,70 @@ class StorageRecoveryTests(unittest.TestCase):
             self.assertEqual([(r.id, r.status, r.detail) for r in results],
                              [(name, "error", "prepare failed") for name in FAULTS])
 
+    def test_debugfs_failure_is_distinct_from_overwrite(self):
+        from scripts.testing.recovery import check_interruption
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            disk = work / "disk"
+            disk.write_bytes(bytes(2048))
+            (work / "seed").write_bytes(b"before")
+            restored = work / "restored"
+            restored.write_bytes(b"before")
+            # A failed debugfs request can exit with 0 and only report on stderr.
+            failure = CompletedProcess([], 0, "", "File not found")
+            with patch("scripts.testing.recovery.run", return_value=failure):
+                with self.assertRaisesRegex(RuntimeError, "cannot read metadata"):
+                    check_interruption(disk, work, work)
+            self.assertFalse(restored.exists())
+            self.assertIn("File not found", (work / "original.log").read_text())
+
+            def overwrite(args, **kwargs):
+                if args[2].startswith("dump "):
+                    restored.write_bytes(b"after!")
+                return CompletedProcess(args, 0, "Type: regular  Size: 6", "")
+
+            with patch("scripts.testing.recovery.run", side_effect=overwrite):
+                with self.assertRaisesRegex(RuntimeError, "original content differs"):
+                    check_interruption(disk, work, work)
+
+    @unittest.skipUnless(shutil.which("debugfs") and shutil.which("mke2fs"),
+                         "requires ext filesystem utilities")
+    def test_debugfs_extracts_complete_file_and_rejects_missing_inode(self):
+        from scripts.testing.recovery import extract_file, run
+
+        with tempfile.TemporaryDirectory(prefix="disk read ") as tmp:
+            work = Path(tmp)
+            root = work / "root"
+            root.mkdir()
+            contents = bytes(range(256)) * 37
+            (root / "original").write_bytes(contents)
+            disk = work / "disk"
+            output = work / "retrieved"
+            log = work / "read.log"
+            run(["mke2fs", "-q", "-t", "ext4", "-d", root, disk, "16M"])
+            extract_file(disk, "/original", output, log)
+            self.assertEqual(output.read_bytes(), contents)
+            with self.assertRaisesRegex(RuntimeError, "cannot read metadata"):
+                extract_file(disk, "/missing", output, log)
+            self.assertFalse(output.exists())
+
+    def test_partial_debugfs_output_is_not_a_partial_guest_copy(self):
+        from scripts.testing.recovery import extract_file
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            output = work / "partial"
+
+            def short_dump(args, **kwargs):
+                if args[2].startswith("dump "):
+                    output.write_bytes(bytes(4096))
+                return CompletedProcess(args, 0, "Type: regular  Size: 33554432", "")
+
+            with patch("scripts.testing.recovery.run", side_effect=short_dump):
+                with self.assertRaisesRegex(RuntimeError, "incomplete dump"):
+                    extract_file(work / "disk", "/tmp/.cp-1-2/data", output, work / "stage.log")
+
     def test_previous_staging_file_does_not_prove_this_copy_started(self):
         from scripts.testing.recovery import check_interruption
 
@@ -69,7 +133,10 @@ class StorageRecoveryTests(unittest.TestCase):
             (work / "seed").write_bytes(b"before")
             (work / "source").write_bytes(b"a" * 4096)
 
-            def inspect(args):
+            def inspect(args, **kwargs):
+                if args[2].startswith("stat "):
+                    size = 6 if "recovery-original" in args[2] else 4096
+                    return CompletedProcess(args, 0, f"Type: regular  Size: {size}", "")
                 if args[2].startswith("dump /tmp/recovery-original "):
                     (work / "restored").write_bytes(b"before")
                 if args[2].startswith("dump /tmp/.cp-1-2/data "):
@@ -90,11 +157,14 @@ class StorageRecoveryTests(unittest.TestCase):
                 work = Path(tmp)
                 seed = work / "seed"
                 seed.write_bytes(b"original")
-                (work / "repaired-original").write_bytes(b"changed")
+                def read_changed(partition, path, output, log):
+                    output.write_bytes(b"changed")
                 with patch("scripts.testing.recovery.subprocess.run",
                            return_value=CompletedProcess([], status, "", "")), patch(
                     "scripts.testing.recovery.run"
-                ) as inspect, patch("scripts.testing.recovery.run_guest") as boot:
+                ) as inspect, patch("scripts.testing.recovery.extract_file", side_effect=read_changed), patch(
+                    "scripts.testing.recovery.run_guest"
+                ) as boot:
                     reason = "repair failed" if status == 4 else "changed the original"
                     with self.assertRaisesRegex(RuntimeError, reason):
                         check_repaired(work, work, work / "raw", work / "data", seed, "a"*32, 60)
@@ -164,3 +234,31 @@ class StorageRecoveryTests(unittest.TestCase):
                     check_diagnosis(work, "abc", "Errors")
             (work / "serial.log").write_text("kernel: start\n" + record)
             check_diagnosis(work, "abc", "Errors")
+
+    def test_mixed_bitmap_damage_cannot_be_classified_as_an_orphan_only(self):
+        from scripts.testing.recovery import allocation_diagnosis
+
+        for delta in ("-10571 +10572", "-10571\nInode bitmap differences: +5",
+                      "-10571\nBlock bitmap differences: +123", "-unrecognized"):
+            with self.subTest(delta=delta), self.assertRaisesRegex(RuntimeError, "inconclusive"):
+                allocation_diagnosis(CompletedProcess([], 4, "Block bitmap differences:  " + delta, ""))
+
+    def test_interrupted_serial_records_still_require_the_matching_run(self):
+        from scripts.testing.model import SerialReport
+        from scripts.testing.recovery import check_diagnosis
+
+        sample = (b"[memory] tick=5332 usable_pages=481418 free_pages=379357 "
+                  b"heap_bytes=29085696 recycled=0 largest_run=371233 exhausted=0 "
+                  b"contiguous_failed=0\n")
+        record = (SerialReport.RECORD + b'{"protocol":1,"run_id":"abc","event":"result",'
+                  b'"id":"storage.checkpoint","status":"pass"}\n')
+        for cut in range(1, len(record)):
+            data = (record[:cut] + sample + record[cut:]).decode()
+            self.assertTrue(SerialReport.has_event(data, "abc", "result", "storage.checkpoint", status="pass"))
+            self.assertFalse(SerialReport.has_event(data, "old", "result", "storage.checkpoint", status="pass"))
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            record = b"MOCHIOS_STORAGE_REASON abc Errors\n"
+            for cut in range(1, len(record)):
+                (work / "serial.log").write_bytes(record[:cut] + sample + record[cut:])
+                check_diagnosis(work, "abc", "Errors")

@@ -206,3 +206,28 @@ Edit で保存したファイルを使う場合は、最後の引数をそのフ
   RIP `0x48bf036` は POSIX クライアントの `request_frame::<256>` 内で
   スタックへ書き込む命令です。アドレスは上記の MPKG に限ります。
   コンパイル完了、リンク、サンプル実行は未確認です。
+
+### 同じ条件での再試験（1 GiB、2 vCPU、KVM）
+
+初回設定で作成した管理者で開発用 MPKG を導入し、上記の SDK と PATH を設定しました。
+次の順序は、異なる大きさのツールを繰り返し起動した後のメモリ使用量も再現するためのものです。
+
+```sh
+ld --version
+clang -O2 -c -o hello.o "$SDK/samples/hello/hello.c"
+ls
+clang -o hello hello.o
+clang -### -O2 -o hello "$SDK/samples/hello/hello.c"
+clang -O2 -o hello "$SDK/samples/hello/hello.c"
+```
+
+- MPKG `3d85ed60046426cf939aff0766daa29449ff6a52249084e550e6dc199acb3d98`
+  で LLD 18.1.8 と hello.o の生成を確認。リンク時は msh が clang を起動できず、
+  シリアルの物理ページ枯渇カウンターは 0 から 2 へ増加しました。
+- 転送済みページを順次解放するランタイムを含む MPKG
+  `4bb73c5c17e1ff45350d9240ba0d86e9f94f515465233fc15fae98844a058688`
+  では同じ分割手順で clang が再起動し、ld が ld.lld の SIGKILL を報告しました。
+  この時点の枯渇カウンターは 0 です。終了原因は未確定です。
+- 一括実行では clang が別の clang を起動する構成を `-###` で確認しました。
+  実行時に `exec: map ELF failed` と `posix_spawn failed: Not enough space` が出て、
+  枯渇カウンターは 1 になりました。リンク完了と hello の実行は未確認です。

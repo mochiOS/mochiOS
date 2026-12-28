@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-[[ $# -eq 2 ]] || { echo "usage: $0 <project-root> <mmake-output>" >&2; exit 2; }
+[[ $# -eq 2 || $# -eq 3 ]] || { echo "usage: $0 <project-root> <mmake-output> [config]" >&2; exit 2; }
 root=$1
 mmake_out=$2
-config=$root/.config
+config=${3:-$root/.config}
 source_stage=$mmake_out/image/rootfs
 stage=$mmake_out/image/data-stage
 stage_new=$stage.new

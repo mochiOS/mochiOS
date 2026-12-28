@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-[[ $# -eq 2 ]] || exit 2
-root=$1; mmake_out=$2; config=$root/.config; image=$mmake_out/image/disk.img; temporary=$image.new
+[[ $# -eq 2 || $# -eq 3 ]] || exit 2
+root=$1; mmake_out=$2; config=${3:-$root/.config}; image=$mmake_out/image/disk.img; temporary=$image.new
 layout_state=$image.layout
 value() { sed -n "s/^$1=//p" "$config" | tr -d '"' | tail -n1; }
 disk=$(value IMAGE_DISK_SIZE_MB); esp=$(value IMAGE_ESP_SIZE_MB); data=$(value IMAGE_DATA_SIZE_MB)

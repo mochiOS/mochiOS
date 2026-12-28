@@ -69,15 +69,27 @@ rootfs="$image/rootfs"
 msign="$root/out/build/os/host-tools/release/msign"
 mkdir "$image"
 cp -a "$base/rootfs" "$rootfs"
-cp --sparse=always "$base"/{esp,data,initfs}.img "$image/"
+cp --sparse=always "$base"/{esp,initfs}.img "$image/"
 export MBOOT_SERVICE_DIR="$rootfs/system/services"
 install -m755 "$work/target/x86_64-unknown-mochios/release/filesystem-service" "$MBOOT_SERVICE_DIR/filesystem.service"
 
 pkg="$rootfs/system/packages/filesystem"
 "$msign" package bind-built-in services/filesystem/manifest.toml --rootfs "$rootfs" --output "$pkg/manifest.toml"
 "$msign" package built-in-record "$pkg/manifest.toml" --output "$pkg/verification.bin"
-scripts/mmake/make-ext2-image.sh "$rootfs" "$image/rootfs.img" rootfs "$root/.config"
-scripts/mmake/make-disk-image.sh "$root" "$work"
+# 保護規則の Data は 128 MiB 固定。通常の Data はコピーせず、同じ System と ESP の寸法で組み直す。
+layout="$work/image.config"
+esp=$(stat -c %s "$image/esp.img")
+system=$(stat -c %s "$base/rootfs.img")
+mib=$((1024 * 1024))
+(( esp > 0 && system > 0 && esp % mib == 0 && system % mib == 0 ))
+{
+    printf 'IMAGE_ESP_SIZE_MB=%d\n' "$((esp / mib))"
+    printf 'IMAGE_DATA_SIZE_MB=128\n'
+    printf 'IMAGE_DISK_SIZE_MB=%d\n' "$(((esp + system) / mib + 128 + 2))"
+} > "$layout"
+scripts/mmake/make-ext2-image.sh "$rootfs" "$image/rootfs.img" rootfs "$layout"
+scripts/mmake/make-data-image.sh "$root" "$work" "$layout"
+scripts/mmake/make-disk-image.sh "$root" "$work" "$layout"
 
 # GPT の System 区画に署名する。試験先の Data は mBoot の試験がコピーする。
 export MBOOT_SYSTEM_DISK="$image/disk.img"

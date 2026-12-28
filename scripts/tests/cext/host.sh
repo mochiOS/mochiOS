@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 cargo test --offline --manifest-path core/Cargo.toml -p mnu-abi -p plugkit -p plugkit-sys
+cargo test --offline --manifest-path cexts/Cargo.toml -p mochi-cext-sdk -p cext
 cargo test --offline --manifest-path user/Cargo.toml -p mochios-package-manifest
 cargo test --offline --manifest-path services/Cargo.toml --no-fail-fast \
     -p drivers --test driver_policy -p filesystem-service --test boot_data \
@@ -18,10 +19,10 @@ cargo test --offline --manifest-path services/Cargo.toml --no-fail-fast \
     --test kernel_ipc_call_native --test ipc_endpoint_resolution_native --test ipc_endpoint_queue \
     --test ipc_receive_admission_native --test ipc_page_transfer_retirement --test ipc_send_admission_native \
     --test ipc_send_retry_native --test provider_shared_native --test capability_transfer_native \
-    --test process_create_admission_native \
+    --test process_create_admission_native --test process_inspection_native_errors \
     --test kernel_filesystem_cext_retirement
 cargo test --offline --manifest-path services/Cargo.toml --lib \
-    -p drivers -p update -p filesystem-service -p service-manager
+    -p mochios-boot-storage -p drivers -p update -p filesystem-service -p service-manager
 cargo test --offline --manifest-path user/Cargo.toml -p mochi-user-platform --no-default-features --features std --lib
 cargo test --offline --manifest-path boot/crates/boot-selection/Cargo.toml --lib
 MOCHIOS_TEST_MANIFEST_ROOT="${MOCHIOS_TEST_MANIFEST_ROOT:-$PWD/out/build/os/image/rootfs/system/packages}" \

@@ -1,8 +1,30 @@
 # CEXTの汎用化とPlugKitへのストレージ移行
 
-設計案 · 2026-12-28 · 実装前
+設計案 · 2026-12-28
+
+### 実装への入口
+
+- [CEXT SDK](../../cexts/README.md) で ABI V1 の同期トランスポートを作成します。
+  VirtIO と試験用の echo、readonly は同じ SDK を使います。
+- [Domain の共通定義](../../core/crates/abi/src/domain.rs) で機器の識別フレームを定義し、
+  [PlugKit](../../user/crates/platform/src/plugkit.rs) と SDK で共有します。
+- [BootStorage](../../services/boot-storage/src/media.rs) は接続と媒体の処理を分離します。
+  ネイティブ媒体の列挙と転送は BootDisk に委ね、起動ディスク選択と GPT 解釈を共通化します。
+- [受入試験](../../scripts/tests/cext/README.md) に SDK 単体と署名済みイメージの確認手順があります。
 
 **完了条件は、ブロックデバイス用のコードを一切組み込んでいないmnuで、Systemの起動、Dataの読み書き、更新処理が成立すること。** さらに、同じmnuバイナリでストレージ以外のDomainプロトコルも使えることを確認する。
+
+### SDK と機器の引き渡し
+
+`#[cext::service]` は V1 のエントリーと宣言を同じ属性から生成する。パッケージ版と
+通信の版は独立している。固定の device0〜3 の ID とレイアウトを保持し、番号の範囲を
+0〜63 に広げる。名前付き端点はパッケージ名から照合し、固定枠を確保した後に割り当てる。
+[SDK の使用例](../../cexts/README.md) に API と旧形式の使い分けを記載した。
+
+ネイティブ起動 IPC の添付上限は 4 個のまま。service-manager は機器がある場合だけ
+起動用の送信端点を drivers に渡す。drivers は HELLO の前にセッショントークンと取得済み件数を
+示し、最大 4 個ずつ SEND と TRANSFER を受け取る。元のスロット番号で登録し、全件を渡し終えるまで
+監督側は HELLO を受理しない。個別のドライバーへの権限は照合後の SEND に限定する。
 
 ## 1. 責務を決める
 
@@ -117,6 +139,10 @@ CEXTと通常のPlugKitプロセスはmnuと同じSystem側に置く。mnuから
 ## 4. 起動とストレージ
 
 ### 起動依存と管理の引継ぎ
+
+[mochios-boot-storage](../../services/boot-storage/src/lib.rs) は初期プロセス内で動くライブラリである。起動時に一度だけ媒体を識別し、[媒体の選択と転送](../../services/boot-storage/src/media.rs) と [端点ごとの権限判定](../../services/boot-storage/src/provider.rs) を受け持つ。通常構成では `BootStorage::start()` が5端点を作り、core.service が `system()` で初期読取りを開始し、`append()` で capability.service に権限を継承する。System 単独試験では `start_system_only()` が読取り専用端点だけを作る。両経路はプロセス内で起動権を一度だけ取得する。途中で失敗した場合はプロセスを終了し、作成済みのワーカーと管理権を残したまま再試行しない。
+
+[起動媒体の通信仕様](../../core/crates/abi/src/boot_media.rs) は操作番号、制御フレーム、領域 ID と更新予約の符号化、VirtIO キューの転送形式を定める。`IDENTIFY` の応答でネイティブキューとボリューム単位の通信を区別する。[公開ブロック端点](../../user/crates/platform/src/block.rs) とは操作番号の意味が異なるため、プロバイダーが権限確認後に変換する。mnu は引き続き汎用の Domain 通信を扱う。
 
 [起動順序](../../services/service-manager/src/orchestration.rs) は `filesystem READY → POSIX READY → drivers.service`。[filesystem.service](../../services/filesystem/src/main.rs) はREADYまでにDataを排他マウントし、Systemもマウントする。[core.serviceの初期読込み](../../services/core/src/boot_files.rs) とこの二つのマウントを、同じ起動用バックエンドで支える。初期段階ではPOSIX、通常のドライバー探索、画面、マウント済みのファイルを必要としない。
 

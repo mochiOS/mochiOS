@@ -1,13 +1,14 @@
 # CEXT V1 起動転送の受入試験
 
 ワークスペースのルートで実行します。通常の配布イメージには
-`virtqueue.cext` を組み込みます。テスト用の echo と初期プロセスの
+`virtqueue.cext` を組み込みます。テスト用の echo、readonly と初期プロセスの
 `cext-acceptance` 機能は配布対象外です。
 
 ## ホスト
 
 ```sh
 bash scripts/tests/cext/host.sh
+bash scripts/tests/cext/sdk.sh
 ```
 
 配布用の `out/artifacts/disk.img` とステージ済みパッケージを用意します。
@@ -15,6 +16,8 @@ bash scripts/tests/cext/host.sh
 
 | 試験 | 検査対象 |
 |---|---|
+| `mnu-abi` | 起動媒体の操作番号、識別応答、制御フレームとネイティブキューの符号化 |
+| `mochios-boot-storage` | System・Data の操作変換と範囲制限、カタログと管理端点の権限分離 |
 | `boot_logger_native` | 初回loggerへの引数、端点作成、宣言読取り、生成、待機、短い返信 |
 | `inherited_export_native` | 起動引数を作るサービスの処理とmnuの実際のハンドル表、委譲、子への登録、参照回収 |
 | `boot_data` | 実際のext4で初回flush失敗、読取り専用への移行、領域外読取り、参照回収後の再マウント |
@@ -41,6 +44,10 @@ filesystem、drivers、updateへの5経路を独立に実行します。各経�
 256 KiB の要求を 64 回に分割し、制限を縮めた場合や途中で応答が失われた
 場合の確定バイト数も検査します。プロセス生成時の失敗は
 `spawn_preparation_native` で段階ごとに注入します。
+
+sdk.sh は一時ディレクトリに SDK を書き出し、jq で MDP の配布一覧と照合します。
+独立プロジェクトとサンプル 2 件をオフラインでビルドし、重複と空の起動索引を拒否します。
+事前に [SDK の前提ツール](../../../cexts/README.md) と Cargo キャッシュを用意します。
 
 ## ネイティブ x86_64
 
@@ -82,9 +89,18 @@ x86_64はKVM、開発用OVMF、署名済みの起動イメージを使います�
 
 ```sh
 bash scripts/tests/cext/native-ab.sh "$images" "$results/native"
+# cext-acceptance を有効にし、echo と readonly を両方追加した試験イメージ
+CEXT_SDK_TEST=1 bash scripts/tests/cext/native-ab.sh "$sdk_images" "$results/sdk"
 bash scripts/tests/cext/protected-ab.sh "$images" "$only_initfs" "$normal_initfs" "$results/protected"
 bash scripts/tests/cext/arm64.sh
 ```
+
+SDK 試験では上記の手順 2 でさらに
+`bash cexts/cext build cexts/examples/readonly "$extensions"` を実行します。
+標準の block.driver を含む System と組み合わせます。A/B の両方でシリアルの
+echo 成功と drivers.log の機器 2 の READY を確認し、デスクトップ公開まで検査します。
+A が失敗しても B を実行し、一方でも失敗すれば終了コードは非ゼロです。
+`SMP=1` と `BOOT_TIMEOUT=90` で CPU 数と制限時間を個別に指定できます。
 
 保護構成用の2つのinitfsは、それぞれ `system-only-test` 有効・無効のcoreを
 `pack-boot-module.pl` で梱包したものです。事前に `mochios-system`、
@@ -103,3 +119,19 @@ bash scripts/tests/cext/arm64.sh
 保護構成はmBootの署名ポリシーで各System領域を指定します。
 試行回数の消費・確定・ロールバックはネイティブの永続ディスクで検査します。
 RAM媒体では未確定の試行を拒否します。
+
+### 自動割り当てと分割転送
+
+SDK 試験用の echo と readonly に加え、次の 4 件を同じ起動索引に置きます。
+`sdk` は展開した SDK、`work` は空の作業ディレクトリです。
+
+```sh
+for slot in 0 1 2 3; do
+    "$sdk/cext" new "$work/probe$slot" --slot "$slot"
+    "$sdk/cext" build "$work/probe$slot" "$extensions"
+done
+```
+
+署名後に上記の `CEXT_SDK_TEST=1` で A/B を確認します。固定 4 枠の後に echo と
+readonly が割り当てられます。起動 IPC の添付上限を超えるため、2 回目の転送が欠けると
+readonly の READY は記録されません。

@@ -28,6 +28,7 @@ def main():
     parser.add_argument("disk", type=Path)
     parser.add_argument("--slot", choices=["A", "B"])
     parser.add_argument("--desktop", action="store_true")
+    parser.add_argument("--sdk", action="store_true", help="require the readonly PlugKit v2 example")
     args = parser.parse_args()
     table = json.loads(subprocess.check_output(["sfdisk", "-J", args.disk]))["partitiontable"]
     name = "mochiOS System" + (f" {args.slot}" if args.slot else "")
@@ -42,9 +43,13 @@ def main():
         ], check=True)
         filesystem = log(volume, "filesystem")
         manager = log(volume, "service-manager")
+        if args.sdk:
+            drivers = log(volume, "drivers")
     starts = list(re.finditer(
         r"^service-manager\.service: start(?: \[boot_ms=\d+\])?$", manager, re.MULTILINE,
     ))
+    if not starts:
+        raise SystemExit("no service-manager start recorded in Data")
     if len(starts) != 1:
         raise SystemExit("use a fresh Data image with one service-manager start")
     manager = manager[starts[0].end():]
@@ -64,6 +69,14 @@ def main():
         if manager.count(marker) != 1 or position <= previous:
             raise SystemExit(f"missing, repeated or out of order: {marker}")
         previous = position
+    if args.sdk:
+        ready = re.findall(
+            r"^drivers\.service: domain ready package=org\.mochios\.storage\.block "
+            r"instance=2 generation=[1-9][0-9]*$", drivers, re.MULTILINE,
+        )
+        if len(ready) != 1:
+            raise SystemExit("expected one READY from the readonly PlugKit driver")
+        print(ready[0])
     print(f"PASS {name} at LBA {first}, Data log persistence and service order")
 
 

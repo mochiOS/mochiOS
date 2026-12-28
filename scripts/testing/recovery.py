@@ -16,7 +16,7 @@ from .kvm import VM, guest_plan, run as run_guest
 from .model import Result
 
 MIB = 1024 * 1024
-FAULTS = ("storage.unclean", "storage.bitmap", "storage.unclean-bitmap")
+FAULTS = ("storage.interrupted", "storage.unclean", "storage.bitmap", "storage.unclean-bitmap")
 CASES = tuple(name for fault in FAULTS for name in (fault, fault + ".repaired"))
 
 
@@ -60,8 +60,8 @@ def stop_during_copy(root, directory, disk, timeout, run_id):
             raise RuntimeError("OS disk statistics unavailable")
 
         def interrupt():
-            marker = f'"run_id":"{run_id}","event":"start","id":"storage.unclean"'
-            vm.wait(lambda: marker in vm.serial(), "storage.unclean case start")
+            marker = f'"run_id":"{run_id}","event":"start","id":"storage.interrupted"'
+            vm.wait(lambda: marker in vm.serial(), "storage.interrupted case start")
             checkpoint = (f'"run_id":"{run_id}","event":"result",'
                           '"id":"storage.checkpoint","status":"pass"')
             if checkpoint not in vm.serial():
@@ -105,6 +105,30 @@ def check_interruption(partition, scratch, directory):
                 if partial.read(4096) == original.read(4096):
                     return
     raise RuntimeError("no partially copied file on the interrupted disk")
+
+
+def allocation_diagnosis(check):
+    """Distinguish inconsistent allocation metadata from an unreferenced block.
+
+    The boot scan verifies bitmap checksums and free counters. Only e2fsck
+    walks every inode to find blocks allocated but not yet linked at power loss.
+    """
+    if check.returncode == 0:
+        return "Unclean"
+    if check.returncode == 4:
+        report = check.stdout + check.stderr
+        if re.search(r"Free (blocks|inodes) count wrong|bitmap does not match checksum", report):
+            return "Errors"
+        if re.search(r"^Block bitmap differences: +-", report, re.MULTILINE):
+            return "Unclean"
+    raise RuntimeError("inconclusive offline diagnosis; see e2fsck.log")
+
+
+def check_diagnosis(work, run_id, expected):
+    records = [line for line in (work / "serial.log").read_text(errors="replace").splitlines()
+               if line.startswith("MOCHIOS_STORAGE_REASON ")]
+    if records != [f"MOCHIOS_STORAGE_REASON {run_id} {expected}"]:
+        raise RuntimeError(f"expected {expected} from offline check, got {records!r}")
 
 
 def read_back(work, raw, partition):
@@ -188,12 +212,12 @@ def run_recovery(root, directory, image, run_id, timeout):
                 combined = case == "storage.unclean-bitmap"
                 guest_case = "storage.bitmap" if combined else case
                 plan = [{"id": guest_case, "timeout": 30}]
-                if case == "storage.unclean":
+                if case == "storage.interrupted":
                     plan.insert(0, {"id": "storage.checkpoint", "timeout": 30})
                 inbox = work / "plan.conf"
                 inbox.write_text(guest_plan(run_id, plan), encoding="ascii")
                 files = {"/tmp/test-inbox/plan.conf": inbox}
-                if case == "storage.unclean":
+                if case == "storage.interrupted":
                     source = scratch / "source"
                     # Identify the staged bytes from this run, not an old partial copy.
                     with source.open("wb") as payload:
@@ -215,21 +239,26 @@ def run_recovery(root, directory, image, run_id, timeout):
                     check = subprocess.run(["e2fsck", "-fn", partition], text=True,
                                            capture_output=True, env={**os.environ, "LC_ALL": "C"})
                     (work / "e2fsck.log").write_text(check.stdout + check.stderr)
-                    if check.returncode not in (0, 4):
-                        raise RuntimeError("unable to diagnose interrupted Data")
+                    expected = allocation_diagnosis(check)
+                    (work / "expected-reason").write_text(expected + "\n")
                 else:
                     files["/tmp/recovery-original"] = seed
                     prepare_guest_disk(image, raw, files)
                     export_partition(raw, partition)
                     run(["e2fsck", "-fn", partition])
-                    if combined:
+                    if combined or case == "storage.unclean":
                         # Update the superblock checksum before damaging the bitmap.
                         run(["debugfs", "-w", "-R", "set_super_value state 0", partition])
-                    damage_bitmap(partition, unclean=combined)
-                    check = subprocess.run(["e2fsck", "-fn", partition], text=True, capture_output=True)
-                    (work / "e2fsck.log").write_text(check.stdout + check.stderr)
-                    if check.returncode != 4:
-                        raise RuntimeError("offline check failed to confirm bitmap damage")
+                    if case == "storage.unclean":
+                        # No allocation damage. Keep the strict Unclean assertion
+                        # independent of where the real copy happened to stop.
+                        run(["e2fsck", "-fn", partition])
+                    else:
+                        damage_bitmap(partition, unclean=combined)
+                        check = subprocess.run(["e2fsck", "-fn", partition], text=True, capture_output=True)
+                        (work / "e2fsck.log").write_text(check.stdout + check.stderr)
+                        if check.returncode != 4:
+                            raise RuntimeError("offline check failed to confirm bitmap damage")
                     import_partition(raw, partition)
                 observed = run_guest(root, work, raw, plan, run_id, timeout,
                                      prepared=True, dismiss_warning=True)
@@ -240,6 +269,8 @@ def run_recovery(root, directory, image, run_id, timeout):
                         result.id = case + "." + result.id
                 if observed and all(item.status == "pass" for item in observed):
                     check_protection(work, raw, partition)
+                    if case == "storage.interrupted":
+                        check_diagnosis(work, run_id, expected)
                 results.extend(observed)
                 if not observed or any(item.status != "pass" for item in observed):
                     continue

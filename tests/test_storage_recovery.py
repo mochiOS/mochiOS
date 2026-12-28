@@ -135,3 +135,32 @@ class StorageRecoveryTests(unittest.TestCase):
             run(["qemu-img", "convert", "-O", "raw", overlay, full])
             self.assertEqual(data.read_bytes(), full.read_bytes()[65536:196608])
             self.assertEqual(data.read_bytes(), b"b" * 4096 + b"a" * 126976)
+
+    def test_power_cut_diagnosis_distinguishes_leaks_from_counter_damage(self):
+        from scripts.testing.recovery import allocation_diagnosis
+
+        for result, output, expected in [
+            (0, "", "Unclean"),
+            (4, "Block bitmap differences:  -10571", "Unclean"),
+            (4, "Block bitmap differences:  -10571\nFree blocks count wrong (1, counted=2).", "Errors"),
+            (4, "Free inodes count wrong for group #0", "Errors"),
+            (4, "Group 0 block bitmap does not match checksum.", "Errors"),
+        ]:
+            with self.subTest(output=output):
+                self.assertEqual(allocation_diagnosis(CompletedProcess([], result, output, "")), expected)
+        for status in (1, 4, 8):
+            with self.assertRaisesRegex(RuntimeError, "inconclusive"):
+                allocation_diagnosis(CompletedProcess([], status, "unrecognized failure", ""))
+
+    def test_diagnosis_must_match_this_boot_exactly_once(self):
+        from scripts.testing.recovery import check_diagnosis
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            record = "MOCHIOS_STORAGE_REASON abc Errors\n"
+            for text in ("", record * 2, record.replace("abc", "old"), record.replace("Errors", "Unclean")):
+                (work / "serial.log").write_text(text)
+                with self.assertRaisesRegex(RuntimeError, "expected Errors"):
+                    check_diagnosis(work, "abc", "Errors")
+            (work / "serial.log").write_text("kernel: start\n" + record)
+            check_diagnosis(work, "abc", "Errors")

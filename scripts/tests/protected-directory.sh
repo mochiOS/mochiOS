@@ -5,6 +5,7 @@ cd "$(dirname "$0")/../.."
 root=$PWD
 case ${1:-} in
     '') export DIRECTORY_FEATURE=directory-acceptance; target=system-data-directory-update-test ;;
+    content) export DIRECTORY_FEATURE=content-acceptance; target=system-data-directory-content-test ;;
     extent) export DIRECTORY_FEATURE=extent-acceptance; target=system-data-directory-extent-test ;;
     *) exit 2 ;;
 esac

@@ -60,6 +60,37 @@ KVM、VirGL、EGL と、Data パーティションの処理に使う sfdisk、de
 Terminal の画面とシリアル上のゲスト試験開始を待ちます。ランチャーのキーボード操作はこの経路の検査対象外です。
 製品構成では使えません。試験後は元の設定に戻し、`mmake image` で通常イメージを再生成します。
 
+### Data の書き込み中断と破損検出
+
+上記の開発用構成で、通常のゲスト試験に次の2種類の障害と修復後の再起動試験を追加できます。
+ホストに `e2fsck` が必要です。十分な空き容量のある一時領域を使ってください。
+
+```sh
+MOCHIOS_TEST_AUTORUN=1 MOCHIOS_TEST_DISPLAY=egl-headless \
+MOCHIOS_TEST_MEMORY_MIB=1024 MOCHIOS_TEST_STORAGE_RECOVERY=1 mmake -v test
+```
+
+- `storage.unclean` はゲスト内で `cp` と同じコピー処理を呼び出し、
+  32 MiBのファイルで上書き中に仮想CPUを停止し、
+  ゲストの終了処理を通さずにVMを終了します。Dataの未同期フラグ、元ファイルの内容、
+  この試験で生じた書き込み途中のファイルを確認し、同じディスクから再起動します。
+- `storage.bitmap` は正常なDataの作業コピーでブロック割り当て表の1ビットを反転し、
+  ホストで破損を確認してからゲストを起動します。
+
+いずれもゲスト側でマウントの保護理由、元ファイルの読み出し、
+新規ファイル作成の `EROFS` を確認します。読み取り専用時の試験ログは
+一時ファイルを作成せずパイプで回収します。起動前と終了後のData領域全体の
+SHA-256を照合し、保護中に内容が変わっていないことを確認します。
+
+各試験に続く `.repaired` では、ゲストの終了後、作業コピーに対してホストの
+`e2fsck -fp` を実行します。再検査と元ファイルの照合に成功した場合だけ
+試験計画を差し替え、再度検査してから同じディスクで起動します。
+ゲストでは `storage.repaired` で元ファイルを読み出し、`storage.inventory` でDataの書き込み可否とSystemの保護、
+`posix.files` でファイルの作成・読み出し・改名・削除を確認します。
+ゲスト終了後にもう一度、作業用ディスクの元ファイルを照合します。
+この試験はホストでのオフライン修復後の動作を確認するもので、
+mochiOS自身による修復や媒体の物理障害は対象外です。
+
 ## 登録と共通ライブラリ
 
 試験一覧は [`tests/catalog.toml`](../tests/catalog.toml) に置きます。ホスト試験はコマンドと制限時間、
@@ -86,8 +117,8 @@ GUIはデスクトップとTerminalを通した通常起動を確認します。
 
 ## 結果と品質確認
 
-結果は `out/tests/host/<実行ID>/` または `out/tests/kvm/<実行ID>/` に保存します。
-`out/tests/host/latest` と `out/tests/kvm/latest` は、それぞれ最後に完了した実行を指します。
+結果は `out/reports/tests/host/<実行ID>/` または `out/reports/tests/kvm/<実行ID>/` に保存します。
+`out/reports/tests/host/latest` と `out/reports/tests/kvm/latest` は、それぞれ最後に完了した実行を指します。
 
 - `result.json`：ケースごとの結果、対象commitと作業差分のhash、試験一覧のhash、経過時間。
 - `junit.xml`：CIで集計できる結果。

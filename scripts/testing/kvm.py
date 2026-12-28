@@ -102,7 +102,7 @@ class VM:
             time.sleep(.1)
         raise TimeoutError("timed out waiting for " + label)
 
-    def boot(self, *, autorun=False):
+    def boot(self, *, autorun=False, on_autorun=None):
         self.wait(lambda: (self.directory / "qmp.sock").exists(), "QMP")
         self.qmp = Qmp(self.directory / "qmp.sock")
         self.details["kvm"] = self.qmp.command("query-kvm")
@@ -126,6 +126,8 @@ class VM:
                     return True
             return False
         if autorun:
+            if on_autorun is not None:
+                on_autorun()
             # The development startup profile opens Terminal itself. Sending
             # the launcher chord here would obscure it and steal focus.
             self.wait(lambda: SerialReport.RECORD.decode() in self.serial()
@@ -186,7 +188,7 @@ def guest_plan(run_id, cases):
     return f"run_id={run_id}\ncases={','.join(case['id'] for case in cases)}\n"
 
 
-def run(root, directory, image, cases, run_id, timeout):
+def run(root, directory, image, cases, run_id, timeout, *, prepared=False, dismiss_warning=False):
     results = []
     session = GuestSession(run_id, cases)
     vm = None
@@ -194,7 +196,9 @@ def run(root, directory, image, cases, run_id, timeout):
     start = time.monotonic()
     try:
         autorun = os.environ.get("MOCHIOS_TEST_AUTORUN") == "1"
-        if autorun:
+        if prepared and not autorun:
+            raise ValueError("a prepared test disk requires the development autorun profile")
+        if autorun and not prepared:
             plan = directory / "plan.conf"
             plan.write_text(guest_plan(run_id, cases), encoding="ascii")
             scratch = directory / "autorun.raw"
@@ -202,7 +206,15 @@ def run(root, directory, image, cases, run_id, timeout):
             image = scratch
         vm = VM(root, directory, image, timeout,
                 storage_fixture=any(case["id"] == "storage.inventory" for case in cases))
-        vm.boot(autorun=autorun)
+        def dismiss():
+            # The read-only warning covers Terminal. Preserve the frame and
+            # dismiss it only after this boot has reported its storage result.
+            marker = f'"run_id":"{run_id}","event":"result","id":"{cases[0]["id"]}"'
+            vm.wait(lambda: marker in vm.serial(), "protected storage result")
+            vm.qmp.capture(directory / "warning.png")
+            vm.qmp.tap("esc")
+
+        vm.boot(autorun=autorun, on_autorun=dismiss if dismiss_warning else None)
         results.append(Result("kvm.boot", "pass", time.monotonic()-start))
         if not autorun:
             vm.terminal()

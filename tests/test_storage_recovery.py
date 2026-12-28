@@ -1,0 +1,101 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from subprocess import CompletedProcess
+
+from scripts.testing.recovery import FAULTS, damage_bitmap, run_recovery
+
+
+class StorageRecoveryTests(unittest.TestCase):
+    def test_only_the_bitmap_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture"
+            for shift in (0, 2):
+                block = 1024 << shift
+                data = bytearray(8 * block)
+                data[1048] = shift
+                data[1080:1084] = bytes.fromhex("53ef0100")
+                data[max(2048, block)] = 5
+                path.write_bytes(data)
+                damage_bitmap(path)
+                data[5 * block + 32] = 1
+                self.assertEqual(path.read_bytes(), data)
+
+    def test_bad_geometry_does_not_extend_or_change_fixture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixture"
+            for index in (0, 1, 2, 255):
+                data = bytearray(4096)
+                data[1080:1084] = bytes.fromhex("53ef0100")
+                data[2048] = index
+                path.write_bytes(data)
+                with self.assertRaises(ValueError):
+                    damage_bitmap(path)
+                self.assertEqual(path.read_bytes(), data)
+
+    def test_fixture_failure_is_reported_for_each_required_boot(self):
+        with tempfile.TemporaryDirectory() as tmp, patch(
+            "scripts.testing.recovery.prepare_guest_disk", side_effect=RuntimeError("prepare failed")
+        ):
+            directory = Path(tmp)
+            results = run_recovery(directory, directory, directory / "base", "a" * 32, 60)
+            self.assertEqual([(r.id, r.status, r.detail) for r in results],
+                             [(name, "error", "prepare failed") for name in FAULTS])
+
+    def test_previous_staging_file_does_not_prove_this_copy_started(self):
+        from scripts.testing.recovery import check_interruption
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            (work / "disk").write_bytes(bytes(2048))
+            (work / "seed").write_bytes(b"before")
+            (work / "source").write_bytes(b"a" * 4096)
+
+            def inspect(args):
+                if args[2].startswith("dump /tmp/recovery-original "):
+                    (work / "restored").write_bytes(b"before")
+                if args[2].startswith("dump /tmp/.cp-1-2/data "):
+                    (work / "partial").write_bytes(b"b" * 4096)
+                return CompletedProcess(args, 0, "123 .cp-1-2\n")
+
+            with patch("scripts.testing.recovery.run", side_effect=inspect):
+                with self.assertRaisesRegex(RuntimeError, "no partially copied file"):
+                    check_interruption(work / "disk", work, work)
+                (work / "source").write_bytes(b"b" * 4096)
+                check_interruption(work / "disk", work, work)
+
+    def test_offline_repair_refuses_manual_intervention_or_data_loss(self):
+        from scripts.testing.recovery import check_repaired
+
+        for status in (0, 1, 4):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                seed = work / "seed"
+                seed.write_bytes(b"original")
+                (work / "repaired-original").write_bytes(b"changed")
+                with patch("scripts.testing.recovery.subprocess.run",
+                           return_value=CompletedProcess([], status, "", "")), patch(
+                    "scripts.testing.recovery.run"
+                ) as inspect, patch("scripts.testing.recovery.run_guest") as boot:
+                    reason = "repair failed" if status == 4 else "changed the original"
+                    with self.assertRaisesRegex(RuntimeError, reason):
+                        check_repaired(work, work, work / "raw", work / "data", seed, "a"*32, 60)
+                    boot.assert_not_called()
+                    if status == 4:
+                        inspect.assert_not_called()
+                    else:
+                        self.assertEqual(inspect.call_args_list[0].args[0][:2], ["e2fsck", "-fn"])
+
+    def test_protected_guest_must_leave_every_data_byte_intact(self):
+        from scripts.testing.recovery import check_protection
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            data = work / "data"
+            data.write_bytes(b"original")
+            with patch("scripts.testing.recovery.read_back") as read_back:
+                check_protection(work, data)
+                read_back.side_effect = lambda _, path: path.write_bytes(b"originaL")
+                with self.assertRaisesRegex(RuntimeError, "protected boot changed"):
+                    check_protection(work, data)

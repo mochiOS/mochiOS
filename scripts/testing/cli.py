@@ -24,10 +24,18 @@ def main(root, arguments=None):
     plan_path = root / "tests/catalog.toml"
     if not 1 <= args.timeout <= 3600:
         parser.error("--timeout must be between 1 and 3600 seconds")
+    recovery = args.mode == "kvm" and os.environ.get("MOCHIOS_TEST_STORAGE_RECOVERY") == "1"
+    if recovery:
+        from .recovery import CASES, run_recovery
+        if os.environ.get("MOCHIOS_TEST_AUTORUN") != "1":
+            parser.error("storage recovery requires MOCHIOS_TEST_AUTORUN=1")
     if args.list:
         plan = catalog(plan_path)
         for case in plan["host" if args.mode == "host" else "guest"]:
             print(case["id"])
+        if recovery:
+            for name in CASES:
+                print(name)
         return 0
     run_id = secrets.token_hex(16)
     parent = root / "out/reports/tests" / args.mode
@@ -75,6 +83,9 @@ def main(root, arguments=None):
             image = args.image.resolve(strict=True)
             report["image"] = {"path": str(image), "size": image.stat().st_size, "sha256": digest(image)}
             results.extend(run(root, directory, image, plan["guest"], run_id, args.timeout))
+            if recovery:
+                report["scope"] += " and Data recovery"
+                results.extend(run_recovery(root, directory, image, run_id, args.timeout))
             if digest(image) != report["image"]["sha256"]:
                 results.append(Result("candidate.image", "error", detail="tested base image changed during execution"))
         report["source_after"] = source_state(root)
@@ -83,6 +94,8 @@ def main(root, arguments=None):
         results.append(Result("runner.infrastructure", "error", detail=str(error) or "interrupted"))
     finally:
         planned = plan["host" if args.mode == "host" else "guest"] if plan is not None else []
+        if recovery:
+            planned = [*planned, *({"id": name} for name in CASES)]
         present = {r.id for r in results}
         for case in planned:
             if case["id"] not in present:

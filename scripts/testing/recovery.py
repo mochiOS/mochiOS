@@ -1,0 +1,219 @@
+"""Destructive storage fault injection on private copies of a standard image."""
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import time
+
+from .evidence import digest
+from .inbox import debugfs_import, export_partition, import_partition, prepare_guest_disk, run
+from .kvm import VM, guest_plan, run as run_guest
+from .model import Result
+
+MIB = 1024 * 1024
+FAULTS = ("storage.unclean", "storage.bitmap")
+CASES = tuple(name for fault in FAULTS for name in (fault, fault + ".repaired"))
+
+
+def damage_bitmap(partition):
+    """Flip one bit in group zero without touching the primary superblock."""
+    with partition.open("r+b") as stream:
+        def read(offset, size):
+            stream.seek(offset)
+            data = stream.read(size)
+            if len(data) != size:
+                raise ValueError("truncated Data partition")
+            return int.from_bytes(data, "little")
+
+        if read(1024 + 56, 2) != 0xef53 or read(1024 + 58, 2) != 1:
+            raise ValueError("expected a clean ext4 Data partition")
+        shift = read(1024 + 24, 4)
+        if shift > 6:
+            raise ValueError("invalid ext4 block size")
+        block_size = 1024 << shift
+        descriptor = max(2048, block_size)
+        block = read(descriptor, 4)
+        if read(1024 + 96, 4) & 0x80:
+            block |= read(descriptor + 32, 4) << 32
+        offset = block * block_size + 32
+        if offset < descriptor + block_size:
+            raise ValueError("invalid Data bitmap location")
+        byte = read(offset, 1)
+        stream.seek(offset)
+        stream.write(bytes([byte ^ 1]))
+
+
+def stop_during_copy(root, directory, disk, timeout, run_id):
+    vm = VM(root, directory, disk, timeout)
+    try:
+
+        def written():
+            devices = vm.qmp.command("query-blockstats")
+            for device in devices:
+                if device.get("device") == "osdisk":
+                    return device["stats"]["wr_bytes"]
+            raise RuntimeError("OS disk statistics unavailable")
+
+        def interrupt():
+            marker = f'"run_id":"{run_id}","event":"start","id":"storage.unclean"'
+            vm.wait(lambda: marker in vm.serial(), "storage.unclean case start")
+            before = written()
+            vm.wait(lambda: written() - before >= MIB, "copy in progress", 20)
+            vm.qmp.command("stop")
+            vm.details["write_bytes"] = written() - before
+
+        vm.boot(autorun=True, on_autorun=interrupt)
+        amount = vm.details["write_bytes"]
+        if not MIB <= amount < 32 * MIB:
+            raise RuntimeError("copy not interrupted in the required window")
+        vm.qmp.capture(directory / "interrupted.png")
+    finally:
+        vm.close()
+
+
+def check_interruption(partition, scratch, directory):
+    with partition.open("rb") as stream:
+        stream.seek(1024 + 58)
+        if stream.read(2) != bytes(2):
+            raise RuntimeError("interrupted Data was not marked dirty")
+    original = scratch / "restored"
+    run(["debugfs", "-R", f"dump /tmp/recovery-original {original}", partition])
+    if original.read_bytes() != (scratch / "seed").read_bytes():
+        raise RuntimeError("interrupted copy replaced the original")
+    listing = run(["debugfs", "-R", "ls -l /tmp", partition])
+    (directory / "tmp.log").write_text(listing.stdout)
+    # Disk counters include metadata. Require a partially written staging
+    # file with actual source bytes before accepting a power cut.
+    for line in listing.stdout.splitlines():
+        fields = line.split()
+        if not fields or not re.fullmatch(r"\.cp-[a-zA-Z0-9-]+", fields[-1]):
+            continue
+        stage = scratch / "partial"
+        stage.unlink(missing_ok=True)
+        run(["debugfs", "-R", f"dump /tmp/{fields[-1]}/data {stage}", partition])
+        if stage.is_file() and 4096 <= stage.stat().st_size < 32 * MIB:
+            with stage.open("rb") as partial, (scratch / "source").open("rb") as original:
+                if partial.read(4096) == original.read(4096):
+                    return
+    raise RuntimeError("no partially copied file on the interrupted disk")
+
+
+def read_back(work, partition):
+    """Read the guest's final Data, including writes to the disposable overlay."""
+    snapshot = partition.with_name("after.raw")
+    try:
+        run(["qemu-img", "convert", "-O", "raw", work / "disk.qcow2", snapshot])
+        export_partition(snapshot, partition)
+    finally:
+        snapshot.unlink(missing_ok=True)
+
+
+def check_protection(work, partition):
+    before = digest(partition)
+    read_back(work, partition)
+    after = digest(partition)
+    (work / "data.sha256").write_text(f"{before}  before\n{after}  after\n")
+    if after != before:
+        raise RuntimeError("protected boot changed the Data partition")
+
+
+def check_repaired(root, work, raw, partition, seed, run_id, timeout):
+    """Check recovery using host e2fsck on the private, unmounted copy only."""
+    repaired = work / "fixed"
+    repaired.mkdir()
+    repair = subprocess.run(["e2fsck", "-fp", partition], text=True, capture_output=True)
+    (repaired / "repair.log").write_text(repair.stdout + repair.stderr)
+    if repair.returncode not in (0, 1):
+        raise RuntimeError(f"offline repair failed ({repair.returncode}); see fixed/repair.log")
+    run(["e2fsck", "-fn", partition])
+    original = partition.with_name("repaired-original")
+    run(["debugfs", "-R", f"dump /tmp/recovery-original {original}", partition])
+    if original.read_bytes() != seed.read_bytes():
+        raise RuntimeError("offline repair changed the original file")
+    plan = [{"id": name, "timeout": 30} for name in ("storage.inventory", "storage.repaired", "posix.files")]
+    inbox = repaired / "plan.conf"
+    inbox.write_text(guest_plan(run_id, plan), encoding="ascii")
+    run(["debugfs", "-w", "-R", "rm /tmp/test-inbox/plan.conf", partition])
+    debugfs_import(partition, {"/tmp/test-inbox/plan.conf": inbox})
+    run(["e2fsck", "-fn", partition])
+    import_partition(raw, partition)
+    try:
+        observed = run_guest(root, repaired, raw, plan, run_id, timeout, prepared=True)
+        if observed and all(item.status == "pass" for item in observed):
+            read_back(repaired, partition)
+            original.unlink()
+            run(["debugfs", "-R", f"dump /tmp/recovery-original {original}", partition])
+            if original.read_bytes() != seed.read_bytes():
+                raise RuntimeError("original file changed during repaired boot")
+        return observed
+    finally:
+        (repaired / "disk.qcow2").unlink(missing_ok=True)
+
+
+def run_recovery(root, directory, image, run_id, timeout):
+    """Preserve logs and frames only. Each reboot uses a fresh private overlay."""
+    results = []
+    for case in FAULTS:
+        work = directory / case
+        work.mkdir()
+        start = time.monotonic()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                scratch = Path(tmp)
+                raw, partition = scratch / "base.raw", scratch / "data.ext4"
+                seed = scratch / "seed"
+                seed.write_bytes(b"original contents\n")
+                plan = [{"id": case, "timeout": 30}]
+                inbox = work / "plan.conf"
+                inbox.write_text(guest_plan(run_id, plan), encoding="ascii")
+                files = {"/tmp/test-inbox/plan.conf": inbox}
+                if case == "storage.unclean":
+                    source = scratch / "source"
+                    # Identify the staged bytes from this run, not an old partial copy.
+                    with source.open("wb") as payload:
+                        payload.write(run_id.encode("ascii"))
+                        payload.write(b"mochiOS!" * ((32 * MIB - 32) // 8))
+                    files["/tmp/test-inbox/source"] = source
+                    prepare_guest_disk(image, raw, files)
+                    first = work / "writer"
+                    first.mkdir()
+                    try:
+                        stop_during_copy(root, first, raw, timeout, run_id)
+                        raw = scratch / "interrupted.raw"
+                        run(["qemu-img", "convert", "-O", "raw", first / "disk.qcow2", raw])
+                    finally:
+                        (first / "disk.qcow2").unlink(missing_ok=True)
+                    export_partition(raw, partition)
+                    check_interruption(partition, scratch, work)
+                else:
+                    files["/tmp/recovery-original"] = seed
+                    prepare_guest_disk(image, raw, files)
+                    export_partition(raw, partition)
+                    run(["e2fsck", "-fn", partition])
+                    damage_bitmap(partition)
+                    check = subprocess.run(["e2fsck", "-fn", partition], text=True, capture_output=True)
+                    (work / "e2fsck.log").write_text(check.stdout + check.stderr)
+                    if check.returncode != 4:
+                        raise RuntimeError("offline check failed to confirm bitmap damage")
+                    import_partition(raw, partition)
+                observed = run_guest(root, work, raw, plan, run_id, timeout,
+                                     prepared=True, dismiss_warning=True)
+                for result in observed:
+                    if result.id != case:
+                        result.id = case + "." + result.id
+                if observed and all(item.status == "pass" for item in observed):
+                    check_protection(work, partition)
+                results.extend(observed)
+                if not observed or any(item.status != "pass" for item in observed):
+                    continue
+                case += ".repaired"
+                start = time.monotonic()
+                fixed = check_repaired(root, work, raw, partition, seed, run_id, timeout)
+                for result in fixed:
+                    result.id = case if result.id == "storage.repaired" else case + "." + result.id
+                results.extend(fixed)
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+            results.append(Result(case, "error", time.monotonic() - start, str(exc)))
+        finally:
+            (work / "disk.qcow2").unlink(missing_ok=True)
+    return results

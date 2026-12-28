@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# mmake build 後に実行する。試験版の filesystem.service は一時イメージだけに組み込む。
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+root=$PWD
+base="$root/out/build/os/image"
+grep -qx DEVELOPMENT_SYSTEM_SIGNATURES=y .config
+test -s "$base/initfs.img"
+test -r /dev/kvm && test -w /dev/kvm || exit 1
+
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+export MDP_CONTEXT="$root" MDP_VARIABLES="$work/vars.json" MMAKE_JOBS=${JOBS:-3}
+python3 tools/devkit/build-support/context.py
+
+# 通常のサービスと同じ SDK と依存先を使い、試験対象だけを別の出力先でビルドする。
+PYTHONPATH=tools/mdp/src python3 -B - <<'PY'
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from mdp.pipeline import expand
+
+variables = Path(os.environ["MDP_VARIABLES"])
+bindings = json.loads(variables.read_text())
+bindings.update(json.loads(Path("out/cache/mdp/native-bindings.json").read_text()))
+bindings.update(PROJECT=str(Path("services").resolve()),
+                RUST_TARGET_DIR=str(variables.parent / "target"),
+                SERVICE_FEATURES="--features filesystem-service/directory-acceptance")
+step, = json.loads(Path("services/mdp.recipe.json").read_text())["steps"]
+command = step.removesuffix("--workspace $(SERVICE_FEATURES)")
+if command == step:
+    raise ValueError("unexpected services build recipe")
+command += "-p filesystem-service --locked $(SERVICE_FEATURES)"
+subprocess.run(["bash", "-euo", "pipefail", "-c", expand(command, bindings)],
+               cwd="services", check=True)
+PY
+
+image="$work/image"
+rootfs="$image/rootfs"
+msign="$root/out/build/os/host-tools/release/msign"
+mkdir "$image"
+cp -a "$base/rootfs" "$rootfs"
+cp --sparse=always "$base"/{esp,data,initfs}.img "$image/"
+export MBOOT_SERVICE_DIR="$rootfs/system/services"
+install -m755 "$work/target/x86_64-unknown-mochios/release/filesystem-service" "$MBOOT_SERVICE_DIR/filesystem.service"
+
+pkg="$rootfs/system/packages/filesystem"
+"$msign" package bind-built-in services/filesystem/manifest.toml --rootfs "$rootfs" --output "$pkg/manifest.toml"
+"$msign" package built-in-record "$pkg/manifest.toml" --output "$pkg/verification.bin"
+scripts/mmake/make-ext2-image.sh "$rootfs" "$image/rootfs.img" rootfs "$root/.config"
+scripts/mmake/make-disk-image.sh "$root" "$work"
+
+# GPT の System 区画に署名する。試験先の Data は mBoot の試験がコピーする。
+export MBOOT_SYSTEM_DISK="$image/disk.img"
+read -r MBOOT_SYSTEM_LBA MBOOT_SYSTEM_SECTORS < <(
+    sfdisk -J "$MBOOT_SYSTEM_DISK" | python3 -c '
+import json, sys
+table = json.load(sys.stdin)["partitiontable"]
+if table["sectorsize"] != 512:
+    raise ValueError("expected 512-byte sectors")
+system, = [row for row in table["partitions"] if row.get("name") == "mochiOS System"]
+print(system["start"], system["size"])'
+)
+export MBOOT_SYSTEM_LBA MBOOT_SYSTEM_SECTORS
+export MOCHIOS_INITFS="$image/initfs.img" MOCHIOS_SYSTEM_DIR="$root/boot"
+export HV_ACCEL=kvm HV_CPUS=${HV_CPUS:-3} HV_TIMEOUT_SECONDS=${HV_TIMEOUT_SECONDS:-100}
+make -C mboot system-data-directory-update-test

@@ -1,5 +1,6 @@
 """Exercise the partition updater on sparse files without mounting an image."""
 import json
+import shutil
 import os
 import runpy
 from pathlib import Path
@@ -108,6 +109,46 @@ class PartitionTests(unittest.TestCase):
         self.edit(0, b"new")
         self.patch()
         self.assert_partition()
+
+
+class GuestPartitionTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("dd") and sys.platform.startswith("linux"), "requires GNU dd")
+    def test_sparse_round_trip_clears_old_bytes_and_preserves_neighbours(self):
+        from scripts.testing.inbox import export_partition, import_partition
+
+        with tempfile.TemporaryDirectory() as tmp:
+            disk, data = Path(tmp) / "guest", Path(tmp) / "data"
+            size = 2 * MIB + 512
+            payload = b"old" + bytes(size - 3)
+            disk.write_bytes(b"L" * 512 + payload + b"R" * 512)
+            data.write_bytes(b"stale" * 500000)
+            with patch("scripts.testing.inbox.partition_range", return_value=(512, size)):
+                export_partition(disk, data)
+                self.assertEqual(data.read_bytes(), payload)
+                with data.open("wb") as stream:
+                    stream.seek(size - 3)
+                    stream.write(b"new")
+                import_partition(disk, data)
+                self.assertEqual(disk.read_bytes(), b"L" * 512 + data.read_bytes() + b"R" * 512)
+                data.write_bytes(b"short")
+                with self.assertRaises(ValueError):
+                    import_partition(disk, data)
+                self.assertEqual(disk.read_bytes()[-515:], b"new" + b"R" * 512)
+
+    def test_range_uses_reported_sector_and_rejects_truncated_image(self):
+        from scripts.testing.inbox import DATA_PARTITION, partition_range
+
+        table = {"sectorsize": 4096, "partitions": [
+            {"type": DATA_PARTITION, "start": 2, "size": 3}
+        ]}
+        with tempfile.TemporaryDirectory() as tmp, patch("scripts.testing.inbox.run") as command:
+            command.return_value.stdout = json.dumps({"partitiontable": table})
+            disk = Path(tmp) / "guest"
+            disk.write_bytes(bytes(5 * 4096))
+            self.assertEqual(partition_range(disk, DATA_PARTITION), (8192, 12288))
+            disk.write_bytes(bytes(5 * 4096 - 1))
+            with self.assertRaisesRegex(ValueError, "outside disk"):
+                partition_range(disk, DATA_PARTITION)
 
 
 if __name__ == "__main__":

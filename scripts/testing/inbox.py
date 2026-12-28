@@ -30,22 +30,42 @@ def partition_range(image, partition_type):
     part = find_partition(table["partitiontable"]["partitions"], partition_type)
     if part is None:
         raise RuntimeError(f"partition {partition_type} not found in {image}")
-    return part["start"] * 512, part["size"] * 512
+    sector = table["partitiontable"]["sectorsize"]
+    start, size = part["start"] * sector, part["size"] * sector
+    if start <= 0 or size <= 0 or start + size > Path(image).stat().st_size:
+        raise ValueError("partition outside disk image")
+    return start, size
 
 
 def export_partition(image, output):
     start, size = partition_range(image, DATA_PARTITION)
-    run(["dd", f"if={image}", f"of={output}", "bs=1M",
+    run(["dd", f"if={image}", f"of={output}", "bs=64K", "conv=sparse",
          "iflag=skip_bytes,count_bytes", f"skip={start}", f"count={size}",
          "status=none"])
+    if output.stat().st_size != size:
+        raise RuntimeError("incomplete partition export")
 
 
 def import_partition(image, source):
     start, size = partition_range(image, DATA_PARTITION)
     if source.stat().st_size != size:
         raise ValueError("partition image size does not match the disk")
-    run(["dd", f"if={source}", f"of={image}", "bs=1M",
-         "oflag=seek_bytes", f"seek={start}", "conv=notrunc", "status=none"])
+    # Unlike a sparse export, importing must clear old data even when the
+    # source block is a hole. Compare before writing to keep the disk sparse.
+    with source.open("rb") as data, image.open("r+b", buffering=0) as disk:
+        disk.seek(start)
+        remaining = size
+        while remaining:
+            length = min(64 * 1024, remaining)
+            chunk = data.read(length)
+            current = disk.read(length)
+            if len(chunk) != length or len(current) != length:
+                raise OSError("short read during partition import")
+            if current != chunk:
+                disk.seek(-length, 1)
+                if disk.write(chunk) != length:
+                    raise OSError("short write during partition import")
+            remaining -= length
 
 
 def debugfs_import(partition, files):

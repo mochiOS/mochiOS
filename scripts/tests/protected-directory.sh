@@ -5,6 +5,7 @@ cd "$(dirname "$0")/../.."
 root=$PWD
 case ${1:-} in
     '') export DIRECTORY_FEATURE=directory-acceptance; target=system-data-directory-update-test ;;
+    integrity) export DIRECTORY_FEATURE=content-acceptance; target=system-data-directory-readback-test ;;
     content) export DIRECTORY_FEATURE=content-acceptance; target=system-data-directory-content-test ;;
     extent) export DIRECTORY_FEATURE=extent-acceptance; target=system-data-directory-extent-test ;;
     *) exit 2 ;;
@@ -73,3 +74,6 @@ export MBOOT_SYSTEM_LBA MBOOT_SYSTEM_SECTORS
 export MOCHIOS_INITFS="$image/initfs.img" MOCHIOS_SYSTEM_DIR="$root/boot"
 export HV_ACCEL=kvm HV_CPUS=${HV_CPUS:-3} HV_TIMEOUT_SECONDS=${HV_TIMEOUT_SECONDS:-100}
 make -C mboot "$target"
+if [[ $target == system-data-directory-readback-test ]]; then
+    make -C mboot system-data-directory-disclosure-test
+fi

@@ -193,9 +193,16 @@ Edit で保存したファイルを使う場合は、最後の引数をそのフ
   約190 MiBのため、既定の128 MiBのDataには配布ファイル単体も収まりません。
 - 1 GiB の QEMU/KVM で msh の変数展開と PATH によるコマンド探索を確認。
 - 2 vCPU、メモリ 1 GiB、Data 1 GiB、`DEVELOPMENT_DEFAULT_ACCOUNT=n` の
-  `mmake image` で初回設定から管理者を作成し、署名済み 1.0.0 の導入完了を1回確認。
+  `mmake image` で初回設定から管理者を作成し、署名済み 1.0.0 の導入完了を確認。
   使用した MPKG の SHA-256 は
   `6ea93775fef4b00a7f17aafddb7a67dba32ea7eb417c352334294cdfd42d9001`。
-- 同じセッションで `clang --version` がメモリ不足（errno 12）で失敗。
-  後続入力中に `capability.service` でユーザーモードのページフォルトが発生し、
-  ゲスト試験を終了しました。コンパイルとサンプル実行は未確認です。
+- 大きな実行ファイルを読み込む際の一時領域を実行前に返す変更後、上記と同じ
+  MPKG を導入し、`/libraries/mochios-sdk/bin/clang --version` が
+  `clang version 18.1.8`、`Target: x86_64-unknown-mochios` を表示して
+  msh に戻ることを確認しました。
+- 同じゲストで上記の PATH を設定し、hello.c のコンパイルを試すと、
+  `fork-child` がユーザーモードのページフォルトで停止しました。
+  この試験のメモリ枯渇カウンターは 0 です。導入した MPKG 内の Clang では
+  RIP `0x48bf036` は POSIX クライアントの `request_frame::<256>` 内で
+  スタックへ書き込む命令です。アドレスは上記の MPKG に限ります。
+  コンパイル完了、リンク、サンプル実行は未確認です。

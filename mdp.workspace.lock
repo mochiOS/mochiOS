@@ -672,11 +672,11 @@
       "working_tree": "614d8253ccb4beec6ec4dc7e05fbb77c6008153aea9b89aed7598da740ce115c"
     },
     "ipm-source": {
-      "content_sha256": "3cd667de623c92eddd2b015da3a0114d2c09bfd10b9baa9ed84d637a4b183c69",
+      "content_sha256": "8e63c1ae3c5b3b6a35ddad5dd3cfc7cbc2f1a1c96a37958d08083098c8202fa5",
       "resolution": {},
       "resolution_graph": {},
-      "revision": "be2fe609ee9381f2ad702727a4169804f5485a1d",
-      "tracked_tree": "3cd667de623c92eddd2b015da3a0114d2c09bfd10b9baa9ed84d637a4b183c69",
+      "revision": "2b8dad7275abbedbead207286181f27d3f959bef",
+      "tracked_tree": "8e63c1ae3c5b3b6a35ddad5dd3cfc7cbc2f1a1c96a37958d08083098c8202fa5",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "kernel": {
@@ -952,7 +952,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "services": {
-      "content_sha256": "070c24fb9ab78cbd91ad5c0ab042053305993a435778493bcfe4bc5648f9bdaf",
+      "content_sha256": "96de538993347e1bcb330429b10fc89f8347137b8a8d40aae20cdcb85acad092",
       "resolution": {
         "Cargo.lock": "af1a21c8eb7ec6716451b3ddda3da5533912f0c86bde3df698503b5c2181bfe6",
         "posix/tests/executable-reference/Cargo.lock": "77375e08d1e0b31a9920b072bc0f274761d22f136844bf56a4e7026eb2a66e2f",
@@ -965,9 +965,9 @@
         "posix/tests/native_rust_sleep/Cargo.lock": "605b9ba9d15a126b46110d0dbc89861d7cb1a446ca473b395c2d78669fc2f09d",
         "posix/tests/native_viewkit_buffer/Cargo.lock": "e27d4b9d7ee115a651043ab2048bd4a222d175879bf8ed8a1f5c203acc894e00"
       },
-      "revision": "98051a14ddf019772cd49c6d1dea2f2243fc326a",
-      "tracked_tree": "bf0753d61687300176daf85317ecbcca7fd4265f84abbd72fb394b37a263456e",
-      "working_tree": "03f11b88136ab00de51f2b8f0f8b720fd42d76553db171a86966308616b4d766"
+      "revision": "e6d105cfe3c0025d63ad6d7825b1d637546a23b8",
+      "tracked_tree": "96de538993347e1bcb330429b10fc89f8347137b8a8d40aae20cdcb85acad092",
+      "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "shared-sdk": {
       "content_sha256": "b1dc63052e7d2343b73b1433ff2a62af43e6c97b236e6c2fab0877c6e3319f47",

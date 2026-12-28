@@ -3,6 +3,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 root=$PWD
+case ${1:-} in
+    '') export DIRECTORY_FEATURE=directory-acceptance; target=system-data-directory-update-test ;;
+    extent) export DIRECTORY_FEATURE=extent-acceptance; target=system-data-directory-extent-test ;;
+    *) exit 2 ;;
+esac
 base="$root/out/build/os/image"
 grep -qx DEVELOPMENT_SYSTEM_SIGNATURES=y .config
 test -s "$base/initfs.img"
@@ -27,7 +32,7 @@ bindings = json.loads(variables.read_text())
 bindings.update(json.loads(Path("out/cache/mdp/native-bindings.json").read_text()))
 bindings.update(PROJECT=str(Path("services").resolve()),
                 RUST_TARGET_DIR=str(variables.parent / "target"),
-                SERVICE_FEATURES="--features filesystem-service/directory-acceptance")
+                SERVICE_FEATURES="--features filesystem-service/" + os.environ["DIRECTORY_FEATURE"])
 step, = json.loads(Path("services/mdp.recipe.json").read_text())["steps"]
 command = step.removesuffix("--workspace $(SERVICE_FEATURES)")
 if command == step:
@@ -66,4 +71,4 @@ print(system["start"], system["size"])'
 export MBOOT_SYSTEM_LBA MBOOT_SYSTEM_SECTORS
 export MOCHIOS_INITFS="$image/initfs.img" MOCHIOS_SYSTEM_DIR="$root/boot"
 export HV_ACCEL=kvm HV_CPUS=${HV_CPUS:-3} HV_TIMEOUT_SECONDS=${HV_TIMEOUT_SECONDS:-100}
-make -C mboot system-data-directory-update-test
+make -C mboot "$target"

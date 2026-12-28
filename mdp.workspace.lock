@@ -708,12 +708,12 @@
     "mboot": {
       "content_sha256": "ee4df10a0293a5068f38a311a03b43829cce6583a8a17542b079f5ba9c229ba0",
       "resolution": {
-        "Cargo.lock": "62ce9d1153f38330d6f42daf68da8b5564ad9702c42ebe72f87331f07a2acfa3"
+        "Cargo.lock": "332c1f6511955b0fd4446d1d845729e9a710ecb5679de0a6022ae7a7c0f38677"
       },
       "resolution_graph": {
         "Cargo.lock": "e1038f7137447165982ca4433ad23386cdbc81cf9b8a99579835f6e7a8191e09"
       },
-      "revision": "364073543a50e99166d7e40dbb51c758d93604d9",
+      "revision": "3d3f14358cd359932049aeb36709fd5a4b70939c",
       "tracked_tree": "ee4df10a0293a5068f38a311a03b43829cce6583a8a17542b079f5ba9c229ba0",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },

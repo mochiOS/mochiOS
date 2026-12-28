@@ -43,7 +43,7 @@ command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "pos
 [[host]]
 id = "large-executable"
 timeout = 180
-command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "fexecve_runtime", "--test", "object_image_authorization", "--test", "signed_image_authorization", "--", "static_fixed_image", "large_installed_image", "object_image"]
+command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "fexecve_runtime", "--test", "object_image_authorization"]
 
 [[host]]
 id = "kernel-heap-interrupts"

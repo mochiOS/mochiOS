@@ -400,7 +400,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-installer": {
-      "content_sha256": "7214d26a14648a90da2b6a4109bbe30dbddce10978d4fbc2b831ce47e613cffd",
+      "content_sha256": "e3e5b3cd87ae1973a773269e9cb176bb6df017b2462a32ef9092db96c4b39840",
       "resolution": {
         "Cargo.lock": "1569eae8e2e428dfedb156b954811afc714edfa58fee64206f1effd3d772c9f7",
         "mdp.lock": "548fed0ad8ed5a8ad390397194ce4ec6dfd285fd6adfbfb7209694a08b411628"
@@ -411,7 +411,7 @@
       },
       "revision": "ac364241376ab64e4783593ed60822783f8837e2",
       "tracked_tree": "7214d26a14648a90da2b6a4109bbe30dbddce10978d4fbc2b831ce47e613cffd",
-      "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "working_tree": "0806350979a6e28956e49a09872a0cd69644b09fd6e326db5c7f75b4207c72b0"
     },
     "app-keyboard": {
       "content_sha256": "aa6ab4cf71ca07a03196c99009f7a5f61365eb141a9aa2b50005433524438cbc",
@@ -456,7 +456,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-settings": {
-      "content_sha256": "80ee07e709e9746f1a887e898426912914ff38d99840ced21b59ee245f12029d",
+      "content_sha256": "8d842b1aebfdee1b49a85696e2cfef3f18175d7217099f8f9e2aea0a61edf665",
       "resolution": {
         "Cargo.lock": "9124951ff98ab6529685317975de339a00c9821842e2be5f7fbc84721beb8bc9",
         "mdp.lock": "548fed0ad8ed5a8ad390397194ce4ec6dfd285fd6adfbfb7209694a08b411628"
@@ -465,9 +465,9 @@
         "Cargo.lock": "1bb7904f65e678610f54c44a451dba00b6fc2b6026ff57f4c16e29e503e615f7",
         "mdp.lock": "548fed0ad8ed5a8ad390397194ce4ec6dfd285fd6adfbfb7209694a08b411628"
       },
-      "revision": "10b7b57c35b7aa93474b7686f7c363f9de7b15a5",
-      "tracked_tree": "0f30da6c7b5122a3b56f54e920fd62376c8e346824273e96ef3250563978002f",
-      "working_tree": "3aca5ea88931eb1cf9bd6164b559e57e4671df9906de89cc5f2b014d34675ec2"
+      "revision": "3c81e476c08f6e5c7157b41c12d9fd6af91e12e2",
+      "tracked_tree": "80ee07e709e9746f1a887e898426912914ff38d99840ced21b59ee245f12029d",
+      "working_tree": "0fe1b039ef86c1b3dcc7a9e35a69c042272724a80545dca3ced734f598107b0b"
     },
     "app-system-monitor": {
       "content_sha256": "f902abe873c3fed9fce8c5f01f8294f2c6e7e8a0e5806de9470173caf6cd2ad5",
@@ -542,7 +542,7 @@
     "boot": {
       "content_sha256": "5a16f5edc8ffcc2936ba090e601f29942dea1b8f3e1b8457be5a5bc800c75f05",
       "resolution": {
-        "Cargo.lock": "66c36bf9a6c964b6c970dc80936cd273121c6eb189abf3d267d30b9ef9f089dd"
+        "Cargo.lock": "2362687875742e9fc937b4149f5304d0860bce3a0411b1e1e6157cf71cb4478f"
       },
       "resolution_graph": {
         "Cargo.lock": "6adf5f00e29c04b46941a8185bd3b1e98d616ddd5dacb0466284857b08145a6d"
@@ -554,7 +554,7 @@
     "boot-hardware": {
       "content_sha256": "5a16f5edc8ffcc2936ba090e601f29942dea1b8f3e1b8457be5a5bc800c75f05",
       "resolution": {
-        "Cargo.lock": "66c36bf9a6c964b6c970dc80936cd273121c6eb189abf3d267d30b9ef9f089dd"
+        "Cargo.lock": "2362687875742e9fc937b4149f5304d0860bce3a0411b1e1e6157cf71cb4478f"
       },
       "resolution_graph": {
         "Cargo.lock": "6adf5f00e29c04b46941a8185bd3b1e98d616ddd5dacb0466284857b08145a6d"
@@ -574,7 +574,7 @@
     "cexts": {
       "content_sha256": "a63bb0c2321b45b5a6523da6ccd326ff58b8cd6be82dbb935bb603bb1fee1975",
       "resolution": {
-        "Cargo.lock": "3d24ea2ed4f30e29d16d2e8ed9f8890be5968a18c86ae0cca028051b3354e918"
+        "Cargo.lock": "fcc1369cbd13f702df5c59de6fbbd18c37442636ac8e0c61584c98f59e3918e1"
       },
       "resolution_graph": {
         "Cargo.lock": "1386cb9323d23395fde0bc0f67bddedcd482961f2265c439ac066185108254cf"
@@ -634,11 +634,11 @@
     "drivers": {
       "content_sha256": "b935088e0b127c6328c98674f6ac2bbe18abe91dad313b40c633a64e994d2daa",
       "resolution": {
-        "block-driver/Cargo.lock": "1d57372d50eff14a960f063272b5716cc4ea8046217132eedc90082b6070304b",
-        "ps2/i8042-driver/Cargo.lock": "275e4d6d66907fa99996b2925934ca5e731d3eac6f5c692a60c087f7e9af6a9a",
-        "usb-driver/Cargo.lock": "36684122eb5de6d639bd387f39a2cbbaabb31c2905dac0137ef4569a73f731da",
-        "virtio-net-driver/Cargo.lock": "a053ee205c11108b43e0c5c8096d5518be66d7026a8abf78d1be0792d149eee1",
-        "virtio-touch-driver/Cargo.lock": "05893b9d43d37e9462b4484faaee7e2e82a07564b76b2a4237466d8c99042c43"
+        "block-driver/Cargo.lock": "db0dcc240d3601a230d0422205b33d929caea2cef6ee4745423f252cb73df480",
+        "ps2/i8042-driver/Cargo.lock": "861e0806187dac52322b5390824c32627307576711b52eb0d90952a04e5aec6a",
+        "usb-driver/Cargo.lock": "926ab90b131641bba86c35907560e5ff550a8e4c6554846fc770d3066f9191a2",
+        "virtio-net-driver/Cargo.lock": "b3c1d9b4301d126c2bfc1f66f937806eaf23a4ae92420e94ea059f47690bf5b0",
+        "virtio-touch-driver/Cargo.lock": "c7fdddbb138ea519268993b11ed5bc9025913d9ada5a4746515646c3287b46b5"
       },
       "resolution_graph": {
         "block-driver/Cargo.lock": "fa8d8e5b304b94d1e4852664f395cb183d742753215663f2c602cbba35d7e196",
@@ -672,17 +672,17 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "ipm-source": {
-      "content_sha256": "6120b8099e01abbfafbf4eabadffdd6e1240b9d91d1a7e451c96cae3e00fd369",
+      "content_sha256": "fa133dd3fd14cd44aafb564bb3b202574ff263586d946c8468b02a59f800674c",
       "resolution": {},
       "resolution_graph": {},
       "revision": "790a70da940233e553686e305003657eedbcdc55",
       "tracked_tree": "6120b8099e01abbfafbf4eabadffdd6e1240b9d91d1a7e451c96cae3e00fd369",
-      "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "working_tree": "4032a3fdaede6f33878733a9e9c2d4999778239fa5921dc06a814e71c5efd57b"
     },
     "kernel": {
       "content_sha256": "cca55f81d5da85e92fbdbb06e2406530ad58558f1026a91bb4a7a95e080f99fb",
       "resolution": {
-        "Cargo.lock": "56060ba6accf4aeedf9d0da8b7c997ed23fe0e54ae951dbb2219c1a171f399a3",
+        "Cargo.lock": "2b9a1991897e1e5dae216cf33ebc68570e769a8e4d5f08ae052823159dd63279",
         "examples/boot/Cargo.lock": "cee2fe7462c86f77f07cbbc3634985c9071956d502a5c21d849b31856fb7a877",
         "examples/user/Cargo.lock": "cc8d246ac8749095f41bed59dbdf285c4513cd0f26b27d35ebdef3fa33a3ce51",
         "scripts/heap-layout-bench/Cargo.lock": "c9853743f9f707e29b7f4e9f6d883a757c0059fa849b1dcaf5ab0c32b6853910"

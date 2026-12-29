@@ -19775,3 +19775,11 @@ path = "applications/file"
 hash = "42b258f7f0ac316dc0a9b86f08da997fa41fe04a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Preserve undo conflicts, remaining work and folder history after partial transfers"
+
+[[entries]]
+date = "2026-12-29T20:11:51.383553061+09:00"
+snapshot = "8f46e08c8cfb21863e15cabf"
+path = "ipm"
+hash = "07bbae87dae1c4c70b2936e3c45466ce1ca830c6"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record unprotected Linux execution range"

@@ -19711,3 +19711,11 @@ path = "mboot"
 hash = "995207f3d2325f785d763375a496537e0759609e"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Verify Linux memory function branches in the signed EFI list"
+
+[[entries]]
+date = "2026-12-29T19:14:16.338438927+09:00"
+snapshot = "3e34ebe17506b16b00ce30db"
+path = "mboot"
+hash = "e281eb780f2af61b5eb8b0e858fe11eb9add9147"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Validate paired Linux syscall entry alternatives against signed targets"

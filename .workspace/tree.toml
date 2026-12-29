@@ -19687,3 +19687,11 @@ path = "mboot"
 hash = "d88bfbbead844d87c7012a9a0b3bb8fe59dfe4fe"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Validate APIC, VMMCALL, PCID and SMCA alternatives on the AMD boot profile"
+
+[[entries]]
+date = "2026-12-29T18:34:50.732575059+09:00"
+snapshot = "358f4d0fdb4f565edb44981d"
+path = "applications/binder"
+hash = "672c2ab05645dfa872eea34853f8bfc4994967a9"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Share deferred desktop icon rendering across Dock, switcher and notifications"

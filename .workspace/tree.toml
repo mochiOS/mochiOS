@@ -19703,3 +19703,11 @@ path = "services"
 hash = "d746700761a093ab8f9edd56fc1692c3a1272d48"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Keep live notification history intact when persistence fails"
+
+[[entries]]
+date = "2026-12-29T19:10:06.941492815+09:00"
+snapshot = "b0708cc6e19f038915bee735"
+path = "mboot"
+hash = "995207f3d2325f785d763375a496537e0759609e"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Verify Linux memory function branches in the signed EFI list"

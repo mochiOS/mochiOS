@@ -19727,3 +19727,11 @@ path = "mboot"
 hash = "0fbd256d2f702876d334f8befb71e22597ecb7be"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Check whole-list rejection at interior members and every mapping"
+
+[[entries]]
+date = "2026-12-29T19:26:26.156822839+09:00"
+snapshot = "fb98f0b159de76ffc6e060a1"
+path = "mboot"
+hash = "de2b4134a017e77b3212fa03d37ece5e2b994013"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record dependency order from IPM copy verification"

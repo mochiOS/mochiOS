@@ -19639,3 +19639,11 @@ path = "applications/settings"
 hash = "5982c2500178c49359a979f6290c1506fe05ca96"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Sync profile photo publication before retiring the previous generation"
+
+[[entries]]
+date = "2026-12-29T17:42:58.057311089+09:00"
+snapshot = "227916ed2f25a54c0a8560e7"
+path = "applications/edit"
+hash = "502a1e23a2e087930dce01b95e4e4d1b8ce00c64"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Retire saved Edit drafts without waiting for the typing interval"

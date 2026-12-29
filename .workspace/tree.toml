@@ -19679,3 +19679,11 @@ path = "mboot"
 hash = "7576c4759351f9f3fc17d917a11d5c6323a64d34"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Validate split branches and verify signed Linux user bounds against the EFI image"
+
+[[entries]]
+date = "2026-12-29T18:27:11.071802863+09:00"
+snapshot = "ac7baf4969ad16de2cb02fa9"
+path = "mboot"
+hash = "d88bfbbead844d87c7012a9a0b3bb8fe59dfe4fe"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Validate APIC, VMMCALL, PCID and SMCA alternatives on the AMD boot profile"

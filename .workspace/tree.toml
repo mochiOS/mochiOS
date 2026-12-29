@@ -19647,3 +19647,11 @@ path = "applications/edit"
 hash = "502a1e23a2e087930dce01b95e4e4d1b8ce00c64"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Retire saved Edit drafts without waiting for the typing interval"
+
+[[entries]]
+date = "2026-12-29T17:48:43.470967253+09:00"
+snapshot = "b0bcb2220b36323f75577daf"
+path = "mboot"
+hash = "5c5a796e61be688bea1615ddcbb9679abc3058df"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Check AMD Linux fence, prefetch and page clearing alternatives before signing"

@@ -706,15 +706,15 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mboot": {
-      "content_sha256": "8e49c40940cbab98053750c28397492eccbe3a6b56bb8c6705fa6e0ce046df70",
+      "content_sha256": "d546a84c1c859f1c9b19ae3574acf8c869ea9844f7d7936dcb035fdef74ef066",
       "resolution": {
         "Cargo.lock": "4743d9cc776b97f810fdf16cb1b994028adbad63835ccbf897622f36d082428e"
       },
       "resolution_graph": {
         "Cargo.lock": "792d5330e6573280d2a13ca651c8ff23adb0593e8c98c8cdc6cbc59797ecf638"
       },
-      "revision": "38ca1cad5ebed6a91ec8a1c03db90c89f8af4ecc",
-      "tracked_tree": "8e49c40940cbab98053750c28397492eccbe3a6b56bb8c6705fa6e0ce046df70",
+      "revision": "7732572a6aadaf2ec4d83e809dbe6d9232b12652",
+      "tracked_tree": "d546a84c1c859f1c9b19ae3574acf8c869ea9844f7d7936dcb035fdef74ef066",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mdev": {

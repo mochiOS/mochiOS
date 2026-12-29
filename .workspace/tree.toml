@@ -19543,3 +19543,11 @@ path = "cexts"
 hash = "e22bf762c73ad585bfb7bf009faa3b5f41f61473"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Expose the CEXT V1 Rust SDK as cext and keep the cext command"
+
+[[entries]]
+date = "2026-12-29T09:09:14.911650685+09:00"
+snapshot = "839c57a80cb708ab0b4acbcd"
+path = "cexts"
+hash = "9bcfa9973a79f7b141aa3c0d84e0f88ade643269"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved patch ordering from the SDK build"

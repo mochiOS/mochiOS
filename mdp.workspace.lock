@@ -298,7 +298,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-binder": {
-      "content_sha256": "6cd2b75c192458d9164f7bf078ab6e049620f98a5ea2e0f599a38e3311d2eb09",
+      "content_sha256": "d8816ed8ee2dd708b00a026c6a557af51225731fceee6b3a473bd9a5d8420cb0",
       "resolution": {
         "Cargo.lock": "c0cc8049bc55117ac8573dfadecc38ca506451e7b8cf2dde5d6df7605eefa5ac",
         "crates/binder_client/Cargo.lock": "e208b87f6e29a8c87faccf02842b5e141d18fa3e68273e08b700f78a002fc647",
@@ -311,8 +311,8 @@
         "crates/binder_protocol/Cargo.lock": "cd71207636c0c8e33f5f43f28ca0099b6c3c5dae7968009aca81157d15813609",
         "mdp.lock": "1d6a11528051f9dd98ffc297ac16ab7f254ad70c1cf890d8d9297e6dbe2828e1"
       },
-      "revision": "9fa353052cd04d4d276d7f2821f11abf43a822cd",
-      "tracked_tree": "6cd2b75c192458d9164f7bf078ab6e049620f98a5ea2e0f599a38e3311d2eb09",
+      "revision": "672c2ab05645dfa872eea34853f8bfc4994967a9",
+      "tracked_tree": "d8816ed8ee2dd708b00a026c6a557af51225731fceee6b3a473bd9a5d8420cb0",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-calculator": {

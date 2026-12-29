@@ -19671,3 +19671,11 @@ path = "applications/binder"
 hash = "a1c318a516b2e159f391f7eb036feb1c9686931f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Refresh Spotlight file results on demand after reopening without overlapping scans"
+
+[[entries]]
+date = "2026-12-29T18:22:18.914340632+09:00"
+snapshot = "cf1ef935c384c79741ab58d5"
+path = "mboot"
+hash = "7576c4759351f9f3fc17d917a11d5c6323a64d34"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Validate split branches and verify signed Linux user bounds against the EFI image"

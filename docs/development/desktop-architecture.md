@@ -18,6 +18,30 @@
 | アプリ共通の契約を変える | [AppCore](../../tools/devkit/crates/appcore/src/control_center.rs) | 公開型、入力検査、カード発行、操作要求。呼び出したアプリの権限で動く |
 | プロセス間の操作を変える | [workspace-protocol](../../user/crates/workspace-protocol/src/lib.rs)、[クライアント](../../user/crates/platform/src/workspace.rs)、[Workspaceサービス](../../services/workspace/src/main.rs) | 要求形式、通信相手の検証、送信元権限、起動、スナップショット |
 
+## Edit の下書きと読み取り専用での復元
+
+[Edit](../../applications/edit/src/recovery.rs) は未保存の本文を最大 8 MiB まで
+AppCore の `ApplicationData` に `draft-v1` として記録する。元のパスやファイルへの
+権限は保存しない。更新ロックが一時的に使用中なら次の保存周期に再試行する。
+その間に再編集された場合は新しい本文を優先し、他の処理が書き換えた下書きは上書きしない。
+
+異常終了で Data が読み取り専用になった場合、
+[Capability サービス](../../services/capability/src/application_data.rs) は既存の
+非公開ディレクトリだけをたどる。アプリ、発行元、アカウント世代の照合を維持し、
+本人所有かつモード 0700 の保存先を使う。ディレクトリ作成、所有者・権限変更、
+旧データ移行は行わない。保存先の条件は `mmake host-test` の
+`private-application-data` で検査する。
+
+### 標準イメージによる確認（KVM、1 GiB）
+
+1. `mmake image` の試験用コピーで Edit を開き、名称未設定の書類に
+   `mochi draft 186` を入力。6 秒待ち、保存や OS の終了操作をせずに VM を終了した。
+2. 停止中の Data 領域に本文があることを確認。同じディスクを修復せずに再起動し、
+   読み取り専用の警告を「閉じる」で閉じてから Edit を起動した。
+3. 15 文字の本文と下書き復元の案内を確認。2 回目の起動前後で Data 領域の全バイトが一致した。
+
+確認対象は書き込み済みの下書き。直前の未記録の入力や、ホストの物理的な電源断は対象外。
+
 ## Files のごみ箱と復元
 
 [Files](../../applications/file/src/trash.rs) は `/libraries/users/<ログイン名>/Trash/` の下に

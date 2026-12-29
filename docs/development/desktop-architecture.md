@@ -18,6 +18,25 @@
 | アプリ共通の契約を変える | [AppCore](../../tools/devkit/crates/appcore/src/control_center.rs) | 公開型、入力検査、カード発行、操作要求。呼び出したアプリの権限で動く |
 | プロセス間の操作を変える | [workspace-protocol](../../user/crates/workspace-protocol/src/lib.rs)、[クライアント](../../user/crates/platform/src/workspace.rs)、[Workspaceサービス](../../services/workspace/src/main.rs) | 要求形式、通信相手の検証、送信元権限、起動、スナップショット |
 
+## プロフィール写真
+
+「設定 → アカウント → 写真を選択」で、ログイン中の本人の写真を変更する。
+設定の左メニューには、別のユーザーを管理している間も本人の写真を表示する。
+写真を削除すると表示名の頭文字に戻る。
+
+[Settings](../../applications/settings/src/photo.rs) は AppCore のファイル選択画面から受け取った
+ファイルを読み、撮影時の向きを補正して中央を正方形に切り出す。入力は 16 MiB 以下の
+PNG、JPEG、WebP。元写真はコピーせず、ユーザーごとの
+`/libraries/users/<ログイン名>/profile/avatar/` に次の画像を保存する。
+
+- PNG は `64.png`、`128.png`、`256.png`、`512.png`、`1024.png`。数字は一辺の画素数。
+- BMP は `512.bmp`。透過情報を持たない RGB 形式。
+
+保存中の画像は `.incoming` にまとめる。差し替えの途中で `avatar` が存在しない場合だけ
+退避先の `.previous` を読む。表示には同じディレクトリの小さい PNG から順に試し、
+最後に BMP を使う。編集中の画像や別のユーザーの画像は使わない。
+この復旧処理はアプリの中断を想定しており、ストレージ故障時の復元を保証しない。
+
 ## Dock の表示
 
 「設定 → 外観 → デスクトップ → Dockを常に表示」で切り替える。

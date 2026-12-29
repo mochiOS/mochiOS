@@ -102,7 +102,7 @@ class VM:
             time.sleep(.1)
         raise TimeoutError("timed out waiting for " + label)
 
-    def boot(self, *, autorun=False, on_autorun=None):
+    def boot(self, *, autorun=False, on_autorun=None, dismiss_warning=False):
         self.wait(lambda: (self.directory / "qmp.sock").exists(), "QMP")
         self.qmp = Qmp(self.directory / "qmp.sock")
         self.details["kvm"] = self.qmp.command("query-kvm")
@@ -126,6 +126,11 @@ class VM:
             frame = self.directory / ".frame.ppm"
             deadline = time.monotonic() + 60
             self.wait(lambda: self.qmp.frame(frame).desktop(), "populated desktop")
+            if dismiss_warning:
+                self.qmp.capture(self.directory / "warning.png")
+                self.qmp.tap("esc")
+                time.sleep(.5)
+                self.wait(lambda: self.qmp.frame(frame).desktop(), "desktop after warning")
             desktop = Frame(frame.read_bytes())
             self.qmp.capture(self.directory / "desktop.png")
             self.qmp.key("alt", True)

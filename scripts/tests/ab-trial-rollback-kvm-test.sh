@@ -3,6 +3,10 @@ set -euo pipefail
 [[ $# -eq 2 ]] || { echo "usage: $0 <root> <trial-image>" >&2; exit 2; }
 root=$1
 current_image=$2
+# Check the desktop and Data regardless of the serial log policy.
+PYTHONPATH="$root/scripts" python3 -m testing.rollback "$root" "$current_image"
+[[ ${SMOKE_CHECK_SERVICE_LOGS:-0} == 1 ]] || exit 0
+
 test_dir=$(mktemp -d "$root/out/build/os/ab-trial-rollback.XXXXXX")
 finish() {
     result=$?

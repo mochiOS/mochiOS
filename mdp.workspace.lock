@@ -456,7 +456,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-settings": {
-      "content_sha256": "8d842b1aebfdee1b49a85696e2cfef3f18175d7217099f8f9e2aea0a61edf665",
+      "content_sha256": "161ce6442f6c6323c91b3a225f1879bc016d3e88c1b19ba4e24934cff16d6c7c",
       "resolution": {
         "Cargo.lock": "9124951ff98ab6529685317975de339a00c9821842e2be5f7fbc84721beb8bc9",
         "mdp.lock": "b14b30ec15069c56042a0d7ee4e27d446216b6010fefb5068b5a136523d7f553"
@@ -465,8 +465,8 @@
         "Cargo.lock": "1bb7904f65e678610f54c44a451dba00b6fc2b6026ff57f4c16e29e503e615f7",
         "mdp.lock": "b14b30ec15069c56042a0d7ee4e27d446216b6010fefb5068b5a136523d7f553"
       },
-      "revision": "37ee956a43d14c069a59dcdae6ad36bf934c75e0",
-      "tracked_tree": "8d842b1aebfdee1b49a85696e2cfef3f18175d7217099f8f9e2aea0a61edf665",
+      "revision": "c223e749230f43652bfeae4e13428fe6f128d631",
+      "tracked_tree": "161ce6442f6c6323c91b3a225f1879bc016d3e88c1b19ba4e24934cff16d6c7c",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-system-monitor": {

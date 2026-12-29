@@ -19751,3 +19751,11 @@ path = "applications/binder"
 hash = "b1f5874858f236654cb85e02976ca4fe0bb1b6cb"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Navigate desktop notification history from search and retain focus across grouped dismissals"
+
+[[entries]]
+date = "2026-12-29T19:52:03.919460550+09:00"
+snapshot = "a6fcb22b04036f7b10e9caa5"
+path = "applications/binder"
+hash = "59abcac106dca48f2a5ec1100d60213b9507aeae"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep notification history accessible when the sending app is unavailable"

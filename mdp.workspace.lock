@@ -542,7 +542,7 @@
     "boot": {
       "content_sha256": "2c5dcf5a73a5772da983141a62e3f24f8d9e7bc055f745918848caa94435299d",
       "resolution": {
-        "Cargo.lock": "46b87135abdb1699cb7f86625f06abde45a90fa9ed776d80627103c0c87d39bc"
+        "Cargo.lock": "c443fdf0604427c201a20e0ccaad39aa8998820b6227d0e0e7347741a1123be5"
       },
       "resolution_graph": {
         "Cargo.lock": "6adf5f00e29c04b46941a8185bd3b1e98d616ddd5dacb0466284857b08145a6d"
@@ -554,7 +554,7 @@
     "boot-hardware": {
       "content_sha256": "2c5dcf5a73a5772da983141a62e3f24f8d9e7bc055f745918848caa94435299d",
       "resolution": {
-        "Cargo.lock": "46b87135abdb1699cb7f86625f06abde45a90fa9ed776d80627103c0c87d39bc"
+        "Cargo.lock": "c443fdf0604427c201a20e0ccaad39aa8998820b6227d0e0e7347741a1123be5"
       },
       "resolution_graph": {
         "Cargo.lock": "6adf5f00e29c04b46941a8185bd3b1e98d616ddd5dacb0466284857b08145a6d"
@@ -708,7 +708,7 @@
     "mboot": {
       "content_sha256": "c9b7372b245f13d9817253347e124ce63e114593ecc3bde98b696304e5476444",
       "resolution": {
-        "Cargo.lock": "2b51d890d2b726d71d16b1c7954a480511d9612f64cbd852ea4b917f2ba06b9b"
+        "Cargo.lock": "68fd4128f8d21f5978c46eb988e1b1b19f94db0c0e57f842d0463f90835a79b8"
       },
       "resolution_graph": {
         "Cargo.lock": "e1038f7137447165982ca4433ad23386cdbc81cf9b8a99579835f6e7a8191e09"

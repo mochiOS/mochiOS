@@ -19847,3 +19847,11 @@ path = "mboot"
 hash = "a110698a6e138fed98259503e7ee34bbb26807b7"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reject Linux executable pages overlapping writable data"
+
+[[entries]]
+date = "2026-12-29T21:28:17.543852117+09:00"
+snapshot = "13f1d359a95a25f1e5e62673"
+path = "mboot"
+hash = "e680160a988ae9d19865c09e2768e7ce622c5198"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Freeze Linux code until IPM approves every page"

@@ -18,6 +18,20 @@
 | アプリ共通の契約を変える | [AppCore](../../tools/devkit/crates/appcore/src/control_center.rs) | 公開型、入力検査、カード発行、操作要求。呼び出したアプリの権限で動く |
 | プロセス間の操作を変える | [workspace-protocol](../../user/crates/workspace-protocol/src/lib.rs)、[クライアント](../../user/crates/platform/src/workspace.rs)、[Workspaceサービス](../../services/workspace/src/main.rs) | 要求形式、通信相手の検証、送信元権限、起動、スナップショット |
 
+## Files のごみ箱と復元
+
+[Files](../../applications/file/src/trash.rs) は `/libraries/users/<ログイン名>/Trash/` の下に
+削除ごとのディレクトリを作る。`path` にホームからの相対パスを書き、ファイルと
+親ディレクトリを同期した後、AppCore の `MoveSource` で選択した項目を `item` に移す。
+一覧の表示後に対象や元のパスが変わった場合は復元を中止する。取り消しでも
+操作時に記録した元の場所と照合する。通常の復元時に同名の項目があれば別名を提案する。
+
+Files `0177598` の標準ビルドを QEMU/KVM（1 GiB）で起動し、Pictures の Test.png を
+ごみ箱へ移して正常終了した。停止中の試験用ディスクに別の Test.png を置き、
+再起動後にごみ箱から Enter で復元して「別名で復元」を選択した。
+正常終了後、Test.png と Test 2.png がそれぞれの入力とバイト単位で一致し、
+ごみ箱に項目が残っていないことを確認した。操作途中の差し替えは Linux プレビューで試験した。
+
 ## プロフィール写真
 
 「設定 → アカウント → 写真を選択」で、ログイン中の本人の写真を変更する。

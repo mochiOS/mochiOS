@@ -19767,3 +19767,11 @@ path = "applications/binder"
 hash = "c0f96adcd35a3c1f13bd0e6abb95dfb263638614"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Share application activation across Dock and launcher and preserve pending quit decisions"
+
+[[entries]]
+date = "2026-12-29T20:09:29.673033694+09:00"
+snapshot = "68f366f8a889b250d2dec9d6"
+path = "applications/file"
+hash = "42b258f7f0ac316dc0a9b86f08da997fa41fe04a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Preserve undo conflicts, remaining work and folder history after partial transfers"

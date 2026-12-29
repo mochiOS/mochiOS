@@ -43,6 +43,8 @@ sdk/cext build sdk/examples/readonly output
 sdk/cext check output
 sdk/cext index output > boot.index
 test -s boot.index
+sdk/cext index output -o from-file.index
+cmp boot.index from-file.index
 if sdk/cext new invalid-slot --slot 64 2>/dev/null; then
     echo "invalid slot accepted" >&2
     exit 1

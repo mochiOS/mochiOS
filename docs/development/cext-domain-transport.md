@@ -4,13 +4,14 @@
 
 ### 実装への入口
 
-- [CEXT SDK](../../cexts/README.md) で ABI V1 の同期トランスポートを作成します。
+- [CEXT SDK](../../cexts/readme.md) で ABI V1 の同期トランスポートを作成します。
+  [Windows 版の配布手順](cext-windows.md) では SDK の書き出しとインストール後の検査を説明します。
   VirtIO と試験用の echo、readonly は同じ SDK を使います。
 - [Domain の共通定義](../../core/crates/abi/src/domain.rs) で機器の識別フレームを定義し、
   [PlugKit](../../user/crates/platform/src/plugkit.rs) と SDK で共有します。
 - [BootStorage](../../services/boot-storage/src/media.rs) は接続と媒体の処理を分離します。
   ネイティブ媒体の列挙と転送は BootDisk に委ね、起動ディスク選択と GPT 解釈を共通化します。
-- [受入試験](../../scripts/tests/cext/README.md) に SDK 単体と署名済みイメージの確認手順があります。
+- [受入試験](../../scripts/tests/cext/readme.md) に SDK 単体と署名済みイメージの確認手順があります。
 
 **完了条件は、ブロックデバイス用のコードを一切組み込んでいないmnuで、Systemの起動、Dataの読み書き、更新処理が成立すること。** さらに、同じmnuバイナリでストレージ以外のDomainプロトコルも使えることを確認する。
 
@@ -19,7 +20,7 @@
 `#[cext::service]` は V1 のエントリーと宣言を同じ属性から生成する。パッケージ版と
 通信の版は独立している。固定の device0〜3 の ID とレイアウトを保持し、番号の範囲を
 0〜63 に広げる。名前付き端点はパッケージ名から照合し、固定枠を確保した後に割り当てる。
-[SDK の使用例](../../cexts/README.md) に API と旧形式の使い分けを記載した。
+[SDK の使用例](../../cexts/docs/guide.md) に API と旧形式の使い分けを記載した。
 
 ネイティブ起動 IPC の添付上限は 4 個のまま。service-manager は機器がある場合だけ
 起動用の送信端点を drivers に渡す。drivers は HELLO の前にセッショントークンと取得済み件数を

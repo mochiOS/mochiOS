@@ -54,7 +54,7 @@ Run `mmake development-environment-test` to test the tools and integration witho
 compiling the OS or launching QEMU.
 
 MDP's generic format and SDK dependency lock are documented in
-[`tools/mdp/README.md`](../../tools/mdp/README.md).
+[`tools/mdp/readme.md`](../../tools/mdp/readme.md).
 
 ## VM environments
 

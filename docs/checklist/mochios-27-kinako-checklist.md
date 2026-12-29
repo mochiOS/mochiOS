@@ -415,7 +415,7 @@ mochiOS本体のセルフホストビルドまでを必須とする合意はあ�
 | セキュリティモデル | [Security Policy](../../security.md)、[実行許可](../services/posix-execution-consent.md)、[起動ポリシー](../services/posix-launch-policy.md) | 報告窓口・対象範囲と、信頼境界・権限付与・取消しの実装説明を区別します。脅威モデルの説明と試験記録を対応付けます。 |
 | 実行・共有ライブラリ | [単体ELF](../services/posix-standalone-image.md)、[共有ライブラリ](../services/posix-runtime-libraries.md)、[runtime](../services/posix-llvm-runtime.md) | 現行の入口・認可・捕捉・配置の関係、未対応事項、SDKとの対応を確認します。 |
 | 配布・署名・更新 | [MPKG](../mpkg.md)、[署名](../services/signature.md)、[PKI同期](../services/update.md)、[OS更新設計](../os-update-design.md) | 配布仕様、実装済みの経路、設計段階の経路、鍵と失効の扱い、障害時の挙動を区別します。 |
-| アプリ開発 | [DevKit](../../tools/devkit/readme.md)、[AppCore](../../tools/devkit/crates/appcore/README.md)、[manifest](../application-manifest.md) | 新規環境で最小CLI / GUIアプリの作成・ビルド・署名・導入・実行を追えるか、SDKの対応版と共に確認します。 |
+| アプリ開発 | [DevKit](../../tools/devkit/readme.md)、[AppCore](../../tools/devkit/crates/appcore/readme.md)、[manifest](../application-manifest.md) | 新規環境で最小CLI / GUIアプリの作成・ビルド・署名・導入・実行を追えるか、SDKの対応版と共に確認します。 |
 | 制約・プライバシー | 第1・19・22節、管理基盤仕様[B] | 未対応と未検証を区別し、仕様[B]の所在と版、送信条件、既知の制約を利用者向け文書へ反映します。 |
 | 配布物・CI・依存関係 | [build workflow](../../.github/workflows/build.yml)、[mDriver licensing](../mboot/mdriver-licensing.md) | 生成物と試験対象の同一性、CIが実行する検証、依存版・ライセンス・同梱資料を照合します。未実行の試験を実行済みとしません。 |
 

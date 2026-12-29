@@ -19631,3 +19631,11 @@ path = "mboot"
 hash = "b15b7d46d024f39ae997d8e4d611ec53b85b6fc2"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record lock ordering from the ongoing development image checks"
+
+[[entries]]
+date = "2026-12-29T14:52:53.416175441+09:00"
+snapshot = "4d4088c905766ba8a117fd01"
+path = "applications/settings"
+hash = "5982c2500178c49359a979f6290c1506fe05ca96"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Sync profile photo publication before retiring the previous generation"

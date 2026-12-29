@@ -16,7 +16,8 @@ def boot(root, directory, image, trial):
     directory.mkdir()
     vm = VM(root, directory, image, 180)
     try:
-        vm.boot()
+        # The trial guest was stopped without unmounting Data.
+        vm.boot(dismiss_warning=not trial)
         expected = ("A/B trial boot: system B attempts remaining=2" if trial
                     else "A/B boot state found; booting system B")
         for marker in (expected, "A/B boot ESP identity: available",
@@ -54,7 +55,7 @@ def verify_state(image, state, tool):
 
 
 def main(root, image, tool):
-    with tempfile.TemporaryDirectory(dir=root / "out/build/os") as tmp:
+    with tempfile.TemporaryDirectory(dir=image.parent) as tmp:
         work = Path(tmp)
         overlay = boot(root, work / "trial", image, True)
         persisted = work / "persisted.img"

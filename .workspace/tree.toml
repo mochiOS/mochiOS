@@ -19815,3 +19815,11 @@ path = "applications/file"
 hash = "878bf3a9bb8d8a5900d651c89f1946a9adcee4d8"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Retain Files selection and viewport when leaving search and focus results on submit"
+
+[[entries]]
+date = "2026-12-29T20:48:24.885033882+09:00"
+snapshot = "058de9e4c9c37d87b2b5c928"
+path = "applications/file"
+hash = "a51b1a9b6bfc7834d496797b8a64fcc51ec0825a"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Refresh Files on return and bind delete and rename to the listed item"

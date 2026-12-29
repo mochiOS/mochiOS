@@ -19791,3 +19791,11 @@ path = "applications/file"
 hash = "67a5557f2a3ff63dfaff72922ee078aa217db10f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Rename Files selections with F2 and retain pending undo during conflict recovery"
+
+[[entries]]
+date = "2026-12-29T20:28:04.083446165+09:00"
+snapshot = "ebadef204a380cf3ba140528"
+path = "mboot"
+hash = "38ca1cad5ebed6a91ec8a1c03db90c89f8af4ecc"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reject unmatched Linux code rule at boot"

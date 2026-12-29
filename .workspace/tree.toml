@@ -19695,3 +19695,11 @@ path = "applications/binder"
 hash = "672c2ab05645dfa872eea34853f8bfc4994967a9"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Share deferred desktop icon rendering across Dock, switcher and notifications"
+
+[[entries]]
+date = "2026-12-29T19:07:39.521982563+09:00"
+snapshot = "4e568f4c4edf9de3bab97159"
+path = "services"
+hash = "d746700761a093ab8f9edd56fc1692c3a1272d48"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Keep live notification history intact when persistence fails"

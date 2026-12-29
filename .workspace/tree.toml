@@ -19735,3 +19735,11 @@ path = "mboot"
 hash = "de2b4134a017e77b3212fa03d37ece5e2b994013"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record dependency order from IPM copy verification"
+
+[[entries]]
+date = "2026-12-29T19:32:46.344386017+09:00"
+snapshot = "175d7b251d6a002d7060e6b6"
+path = "applications/binder"
+hash = "eadda3ff07fe3a3fd9ac714465b05be6d759698c"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Scale notification banners and invalidate dismissed surfaces with reduced motion"

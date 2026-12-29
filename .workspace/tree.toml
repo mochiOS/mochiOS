@@ -19831,3 +19831,11 @@ path = "applications/file"
 hash = "efaa6163d426ae8f921b728e846e93c2e553e57d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Bind Files clipboard transfers to the originally selected filesystem revisions"
+
+[[entries]]
+date = "2026-12-29T21:02:25.536422079+09:00"
+snapshot = "08ef8756689c0e2b5948ca14"
+path = "mboot"
+hash = "7732572a6aadaf2ec4d83e809dbe6d9232b12652"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Isolate Linux executable init pages from APIC data"

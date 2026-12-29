@@ -10,7 +10,10 @@ System B、Data、Boot State の7領域です。A/B は同じ Data を使いま�
 - `scripts/mmake/build-ab-layout-image.sh` が各スロットの起動資産とシステムを配置します。
   `mmake ab-layout-test` は GPT、各領域の内容、初期状態を検査します。
 - `services/update/src/service.rs` は A/B の起動スロットを取得できた場合、
-  起動から30秒の待機後に現在のスロットの確定を試みます。
+  サービス開始から30秒の待機後に現在のスロットの確定を試みます。
+  Service Manager は Binder の起動完了を確認してから更新サービスを開始します。
+  ネットワークサービスの起動失敗はローカルの確定を妨げません。
+  `mmake service-manager-test` で両方の起動条件を確認できます。
   この待機時間だけではデスクトップの応答を保証できません。
   更新候補の取得時も、実行中のスロットが分かる場合に限って適用処理に進みます。
 - `mmake ab-trial-confirm-smoke-test-kvm` の通常経路はゲストによる確定を待ち、

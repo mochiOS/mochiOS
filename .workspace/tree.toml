@@ -19623,3 +19623,11 @@ path = "cexts"
 hash = "2888702c583811925e3dc1f6f1477bb5e1f323d1"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Move the Windows SDK installer, build and verification tools into cexts"
+
+[[entries]]
+date = "2026-12-29T13:27:27.883243248+09:00"
+snapshot = "4109274ebc1df1cc57d09375"
+path = "mboot"
+hash = "b15b7d46d024f39ae997d8e4d611ec53b85b6fc2"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record lock ordering from the ongoing development image checks"

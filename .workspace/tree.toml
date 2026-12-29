@@ -19535,3 +19535,11 @@ path = "mboot"
 hash = "e0b63e36b14014adb99d79e85be7b00cded79cb2"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record final Cargo patch ordering for the boot build"
+
+[[entries]]
+date = "2026-12-29T09:08:18.499551028+09:00"
+snapshot = "3817bcdf9821068f4876ddb7"
+path = "cexts"
+hash = "e22bf762c73ad585bfb7bf009faa3b5f41f61473"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Expose the CEXT V1 Rust SDK as cext and keep the cext command"

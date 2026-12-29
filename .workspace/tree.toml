@@ -19599,3 +19599,11 @@ path = "user"
 hash = "3ccc95b1e781033bd342142109cfd8abc080cca6"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record the dependency ordering from the latest workspace build"
+
+[[entries]]
+date = "2026-12-29T12:19:43.785921476+09:00"
+snapshot = "7306dda28d3d38b2d22b776d"
+path = "cexts"
+hash = "52ae9e9c18df20be7250ce271ae72efb42d1d410"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record the current dependency lock after workspace verification"

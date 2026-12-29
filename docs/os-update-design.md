@@ -1,8 +1,38 @@
 # 通常OS更新: 現状と安全な移行条件
+## 現在の構成と検証範囲
+
+標準の `mmake image` が生成するディスクは ESP、System、Data の3領域です。
+`mmake ab-layout-image` の試験用ディスクは ESP、Boot A、System A、Boot B、
+System B、Data、Boot State の7領域です。A/B は同じ Data を使います。
+ディスク全体を以前のイメージで上書きすると Data も失われるため、
+初回導入イメージを更新用として使用しないでください。
+
+- `scripts/mmake/build-ab-layout-image.sh` が各スロットの起動資産とシステムを配置します。
+  `mmake ab-layout-test` は GPT、各領域の内容、初期状態を検査します。
+- `services/update/src/service.rs` は A/B の起動スロットを取得できた場合、
+  起動から30秒の待機後に現在のスロットの確定を試みます。
+  この待機時間だけではデスクトップの応答を保証できません。
+  更新候補の取得時も、実行中のスロットが分かる場合に限って適用処理に進みます。
+- `mmake ab-trial-confirm-smoke-test-kvm` の通常経路はゲストによる確定を待ち、
+  記録のコピーを検査してから再起動し、安定版 B と Terminal の応答を確認します。
+- `mmake ab-trial-rollback-smoke-test-kvm` は一時ディスクで B を3回中断し、
+  残り試行回数が 2、1、0 と減った後、4回目に A が起動することを検査します。
+  初回に Terminal でファイルを作成・追記し、各停止後に Data の内容を照合します。
+  不正終了後に読み取り専用で起動した場合も保護を解除しません。
+  A からの読み出し画面は既存ディレクトリを `MOCHIOS_TEST_EVIDENCE` に指定すると
+  `rollback.png` に保存できます。`SMOKE_CHECK_SERVICE_LOGS=1` はサービスログを出力する
+  構成専用で、追加でマウント先も確認します。
+
+両スロットは同じビルドから作成されます。異なる世代のデータ形式の互換性、
+物理ディスクの書き込み途中での電源断、通常ディスクからの移行は別途検証が必要です。
+
+## 旧設計の記録
+
+以下は移行前の設計と当時の制約です。現行のコマンド、領域構成、起動確定の手順は上記を参照してください。
 
 2026-09-20時点で通常OS更新のdownload・適用は無効。`disk.img.zst`は初回インストール専用であり、更新payloadとして扱わない。
 
-## 現状
+### 現状
 
 - `version.toml`の`release`/`build`が現在の識別子。architectureはビルドターゲットの`x86_64`。
 - GPTはESPと単一の書き込み可能なext2 rootfs。ESPの`BOOTX64.EFI`が`/system/kernel.elf`、`kernel.meta`、`initfs.img`を読み込む。
@@ -27,7 +57,7 @@
 - `mmake ab-layout-test`で5領域の境界、A/B複製、ESP内のslot別boot assets、dataのext2、boot-stateの初期値を検証する。`mmake ab-slot-selection-test`はBootInfoとGPT slot照合のunit testを実行する。`mmake ab-layout-smoke-test-kvm`は安定A、`mmake ab-slot-b-smoke-test-kvm`は安定BをKVMで確認する。後者はABI 2で起動ESP GUIDを取得できることも確認済み。`boot-selection::gpt_identity`にはOS可視ディスクのGPTヘッダーとエントリー表のCRCを検証し、UEFIから渡されたESPの一意GUIDを照合する読取り専用ロジックと故障系unit testを追加した。`mmake ab-layout-test`はホスト専用の読取り専用probeを使い、実際のA/BイメージでもGUID・範囲一致と異なるGUIDの拒否を検証する。これはまだ実ディスク列挙・OSサービス・書込み処理には接続しておらず、単独では書込み許可にならない。disk CEXTはflush非対応を成功と報告せず`ENOSYS`を返すようにしたが、複数ディスクの同定、容量取得、実ディスクの永続化・電源断試験は未実施。`mmake ab-trial-b-test`は別のpending B試験イメージを検証する。`mmake ab-trial-rollback-smoke-test-kvm`は同じdisk状態を引き継いでBを3回試験起動し、4回目にAへ戻ることを確認済み。`mmake ab-trial-confirm-smoke-test-kvm`はBの試験起動成功後に**ホスト側の試験ツールで**状態を確定し、次回も安定Bで起動することを確認済み。これはOS側の自動確定ではない。KVMテストには`/dev/kvm`が必要である。
 - `mmake ext2-write-test`はパーティション境界ガード追加後にKVMで再確認し、prepare、再起動後の永続性、容量不足、各段階の`e2fsck`まで完了した。テスト専用fixtureは`mmake ext2-write-fixture-test`で起動前に検査する。ext2 CEXTはGPTで選択したsystem領域の開始・終端を保持し、filesystem容量と各I/Oのパーティション境界を検査する。境界外I/Oのunit testは`mmake ext2-cext-test`で実行する。電源断中のext2書込み整合性は未実施であり、ext2はjournalを持たないため、今回の成功を電源断耐性の証明とは扱わない。
 
-## 必要な新ディスク形式
+### 必要な新ディスク形式
 
 新規インストール用イメージを、ESP、system A、system B、永続data、専用boot-stateの5領域に変更する。boot-stateは二重化記録を生のブロックとして保持し、ext2やFATのmetadata更新に巻き込まない。両system slotには同じ形式のboot payload（kernel、initfs）と読取り専用system filesystemを置き、ユーザー設定、診断キュー、アカウント、ホームはdataにだけ置く。起動中のslotとdataは更新適用中に書き換えない。
 
@@ -35,17 +65,17 @@ bootloaderはCRC付き・世代番号付きの二重化boot選択記録を読み
 
 現行の単一ext2イメージは、起動中に分割・上書きして移行しない。バックアップを明示したオフラインの再インストール／移行ツールを別途用意し、dataコピーと整合性検証後にA/B対応版を起動する。既存端末を更新可能と表示するのは移行完了後に限る。
 
-## 通常更新payload契約（未実装）
+### 通常更新payload契約（未実装）
 
 初回インストール用raw disk imageではなく、非アクティブsystem slotにだけ書ける独立したpayload形式を定義する。形式にはslot imageの長さ・SHA-256、対象architecture、必要bootloader世代、data schema互換性を含める。形式とCloud側配布登録が決まるまで、APIの`available`は情報としてのみ扱う。
 
 適用時は、固定されたリリース公開鍵でAPI manifestを検証してから、HTTPSの許可済みhostへ接続し、redirect先を再検査する。stream保存中にsize上限とSHA-256を検査し、一時ファイルをsyncする。検証済みpayloadだけを非アクティブslotへ書き、書込み後に再読取り検証する。Kill Switch、配信停止、同意取消しまたは検証失敗ではboot選択記録を変更しない。更新結果Reportは既存の基本診断同意と永続再送キューを使い、結果が確定した時だけ送る。
 
-## 鍵ローテーション時の条件
+### 鍵ローテーション時の条件
 
 署名用秘密鍵はOSやリポジトリへ置かない。鍵ローテーションは新旧鍵を含むOSを先に配布し、その後に署名鍵を切り替える。通常ビルドは固定公開鍵を使用する。ローテーション時のみ`MOCHIOS_RELEASE_PUBLIC_KEYS='key-id:base64-SPKI[,next-id:base64-SPKI]'`で公開鍵リスト全体を指定する。Developer CA鍵を流用しない。
 
-## 有効化のブロッカー
+### 有効化のブロッカー
 
 1. 検証用5領域のdata経路をKVMで永続性確認し、残りの可変パスを本番用system/data分離へ移すこと、OS初回起動成功からのslot確定、更新サービスからの非アクティブslot書込み、電源断回復のQEMU故障注入テスト。bootloaderのpending trialと自動Rollbackは試験用イメージに接続したが、メモリ上の部分書き込みテストと通常のKVM起動だけでは電源断時のストレージ永続性を証明できない。
 2. 通常更新payloadの独立形式、Cloud側の通常更新Artifact、mock APIでのdownload・checksum・失敗試験。

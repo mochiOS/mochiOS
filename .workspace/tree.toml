@@ -19607,3 +19607,11 @@ path = "cexts"
 hash = "52ae9e9c18df20be7250ce271ae72efb42d1d410"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record the current dependency lock after workspace verification"
+
+[[entries]]
+date = "2026-12-29T12:33:24.190957973+09:00"
+snapshot = "f7484c8ba1486cb3dbe2b728"
+path = "cexts"
+hash = "dac30c51c54ee2cf117c7a74c316b2c01c15adc2"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Document CEXT under the shared Windows SDK installation root"

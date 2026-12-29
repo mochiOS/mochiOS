@@ -12,7 +12,7 @@ diff -u "$tmp/expected" "$tmp/actual"
 test -x "$tmp/sdk/cext"
 cd "$tmp"
 export CARGO_NET_OFFLINE=true
-cargo test --manifest-path sdk/Cargo.toml -p cext --lib
+cargo test --manifest-path sdk/Cargo.toml -p cext --features host-test --lib --tests
 if sdk/cext new cext 2>/dev/null || test -e cext; then
     echo "project name collides with the SDK" >&2
     exit 1
@@ -22,6 +22,15 @@ grep -Fq '[dependencies.cext]' sensor/Cargo.toml
 grep -Fq 'use cext::{' sensor/src/main.rs
 test ! -e sensor/manifest.toml
 sed -i 's/version = 1)/version = 1, init = Echo(77))/;s/struct Echo;/struct Echo(u64);/;s/ECHO => {/ECHO if self.0 == ECHO.code() => {/' sensor/src/main.rs
+sdk/cext test sensor
+(cd sensor && ../sdk/cext test --filter echo)
+sdk/cext test sdk/examples/echo
+sdk/cext test sdk/examples/readonly
+if sdk/cext test sensor --filter missing >missing.log 2>&1; then
+    echo "empty test selection accepted" >&2
+    exit 1
+fi
+grep -Fq 'no tests ran' missing.log
 sdk/cext build sensor output
 grep -Fq 'org.mochios.transport.named.org.example.sensor.v1' output/sensor.cext/manifest.toml
 for slot in 4 63; do
@@ -62,6 +71,29 @@ if sdk/cext package invalid/echo.cext/manifest.toml output/target/x86_64-unknown
     echo "changed service declaration packaged" >&2
     exit 1
 fi
+cat >> sensor/src/main.rs <<'RS'
+
+#[cext::test]
+fn deliberate_failure(_: &mut cext::TestHost<Echo>) {
+    panic!("host failure reached");
+}
+RS
+if sdk/cext test sensor >failed.log 2>&1; then
+    echo "failing host test accepted" >&2
+    exit 1
+fi
+grep -Fq 'host failure reached' failed.log
+sdk/cext build sensor output
+# Both host and target require a const service initializer.
+sed -i 's/init = Echo(77)/init = create_echo()/' sensor/src/main.rs
+echo 'fn create_echo() -> Echo { Echo(77) }' >> sensor/src/main.rs
+if sdk/cext test sensor --filter echo >initializer.log 2>&1; then
+    echo "non-const service initializer accepted" >&2
+    exit 1
+fi
+grep -Fq 'non-const function' initializer.log
+sed -i 's/^fn create_echo()/const fn create_echo()/' sensor/src/main.rs
+sdk/cext test sensor --filter echo
 cp output/sensor.cext/manifest.toml sensor/
 if sdk/cext build sensor output 2>/dev/null; then
     echo "duplicate declaration accepted" >&2

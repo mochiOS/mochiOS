@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 cargo test --offline --manifest-path core/Cargo.toml -p mnu-abi -p plugkit -p plugkit-sys
-cargo test --offline --manifest-path cexts/Cargo.toml -p cext -p cext-cli
+cargo test --offline --manifest-path cexts/Cargo.toml -p cext -p cext-cli --features cext/host-test
 cargo test --offline --manifest-path user/Cargo.toml -p mochios-package-manifest
 cargo test --offline --manifest-path services/Cargo.toml --no-fail-fast \
     -p drivers --test driver_policy -p filesystem-service --test boot_data \

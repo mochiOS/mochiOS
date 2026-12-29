@@ -6,6 +6,10 @@
 
 ## ホスト
 
+`sdk.sh` は配布用 SDK だけを使い、テンプレートと両サンプルの `cext test`、
+障害注入、該当件数ゼロと失敗時の終了ステータス、本番ビルドへのテスト混入防止を確認します。
+[テストの書き方と障害の一覧](../../../cexts/README.md#ホストでのテスト) を参照してください。
+
 ```sh
 bash scripts/tests/cext/host.sh
 bash scripts/tests/cext/sdk.sh

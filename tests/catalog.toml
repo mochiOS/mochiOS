@@ -31,6 +31,11 @@ timeout = 180
 command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "keychain-service", "--lib"]
 
 [[host]]
+id = "boot-storage"
+timeout = 180
+command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "mochios-boot-storage", "--lib"]
+
+[[host]]
 id = "storage-inventory"
 timeout = 180
 command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "filesystem-service", "--lib", "storage_inventory::tests"]

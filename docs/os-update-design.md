@@ -9,13 +9,17 @@ System B、Data、Boot State の7領域です。A/B は同じ Data を使いま�
 
 - `scripts/mmake/build-ab-layout-image.sh` が各スロットの起動資産とシステムを配置します。
   `mmake ab-layout-test` は GPT、各領域の内容、初期状態を検査します。
-- `services/update/src/service.rs` は A/B の起動スロットを取得できた場合、
-  サービス開始から30秒の待機後に現在のスロットの確定を試みます。
-  Service Manager は Binder の起動完了を確認してから更新サービスを開始します。
-  ネットワークサービスの起動失敗はローカルの確定を妨げません。
-  `mmake service-manager-test` で両方の起動条件を確認できます。
-  この待機時間だけではデスクトップの応答を保証できません。
-  更新候補の取得時も、実行中のスロットが分かる場合に限って適用処理に進みます。
+- Service Manager は Binder の起動完了後、A/B 構成でのみ30秒の観察期間を設けます。
+  待機中もログアウトとシェルの復旧を処理します。別プロセスの起動失敗を後始末している間は
+  更新サービスの起動を延期し、後始末が完了してから状態を確認します。
+  ネットワークサービスの起動成功は条件に含めません。
+- 最初のセッションが正常に公開され、同じセッションでログアウト処理中ではなく、
+  最初の Binder と Workspace が両方とも実行中の場合に限り、Service Manager は
+  `update.service` に起動確認済みであることを伝えます。実行状態は Service Manager が
+  保持するプロセスハンドルで確認します。時計や実行状態を取得できない場合、または
+  Binder が再起動した場合は、証明書同期は続けますが起動確定と次の更新の適用を見送ります。
+  状態確認はプロセスの生存を示します。入力に応答しないハングの検出は対象外です。
+- `mmake service-manager-test` で起動順、経過時間の境界、状態不明時の動作を確認できます。
 - `mmake ab-trial-confirm-smoke-test-kvm` の通常経路はゲストによる確定を待ち、
   記録のコピーを検査してから再起動し、安定版 B と Terminal の応答を確認します。
 - `mmake ab-trial-rollback-smoke-test-kvm` は一時ディスクで B を3回中断し、
@@ -25,6 +29,19 @@ System B、Data、Boot State の7領域です。A/B は同じ Data を使いま�
   A からの読み出し画面は既存ディレクトリを `MOCHIOS_TEST_EVIDENCE` に指定すると
   `rollback.png` に保存できます。`SMOKE_CHECK_SERVICE_LOGS=1` はサービスログを出力する
   構成専用で、追加でマウント先も確認します。
+
+### 試行中のシェル障害
+
+標準の `mmake ab-trial-b-image` から作った使い捨てディスクで、試行版 B の
+初回起動直後に Terminal から `ps binder` で対象を確認します。ゲストの
+`org.mochios.binder` だけを `kill -9 <PID>` で終了し、再度 `ps binder` で
+別プロセスへの交代を確認します。観察期間の経過後に `ps update` を確認します。
+
+1 GiB の QEMU/KVM 試験では、Terminal を維持したまま Binder が再起動し、
+45秒以上経過しても更新サービスが動作していました。停止後に Boot State 領域を
+複製し、`boot-selection-confirm-test` がそのコピーに限って B を確定できることで、
+ゲスト自身は B を未確定のまま残したことを確認しました。実ディスクに対して
+ホスト側から確定操作を行わないでください。
 
 両スロットは同じビルドから作成されます。異なる世代のデータ形式の互換性、
 物理ディスクの書き込み途中での電源断、通常ディスクからの移行は別途検証が必要です。

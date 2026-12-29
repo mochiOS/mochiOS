@@ -27,7 +27,7 @@ def boot(root, directory, image, trial):
             print(marker, flush=True)
         vm.terminal()
         if trial:
-            # The service deliberately waits 30s before confirming a trial.
+            # The supervisor observes the original desktop for 30s.
             # Leave time for it and check the durable record after QEMU exits.
             deadline = time.monotonic() + 40
             while time.monotonic() < deadline:

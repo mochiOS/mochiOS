@@ -83,7 +83,7 @@
         "version_sha256": "ce06f6fed22fda91831c39b56e75a11facd0af129c312b1163303f69f17b9aed"
       },
       "path": "services/out/mdp/services.tar.mdp",
-      "sha256": "3b542287fa9923b4500fce904e1b5ce92a52ccd5e8557da4566986abd0dd8854"
+      "sha256": "5212832f32b86f9ac4afce6e281a1b1cb6be08bea020883f45d78c953347074a"
     },
     {
       "package": {
@@ -107,7 +107,7 @@
         "version_sha256": "ce06f6fed22fda91831c39b56e75a11facd0af129c312b1163303f69f17b9aed"
       },
       "path": "cexts/out/mdp/cexts.tar.mdp",
-      "sha256": "6505d16880ecffd69cb4e1605fd1cf1de71b6a4cf66797173b241dec767f837e"
+      "sha256": "a760e68a27f82bfc7cb9bb0179528d6f88807a82d05f322953e1ec28cf9911df"
     },
     {
       "package": {
@@ -324,7 +324,7 @@
         "version_sha256": "ce06f6fed22fda91831c39b56e75a11facd0af129c312b1163303f69f17b9aed"
       },
       "path": "applications/settings/out/mdp/app-settings.tar.mdp",
-      "sha256": "937cba1cf42e7a4d23ea2c80f7dad5cdb3428136a0978fbb718d275d22a2fb7e"
+      "sha256": "6ee52c0c767970213c0ad5a4001aa2ff49dffa8fd902d09dfc7aa8434bdf1b38"
     },
     {
       "package": {

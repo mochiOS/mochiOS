@@ -706,7 +706,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mboot": {
-      "content_sha256": "a98ecc2a969238008c0fe6afa363fa542915bd57266fc86a5ff4b1445d6d11eb",
+      "content_sha256": "8463e7db6dc04298e968cd5531412e38855c3cd76bf8c35446e978a943c8117c",
       "resolution": {
         "Cargo.lock": "06c0e043e1d9da4d7c2ef241a0ad5ea3f91ac278cbdbbc4e76bd48dd54b69e67"
       },
@@ -715,7 +715,7 @@
       },
       "revision": "74ba0d74f128fe2c692d6212cfc0dc7557a0939c",
       "tracked_tree": "a98ecc2a969238008c0fe6afa363fa542915bd57266fc86a5ff4b1445d6d11eb",
-      "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "working_tree": "86b0998ad755f0dccd29d9bb42667ed2327c3c0b0376b81514e7d644974cd459"
     },
     "mdev": {
       "content_sha256": "a7506a509c132c5fcc4501bdc263183011eb4942b631850665d8a3a41bed5bbb",

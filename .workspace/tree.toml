@@ -19663,3 +19663,11 @@ path = "mboot"
 hash = "e80fa48741ade6997cb154f160dcb9d39ddf743d"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Reserve staging space for all eligible CPU alternatives before optional edits"
+
+[[entries]]
+date = "2026-12-29T18:02:41.806297071+09:00"
+snapshot = "17c2c5c31468e1e818f15526"
+path = "applications/binder"
+hash = "a1c318a516b2e159f391f7eb036feb1c9686931f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Refresh Spotlight file results on demand after reopening without overlapping scans"

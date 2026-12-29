@@ -12,8 +12,14 @@ diff -u "$tmp/expected" "$tmp/actual"
 test -x "$tmp/sdk/cext"
 cd "$tmp"
 export CARGO_NET_OFFLINE=true
-cargo test --manifest-path sdk/Cargo.toml -p mochi-cext-sdk --lib
+cargo test --manifest-path sdk/Cargo.toml -p cext --lib
+if sdk/cext new cext 2>/dev/null || test -e cext; then
+    echo "project name collides with the SDK" >&2
+    exit 1
+fi
 sdk/cext new sensor
+grep -Fq '[dependencies.cext]' sensor/Cargo.toml
+grep -Fq 'use cext::{' sensor/src/main.rs
 test ! -e sensor/manifest.toml
 sed -i 's/version = 1)/version = 1, init = Echo(77))/;s/struct Echo;/struct Echo(u64);/;s/ECHO => {/ECHO if self.0 == ECHO.code() => {/' sensor/src/main.rs
 sdk/cext build sensor output

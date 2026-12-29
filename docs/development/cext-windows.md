@@ -1,7 +1,7 @@
 # Windows x64 向け CEXT SDK の配布
 
 配布単位は `cext.exe` と同じ階層に `toolchain` がある SDK フォルダーです。
-作成済みの ZIP を使う場合は「インストーラーに組み込む」から始めてください。
+作成済みの ZIP を使う場合は「NSIS で配布する」から始めてください。
 
 ## ソースから書き出す
 
@@ -26,39 +26,33 @@ if ($LASTEXITCODE) { throw "CEXT export failed" }
 Compress-Archive -Path "$sdk\*" -DestinationPath "$sdk.zip"
 ```
 
-## インストーラーに組み込む
+## NSIS で配布する
 
-1. ZIP を空のフォルダーに展開します。`cext.exe`、`toolchain`、`Cargo.toml`、`*.rs`、
-   `crates`、`examples`、`docs`、`readme.md`、`license` の配置を維持します。
-   SDK には Rust コンパイラーや Visual Studio を含めません。
-2. Inno Setup の Script Wizard なら、アプリ名を `mochiOS CEXT SDK`、対象を x64 とし、
-   ユーザー単位の導入を選びます。管理者権限は不要です。
-   [PrivilegesRequired](https://jrsoftware.org/ishelp/topic_setup_privilegesrequired.htm) は `lowest`、
-   配置先は `{localappdata}\Programs\mochiOS\CEXT` を推奨します。
-3. [Files](https://jrsoftware.org/ishelp/topic_filessection.htm) で展開先の中身全体を
-   `{app}` に再帰コピーします。`{app}\cext.exe` と `{app}\toolchain` が並ぶことを確認します。
-   CLI のため、デスクトップショートカットや完了時の引数なし起動は不要です。
-4. PATH に追加する場合は、ユーザーの PATH に `{app}` を重複なく加えます。
-   アンインストール時に除去するのは今回追加した項目だけです。
-   [ChangesEnvironment](https://jrsoftware.org/ishelp/topic_setup_changesenvironment.htm) は
-   環境変数の変更を通知します。PATH の編集自体は別途必要です。
-5. 更新時もインストール先を固定します。`cext new` が生成したプロジェクトは SDK の
-   `crates/cext-sdk` を参照します。ユーザーのプロジェクトや共有の Rust 環境は削除対象から外します。
+[Windows インストーラー](../../installer/windows/readme.md) に ZIP を渡します。
+同じ CEXT SDK の展開済みフォルダーと ZIP を両方置かないでください。
+
+```powershell
+New-Item -ItemType Directory -Force installer/windows/packages | Out-Null
+Copy-Item "$sdk.zip" installer/windows/packages/cext.zip
+make -C installer/windows list
+make -C installer/windows
+```
+
+生成された `installer/windows/out/mochiOS-SDK-Setup-x64.exe` を開き、
+CEXT SDK を選択します。管理者権限が必要です。
+他の SDK と併用できます。Rust と Visual Studio Build Tools は別途用意します。
 
 ## 導入後の確認
 
-新しい PowerShell を開き、実際のインストール先で確認します。
-`test` と `build` には、指定版の Rust、`rust-src`、MSVC と Windows SDK が必要です。
-`check`、`index`、`package` は Rust のセットアップ前でも実行できます。
+新しい PowerShell で `cext --version` を実行します。
+次の試験はソースツリーのルートから実行します。
 
 ```powershell
-$sdk = "$env:LOCALAPPDATA\Programs\mochiOS\CEXT"
-& "$sdk\cext.exe" --version
+$sdk = "$env:ProgramFiles\mochiOS\SDK\cext"
 $channel = (Get-Content "$sdk\toolchain" -Raw).Trim()
 rustup toolchain install $channel --profile minimal --component rust-src
 .\scripts\tests\cext\sdk.ps1 -Sdk $sdk
 ```
 
-最後のコマンドはソースツリーにある検証用スクリプトです。配布先では
-[SDK の導入手順](../../cexts/readme.md) に沿って新規プロジェクトで動作確認できます。
+配布先では [SDK の導入手順](../../cexts/readme.md) に従って新規プロジェクトで動作確認できます。
 ホスト試験だけでは mochiOS 上の起動とデバイス動作は確認できません。

@@ -272,7 +272,7 @@
         "version_sha256": "5effe384a5692ca74f761b14ede1d1d8a33a68167cb3b844ff3d776fe55b48cd"
       },
       "path": "applications/installer/out/mdp/app-installer.tar.mdp",
-      "sha256": "96edef8341829cd1d0903df3a93cf984050a0a7e309ed4020a3b2e5e30312922"
+      "sha256": "29d8a13c0641db6658ff968f92724ecd7ec433a2c56da37cf5f9c37ac1e851c9"
     },
     {
       "package": {

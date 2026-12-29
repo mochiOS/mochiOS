@@ -18,10 +18,10 @@ are added to normal or installer images. This change does not implement download
 change package signatures, or build Terra's vendored browser engine.
 
 `mmake installer-image` builds the System set plus Installer.app into
-`out/installer-artifacts/disk.img`. Its staging, partition images, ESP and disk
-image use a separate `out/mmake/installer/` tree. The image uses the existing boot
+`out/images/installer/disk.img`. Its staging, partition images, ESP and disk
+image use a separate `out/build/os/installer/` tree. The image uses the existing boot
 and partition formats. It omits `/system/.installed`, so the existing first-boot
-service-manager flow starts Installer after Binder. Normal OS staging retains
+service-manager flow starts Installer Preview after Binder. Normal OS staging retains
 that marker and contains no Installer bundle or Installer verification record.
 
 This application split does not enable Installer's disabled native write backend

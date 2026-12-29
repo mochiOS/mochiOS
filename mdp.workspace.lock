@@ -400,7 +400,7 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-installer": {
-      "content_sha256": "e3e5b3cd87ae1973a773269e9cb176bb6df017b2462a32ef9092db96c4b39840",
+      "content_sha256": "a2612585ff7263b0c493d3c84c6d494951110cf924b7220a5a207d6d0229fb89",
       "resolution": {
         "Cargo.lock": "1569eae8e2e428dfedb156b954811afc714edfa58fee64206f1effd3d772c9f7",
         "mdp.lock": "548fed0ad8ed5a8ad390397194ce4ec6dfd285fd6adfbfb7209694a08b411628"
@@ -409,8 +409,8 @@
         "Cargo.lock": "464601be79691c656ca050940aa444406192cfef456b10c616e68350eaea91f6",
         "mdp.lock": "548fed0ad8ed5a8ad390397194ce4ec6dfd285fd6adfbfb7209694a08b411628"
       },
-      "revision": "8683d6b46a97432dd25c3f47d0c51e272b38ff41",
-      "tracked_tree": "e3e5b3cd87ae1973a773269e9cb176bb6df017b2462a32ef9092db96c4b39840",
+      "revision": "ebebefd23575acd59f39635964fa20d7b89cf2c4",
+      "tracked_tree": "a2612585ff7263b0c493d3c84c6d494951110cf924b7220a5a207d6d0229fb89",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "app-keyboard": {

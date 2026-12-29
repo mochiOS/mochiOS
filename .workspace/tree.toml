@@ -19807,3 +19807,11 @@ path = "applications/file"
 hash = "ffa9eeef1189743ec2a49bd0f01771b47f39c4b9"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Page through Files selections and retain the active item across view changes"
+
+[[entries]]
+date = "2026-12-29T20:41:09.063849424+09:00"
+snapshot = "3f69283e0e07fd91c43524be"
+path = "applications/file"
+hash = "878bf3a9bb8d8a5900d651c89f1946a9adcee4d8"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Retain Files selection and viewport when leaving search and focus results on submit"

@@ -19655,3 +19655,11 @@ path = "mboot"
 hash = "5c5a796e61be688bea1615ddcbb9679abc3058df"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Check AMD Linux fence, prefetch and page clearing alternatives before signing"
+
+[[entries]]
+date = "2026-12-29T17:56:57.222632786+09:00"
+snapshot = "b8c17408f11505bbb0ae37ad"
+path = "mboot"
+hash = "e80fa48741ade6997cb154f160dcb9d39ddf743d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reserve staging space for all eligible CPU alternatives before optional edits"

@@ -19591,3 +19591,11 @@ path = "user"
 hash = "086464aa7142d7bd750ab14e62f4209484f1b0d2"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record the dependency ordering from the latest workspace build"
+
+[[entries]]
+date = "2026-12-29T09:40:14.729820157+09:00"
+snapshot = "ebf635a582c9660ea5edecf6"
+path = "user"
+hash = "3ccc95b1e781033bd342142109cfd8abc080cca6"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record the dependency ordering from the latest workspace build"

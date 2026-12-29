@@ -8,14 +8,28 @@ python3 scripts/mmake/image-applications.py --root . --makefile > build/mmake/ap
 mmake image-applications-test
 ```
 
-The normal `mmake image` / `mmake run` image includes Binder, Settings, Files,
-Terminal, AppStore, DiskUtility, Viewer, Fonts, SystemMonitor and Keychain.
-Only this set is a native application prerequisite of normal image staging.
+With the defaults in `build/defaults.config`, `mmake image` and `mmake run`
+include Binder, Settings, Files, Terminal, DiskUtility, Viewer, Fonts,
+SystemMonitor, Keychain and Keyboard. AppStore itself is an owner-only option
+(`APPLICATION_APPSTORE_OWNER=y`).
 
 Terra, Edit, Calendar, Mail and Calculator are designated for AppStore delivery.
-Neither their application bundles nor their built-in package verification records
-are added to normal or installer images. This change does not implement downloads,
-change package signatures, or build Terra's vendored browser engine.
+For development, each can also be included at image assembly time by enabling
+its `APPLICATION_<NAME>_BUILTIN` option in `.config`. These options and the
+owner option default to `n` and apply to both system and installer images.
+Turning off an optional application removes its built-in verification record
+on the next build.
+
+To see the actual selection for the current configuration, run:
+
+```sh
+python3 scripts/mmake/image-applications.py --root . --variant system
+python3 scripts/mmake/image-applications.py --root . --variant installer
+```
+
+An MDP producer can build a package without including it in either image.
+For example, a successful `app-test-app` build does not make test.app available
+in the guest launcher.
 
 `mmake installer-image` builds the System set plus Installer.app into
 `out/images/installer/disk.img`. Its staging, partition images, ESP and disk

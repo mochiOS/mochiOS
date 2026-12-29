@@ -19559,3 +19559,11 @@ path = "cexts"
 hash = "fe6d1ac3caf494581d92e4f8e3e6f13a89d2bf2f"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Run typed service tests on the host with isolated V1 adapters and one-shot faults"
+
+[[entries]]
+date = "2026-12-29T09:28:42.198160546+09:00"
+snapshot = "87a85cbc0f31746e409425d2"
+path = "cexts"
+hash = "5f5d98ee3dc618ede0e06be11a96f1168b6f9fae"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved patch ordering from the SDK build"

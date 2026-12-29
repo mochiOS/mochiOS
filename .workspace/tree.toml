@@ -19839,3 +19839,11 @@ path = "mboot"
 hash = "7732572a6aadaf2ec4d83e809dbe6d9232b12652"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Isolate Linux executable init pages from APIC data"
+
+[[entries]]
+date = "2026-12-29T21:08:20.611507135+09:00"
+snapshot = "f7fcb32e8f04c380fe3aacfb"
+path = "mboot"
+hash = "a110698a6e138fed98259503e7ee34bbb26807b7"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Reject Linux executable pages overlapping writable data"

@@ -19743,3 +19743,11 @@ path = "applications/binder"
 hash = "eadda3ff07fe3a3fd9ac714465b05be6d759698c"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Scale notification banners and invalidate dismissed surfaces with reduced motion"
+
+[[entries]]
+date = "2026-12-29T19:45:30.119632133+09:00"
+snapshot = "753a76d21474552c0da55a99"
+path = "applications/binder"
+hash = "b1f5874858f236654cb85e02976ca4fe0bb1b6cb"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Navigate desktop notification history from search and retain focus across grouped dismissals"

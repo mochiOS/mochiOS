@@ -7,7 +7,7 @@ import subprocess
 import time
 
 from .model import GuestSession, Result, SerialReport
-from .qmp import Qmp
+from .qmp import Frame, Qmp
 from .inbox import prepare_guest_disk
 from .evidence import digest
 
@@ -126,12 +126,14 @@ class VM:
             frame = self.directory / ".frame.ppm"
             deadline = time.monotonic() + 60
             self.wait(lambda: self.qmp.frame(frame).desktop(), "populated desktop")
+            desktop = Frame(frame.read_bytes())
             self.qmp.capture(self.directory / "desktop.png")
             self.qmp.key("alt", True)
             self.qmp.tap("spc")
             self.qmp.key("alt", False)
-            self.wait(lambda: self.qmp.frame(frame).launcher(),
+            self.wait(lambda: self.qmp.frame(frame).launcher(desktop),
                       "launcher input readiness", deadline - time.monotonic())
+            frame.replace(self.directory / "launcher.ppm")
         self.details["stages"]["autorun" if autorun else "launcher"] = round(time.monotonic() - self.started, 3)
         nodes = []
         for entry in Path(f"/proc/{self.process.pid}/fd").iterdir():

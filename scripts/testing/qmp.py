@@ -83,8 +83,47 @@ class Frame:
                     for left, right in zip(line, line[1:]))
         return edges >= 4 and not self.launcher()
 
-    def launcher(self):
-        return min(self.pixel(.25, .13)) > 230 and max(self.pixel(.15, .5)) < 225
+    def launcher(self, desktop=None):
+        # Spotlight dims the desktop and draws a centered panel. A single
+        # bright pixel can be a glyph, and the dark search field is not white.
+        if desktop is not None:
+            if (self.width, self.height) != (desktop.width, desktop.height):
+                return False
+            dimmed = sum(sum(desktop.pixel(x, .83)) - sum(self.pixel(x, .83)) > 45
+                         for x in (.1, .2, .8, .9))
+            if dimmed < 3:
+                return False
+
+        # Require both vertical edges at the same inset across several rows.
+        # Sampling just inside the panel avoids the result icons and labels.
+        def edge(x, step, y):
+            outside = self.pixel(x, y)
+            inside = self.pixel(x + step, y)
+            light = min(inside) > 230 and min(inside) - max(outside) > 20
+            dark = max(inside) < 75 and min(outside) - max(inside) > 15
+            return int(light) - int(dark)
+
+        for i in range(8, 80):
+            x = i / 200
+            sides = [(edge(x, .01, y), edge(1 - x, -.01, y))
+                     for y in (.13, .17, .21, .25, .29)]
+            if sides.count((1, 1)) >= 3 or sides.count((-1, -1)) >= 3:
+                # The search box spans the panel above the selected row.
+                # Look for its two horizontal strokes on both sides of center.
+                # A flat dialog or a dimmed desktop alone cannot satisfy this.
+                def stroke(y):
+                    for column in (.46, .54):
+                        sample = sum(self.pixel(column, y / self.height))
+                        above = sum(self.pixel(column, (y - 2) / self.height))
+                        below = sum(self.pixel(column, (y + 2) / self.height))
+                        if min(above, below) - sample < 90 and sample - max(above, below) < 90:
+                            return False
+                    return True
+
+                lines = [y for y in range(max(2, self.height // 20), self.height // 4)
+                         if stroke(y)]
+                return bool(lines) and lines[-1] - lines[0] >= self.height // 40
+        return False
 
     def terminal(self):
         canvas = [self.pixel(x, y) for x, y in ((.3, .25), (.4, .4), (.7, .75))]

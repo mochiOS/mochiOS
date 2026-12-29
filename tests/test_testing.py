@@ -201,14 +201,43 @@ class ExecutionTests(unittest.TestCase):
                 i = (96 * 200 + x) * 3
                 data[i:i+3] = bytes(3)
             if launcher:
-                i = (13 * 200 + 50) * 3
-                data[i:i+3] = bytes([255]*3)
+                for y in range(10, 60):
+                    i = (y * 200 + 44) * 3
+                    data[i:i+112*3] = bytes([255]*112*3)
+                for y in (11, 15):
+                    i = (y * 200 + 47) * 3
+                    data[i:i+106*3] = bytes([80]*106*3)
             return Frame(b"P6\n200 100\n255\n" + data)
 
         self.assertFalse(frame([]).desktop())
         self.assertFalse(frame([100]).desktop())
         self.assertTrue(frame([92, 100, 108]).desktop())
         self.assertFalse(frame([92, 100, 108], launcher=True).desktop())
+
+    def test_launcher_requires_a_new_centered_panel_and_dimmed_desktop(self):
+        def scene(background, panel=None, right=156, field=True):
+            pixels = bytearray([background] * (200 * 100 * 3))
+            if panel is not None:
+                for y in range(10, 60):
+                    i = (y * 200 + 44) * 3
+                    pixels[i:i+(right-44)*3] = bytes([panel] * (right-44)*3)
+                if field:
+                    for y in (11, 15):
+                        i = (y * 200 + 47) * 3
+                        pixels[i:i+106*3] = bytes([140]*106*3)
+            # A bright spot at the legacy probe must not determine the result.
+            i = (13 * 200 + 50) * 3
+            pixels[i:i+3] = bytes([255]*3)
+            return Frame(b"P6\n200 100\n255\n" + pixels)
+
+        desktop = scene(160)
+        for panel in (34, 250):
+            self.assertTrue(scene(90, panel).launcher(desktop))
+            self.assertFalse(scene(90, panel, field=False).launcher(desktop))
+            self.assertFalse(scene(90, panel, 130).launcher(desktop))
+            self.assertFalse(scene(160, panel).launcher(desktop))
+        self.assertFalse(scene(90).launcher(desktop))
+        self.assertFalse(scene(0).launcher(desktop))
 
     def test_malformed_frames_cannot_be_used_as_gui_evidence(self):
         for data in [b"",b"P6\n1 1\n255\n",b"P6\n99999 1\n255\nabc"]:

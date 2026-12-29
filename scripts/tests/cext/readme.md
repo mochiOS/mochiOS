@@ -6,9 +6,9 @@
 
 ## Windows x64
 
-PowerShell で `./scripts/tests/cext/sdk.ps1 -Sdk C:\work\sdk` を実行します。
+PowerShell で `./cexts/installer/windows/sdk.ps1 -Sdk C:\work\sdk` を実行します。
 導入済み SDK を使い、作業用の一時ディレクトリで作成、障害注入、ビルド、索引生成と再パッケージを確認します。
-[配布用 SDK の作成手順](../../../docs/development/cext-windows.md) も参照してください。
+[配布用 SDK の作成手順](../../../cexts/installer/windows/sdk.md) も参照してください。
 
 ## Linux
 

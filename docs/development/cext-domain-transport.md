@@ -5,7 +5,7 @@
 ### 実装への入口
 
 - [CEXT SDK](../../cexts/readme.md) で ABI V1 の同期トランスポートを作成します。
-  [Windows 版の配布手順](cext-windows.md) では SDK の書き出しとインストール後の検査を説明します。
+  [Windows 版の配布手順](../../cexts/installer/windows/sdk.md) では SDK の書き出しとインストール後の検査を説明します。
   VirtIO と試験用の echo、readonly は同じ SDK を使います。
 - [Domain の共通定義](../../core/crates/abi/src/domain.rs) で機器の識別フレームを定義し、
   [PlugKit](../../user/crates/platform/src/plugkit.rs) と SDK で共有します。

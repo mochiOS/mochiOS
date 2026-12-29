@@ -19575,3 +19575,11 @@ path = "mboot"
 hash = "1254810fa9a84d23c37da5c9d24fcb963125fa97"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved patch ordering from the SDK build"
+
+[[entries]]
+date = "2026-12-29T09:35:26.493948343+09:00"
+snapshot = "7ba431d7b1a3e93971bd7f86"
+path = "user"
+hash = "833356440dad33ea8523c9e57e237ce19bc97c76"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record the current build dependency ordering"

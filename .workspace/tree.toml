@@ -19783,3 +19783,11 @@ path = "ipm"
 hash = "07bbae87dae1c4c70b2936e3c45466ce1ca830c6"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record unprotected Linux execution range"
+
+[[entries]]
+date = "2026-12-29T20:21:49.707045978+09:00"
+snapshot = "0f48ce2c25ae04ae9d97aa09"
+path = "applications/file"
+hash = "67a5557f2a3ff63dfaff72922ee078aa217db10f"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Rename Files selections with F2 and retain pending undo during conflict recovery"

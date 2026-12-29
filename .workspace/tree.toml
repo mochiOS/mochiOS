@@ -19823,3 +19823,11 @@ path = "applications/file"
 hash = "a51b1a9b6bfc7834d496797b8a64fcc51ec0825a"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Refresh Files on return and bind delete and rename to the listed item"
+
+[[entries]]
+date = "2026-12-29T20:56:37.560324431+09:00"
+snapshot = "ded6f6a774e1fb19e0d3d2a3"
+path = "applications/file"
+hash = "efaa6163d426ae8f921b728e846e93c2e553e57d"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Bind Files clipboard transfers to the originally selected filesystem revisions"

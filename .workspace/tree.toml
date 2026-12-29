@@ -19567,3 +19567,11 @@ path = "cexts"
 hash = "5f5d98ee3dc618ede0e06be11a96f1168b6f9fae"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record resolved patch ordering from the SDK build"
+
+[[entries]]
+date = "2026-12-29T09:29:18.290145276+09:00"
+snapshot = "812b83e69c1eadf230a6eccb"
+path = "mboot"
+hash = "1254810fa9a84d23c37da5c9d24fcb963125fa97"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record resolved patch ordering from the SDK build"

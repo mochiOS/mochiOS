@@ -407,9 +407,13 @@ manifest を activation marker とし、Capability resolver は manifest digest 
 
 更新は既存 `verification.bin` の Package ID、Developer ID、subject key ID が新しい
 package と一致する場合だけ許可します。全新規 payload と管理 record を
-`.mochi-new` へ検証済みで staging し、既存 file を `.mochi-old` へ退避してから
-rename で切り替えます。途中または Capability index 更新に失敗した場合は逆順に
-旧 file を復元します。現行 v1 では配置先一覧が変わる更新と Linux application の
+`.mochi-new` へ検証済みで staging し、全対象の旧ファイルを `.mochi-old` へ
+ハードリンクしてから、各配置先を条件付き rename で置き換えます。配置先を先に
+削除せず、置換元と置換先の両方のリビジョンを照合します。途中または Capability
+index 更新に失敗した場合は、配置先が今回の新ファイルなら逆順に旧版へ戻します。
+別のファイルへの差し替えを検出した場合は上書きせず、復元用のリンクを保持します。
+この処理はファイル単位です。更新中の電源断後に複数ファイルを一括復旧する機能は
+まだありません。現行 v1 では配置先一覧が変わる更新と Linux application の
 更新を拒否します。
 
 削除は `/var/lib/packages` に有効な record があり、built-in ではない package だけを

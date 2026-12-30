@@ -266,6 +266,13 @@ def pipeline_status(marker, token):
     return status
 
 
+def capture_size(data, path):
+    """Report only file metadata. Never log guest output or partial markers."""
+    stat = run(["debugfs", "-R", f"stat {path}", data], check=True)
+    match = re.search(r"\bSize: +([0-9]+)\b", stat.stdout)
+    return int(match[1]) if match else None
+
+
 class Consumer:
     """Observe Terminal results in guest B without trusting serial output."""
 
@@ -292,11 +299,29 @@ class Consumer:
             print("Complete the guest prompts. Type ready here only after msh returns.",
                   file=sys.stderr, flush=True)
             wait_for_operator(vm, deadline)
+        else:
+            # Do not type ahead during the PTY foreground handoff. An opened
+            # redirect is a startup barrier only, never proof of completion.
+            with tempfile.TemporaryDirectory(dir=self.work) as tmp:
+                data = Path(tmp) / "data.img"
+                delay = .25
+                while time.monotonic() < deadline:
+                    time.sleep(delay)
+                    vm.check()
+                    snapshot_partition(vm, DATA_PARTITION, data, self.layout)
+                    if capture_size(data, prefix + ".out") is not None:
+                        break
+                    delay = min(delay * 2, 2)
+                else:
+                    raise TimeoutError(f"guest: pipeline output never opened for {command}")
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"guest: deadline before status request for {command}")
         terminal.type_text(f"echo {token}-${{PIPESTATUS[@]}}-end >{prefix}.rc")
         terminal.tap("ret")
         with tempfile.TemporaryDirectory(dir=self.work) as tmp:
             data = Path(tmp) / "data.img"
             delay = .5
+            evidence = "no status snapshot"
             while time.monotonic() < deadline:
                 time.sleep(delay)
                 vm.check()
@@ -304,6 +329,9 @@ class Consumer:
                 marker = run(["debugfs", "-R", f"cat {prefix}.rc", data], check=True)
                 status = pipeline_status(marker.stdout, token)
                 if status is None:
+                    size = capture_size(data, prefix + ".out")
+                    rc = capture_size(data, prefix + ".rc")
+                    evidence = f"output bytes={size}, status bytes={rc}"
                     delay = min(delay * 2, 5)
                     continue
                 target = Path(tmp) / "output"
@@ -312,7 +340,7 @@ class Consumer:
                     raise RuntimeError("guest: missing or oversized pipeline output")
                 text = target.read_text(encoding="utf-8")
                 return CommandOutput(command, status, text, time.monotonic() - started)
-        raise TimeoutError(f"guest: no complete pipeline result for {command}")
+        raise TimeoutError(f"guest: no complete pipeline result for {command} ({evidence})")
 
 
 

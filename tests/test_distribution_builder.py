@@ -163,6 +163,58 @@ class GuestListingTests(unittest.TestCase):
         self.assertEqual(driver.pipeline_status("new-5 0-end\n", "new"), 5)
         self.assertEqual(driver.pipeline_status("new-0 0-end\n", "new"), 0)
 
+    def test_wait_for_capture_before_status_and_preserve_silent_exit(self):
+        terminal = Mock()
+        events = []
+        terminal.type_text.side_effect = events.append
+
+        def read(argv, **kwargs):
+            events.append(argv[2])
+            if argv[2].startswith("stat "):
+                return SimpleNamespace(stdout="" if len(events) == 2 else "Size: 0")
+            return SimpleNamespace(stdout="fresh-0 0-end\n")
+
+        with (
+            tempfile.TemporaryDirectory() as work,
+            patch.object(driver.secrets, "token_hex", return_value="fresh"),
+            patch.object(driver, "snapshot_partition"),
+            patch.object(driver.time, "sleep"),
+            patch.object(driver, "run", side_effect=read),
+            patch.object(driver, "debugfs", side_effect=lambda data, cmds: Path(cmds[0].split()[-1]).touch()),
+        ):
+            result = driver.Consumer(terminal, work, "layout").run("/bin/silent", 10)
+        self.assertEqual(events[1:3], ["stat /tmp/result-fresh.out"] * 2)
+        self.assertTrue(events[3].startswith("echo fresh-"))
+        self.assertEqual((result.exit_code, result.text), (0, ""))
+
+    def test_missing_capture_never_queues_status_command(self):
+        terminal = Mock()
+        with (
+            tempfile.TemporaryDirectory() as work,
+            patch.object(driver.time, "monotonic", side_effect=[0, 0, 11]),
+            patch.object(driver.time, "sleep"),
+            patch.object(driver, "snapshot_partition"),
+            patch.object(driver, "capture_size", return_value=None),
+            self.assertRaisesRegex(TimeoutError, "never opened"),
+        ):
+            driver.Consumer(terminal, work, "layout").run("/bin/slow", 10)
+        terminal.type_text.assert_called_once()
+
+    def test_partial_marker_timeout_reports_sizes_without_contents(self):
+        terminal = Mock()
+        with (
+            tempfile.TemporaryDirectory() as work,
+            patch.object(driver.time, "monotonic", side_effect=[0, 0, 1, 2, 11]),
+            patch.object(driver.time, "sleep"),
+            patch.object(driver, "snapshot_partition"),
+            patch.object(driver, "capture_size", side_effect=[0, 76, 4]),
+            patch.object(driver, "run", return_value=SimpleNamespace(stdout="oops")),
+            self.assertRaisesRegex(TimeoutError, "output bytes=76, status bytes=4") as error,
+        ):
+            driver.Consumer(terminal, work, "layout").run("/bin/slow", 10)
+        self.assertNotIn("oops", str(error.exception))
+        self.assertEqual(terminal.type_text.call_count, 2)
+
     def test_invalid_consumer_arguments(self):
         for option, value in (("--ls", "/bin/ls;exit"), ("--inbox", "/tmp/../bin"),
                               ("--payload-path", "/bin/app|cat"), ("--package-id", "app;exit")):

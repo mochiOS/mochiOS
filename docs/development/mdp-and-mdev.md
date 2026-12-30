@@ -175,12 +175,14 @@ To work on one project, without rebuilding the whole workspace:
 ```sh
 mdp workspace lock
 mdp workspace build --select app-terminal -j 4
-mmake build
 ```
 
 This builds that producer and its dependencies. Previously built artifacts are
-included only while their inputs still match. A partial build from a clean tree
-does not make a complete OS; root assembly reports missing required producers.
+included only while their inputs still match. When a required producer is
+missing or stale, the selection writes `mdp.selected.lock` and leaves
+`mdp.assembly.lock` untouched. This preserves the last complete inventory,
+not the underlying binaries. Run `mmake image` to refresh all producers and
+the system image before booting a changed OS.
 
 Each repository owns `mdp.toml` and `mdp.recipe.json`. SDK variants in devkit and
 the separate standard-library example have explicit alternate manifests. The
@@ -297,6 +299,10 @@ mmake build
 mdp workspace build --select mboot -j 4
 mmake mboot-image
 ```
+
+If the mboot selection reports a partial composition, rebuild the full
+workspace first and repeat the selection. Hardware image creation uses
+`mdp.assembly.lock` and requires a complete inventory.
 
 The optional `boot-hardware` producer owns compilation of the System Domain.
 mBoot verifies and consumes its MDP as a prerequisite; it compiles its own

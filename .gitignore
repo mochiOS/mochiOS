@@ -14,3 +14,4 @@ scripts/config/config.mk
 __pycache__/
 *.py[cod]
 /.mdp/
+/mdp.selected.lock

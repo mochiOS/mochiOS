@@ -119,7 +119,7 @@
         "version_sha256": "5effe384a5692ca74f761b14ede1d1d8a33a68167cb3b844ff3d776fe55b48cd"
       },
       "path": "binaries/msh/out/mdp/msh.tar.mdp",
-      "sha256": "f29ec90630a387534afc986c93e78ee2b4dd93a029ddcf4e238523605d191a16"
+      "sha256": "065d72726f8ec09c990348b58867fcc09892b353c118f38be559cc72a4edf7ab"
     },
     {
       "package": {
@@ -350,7 +350,7 @@
         "version_sha256": "5effe384a5692ca74f761b14ede1d1d8a33a68167cb3b844ff3d776fe55b48cd"
       },
       "path": "applications/terminal/out/mdp/app-terminal.tar.mdp",
-      "sha256": "bd5d3a1b495c57573c64b8bff5d97598673806e5c9fdca6808778a4768be1492"
+      "sha256": "d35859b8add218d93a7756a7e24abedde7c5ef6adb354dcbbe666c0a674551d9"
     },
     {
       "package": {

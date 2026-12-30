@@ -14,6 +14,7 @@ procedure and the state machine instead.
 """
 
 import argparse
+import copy
 import atexit
 from datetime import datetime, timezone
 import hashlib
@@ -685,6 +686,8 @@ def base_context(options):
         },
         "procedure": {
             "build_command": options.build_command,
+            "update_command": options.update_command,
+            "update_marker": options.update_marker,
             "binary_path": options.binary_path,
             "sync_command": options.sync_command,
             "not_found_marker": options.not_found_marker,
@@ -719,6 +722,7 @@ def execute_stage(run, stage_id, action, extra_checks=()):
         previous_sha256=run.previous_sha256,
         payload_sha256=run.payload_sha256,
         not_found_marker=run.not_found_marker,
+        update_marker=run.update_marker,
     )[stage_id]) + list(extra_checks)
     run.begin(stage_id, checks)
     print(f"[stage] {stage_id}: {STAGE_DESCRIPTIONS[stage_id]}", file=sys.stderr, flush=True)
@@ -739,6 +743,7 @@ def execute_stage(run, stage_id, action, extra_checks=()):
 def attach_run_values(run, options, launch_marker):
     run.versions = {"v1": options.version_v1, "v2": options.version_v2}
     run.launch_marker = launch_marker
+    run.update_marker = options.update_marker
     run.previous_sha256 = None
     run.payload_sha256 = None
     run.not_found_marker = options.not_found_marker
@@ -773,6 +778,7 @@ def dry_run(options):
         previous_sha256="0" * 64,
         payload_sha256="1" * 64,
         not_found_marker=options.not_found_marker,
+        update_marker=options.update_marker,
     )
     if tuple(plan) != STAGES:
         raise ValueError("plan does not cover the documented stages exactly")
@@ -919,11 +925,17 @@ def real_run(options):
         print("[guest] booting guest A", file=sys.stderr, flush=True)
         (directory / "guest-a").mkdir()
         context["builder_image"] = {"path": str(builder), "sha256": sha256_file(builder)}
-        if options.sdk_package:
+        if options.update_command or options.sdk_package:
             private = work / "builder.img"
-            subprocess.run(["cp", "--sparse=always", builder, private], check=True)
-            stage_package(private, options.sdk_package)
+            if options.update_command:
+                sources = {"/tmp/hello-update.c": ROOT / "tests/hello-update.c"}
+                prepare_guest_disk(builder, private, sources)
+                context["update_source"] = verify_inbox(private, sources)
+            else:
+                subprocess.run(["cp", "--sparse=always", builder, private], check=True)
             builder = private
+        if options.sdk_package:
+            stage_package(builder, options.sdk_package)
             context["sdk_sha256"] = sha256_file(options.sdk_package)
         vm_a = VM(ROOT, directory / "guest-a", builder, options.timeout)
         console_a = terminal_console(vm_a, "A", options.interactive_setup)
@@ -985,7 +997,14 @@ def real_run(options):
         # Only one VM runs at a time: A is stopped and collected below before
         # B starts.  The build-v2 stage later re-verifies the artifacts.
         print("[guest] building hello for v2 in guest A", file=sys.stderr, flush=True)
-        build_v2_output, program_v2, sync_v2 = build_in_terminal(console_a, work, options, builder)
+        update = copy.copy(options)
+        reference = binary_v1
+        if options.update_command:
+            update.build_command = options.update_command
+            update.launch_marker = options.update_marker
+            _, first, _ = build_in_terminal(console_a, work, update, builder)
+            reference, _, _ = extract_guest_binary(vm_a, work, first.command, builder, "v2-first")
+        build_v2_output, program_v2, sync_v2 = build_in_terminal(console_a, work, update, builder)
         binary_v2, binary_v2_digest, binary_v2_summary = extract_guest_binary(
             vm_a, work, program_v2.command, builder, "v2"
         )
@@ -1012,7 +1031,8 @@ def real_run(options):
             "sync.exit": sync_v2.exit_code,
             "binary.sha256": binary_v2_digest,
             "binary.elf": binary_v2_summary,
-            "binary.reproducible": binary_v2_digest == sha256_file(binary_v1),
+            "binary.reproducible": binary_v2_digest == sha256_file(reference),
+            "binary.changed": binary_v2_digest != sha256_file(binary_v1),
         }
         run.payload_sha256 = binary_v2_digest
         context["preparation"] = prepared
@@ -1023,7 +1043,7 @@ def real_run(options):
         )
         close_guest(vm_a, context, "A")
         vm_a = None
-        if options.sdk_package:
+        if options.update_command or options.sdk_package:
             builder.unlink()
         for path in temporary_paths:
             if path.parent.name == "guest-a":
@@ -1098,6 +1118,8 @@ def real_run(options):
             run.observe("repacked.sha256", repacked["sha256"])
             run.observe("payload.sha256", file_digests[0] if len(file_digests) == 1 else None)
             run.observe("binary.reproducible", prepared["build_v2"]["binary.reproducible"])
+            if options.update_marker:
+                run.observe("binary.changed", prepared["build_v2"]["binary.changed"])
             v2_guest = f"{options.inbox}/{Path(v2['asset']).name}"
             run.observe("injected.sha256", context["injected"][v2_guest])
             run.measure("guest.build.exit", prepared["build_v2"]["build.exit"])
@@ -1123,6 +1145,8 @@ def real_run(options):
             launched = console_b.run(options.payload_path, options.command_timeout)
             run.observe("launch.exit", launched.exit_code)
             run.observe("launch.output", launched.text)
+            if options.update_marker:
+                run.observe("updated.output", launched.text)
             run.measure("update.seconds", round(output.seconds, 3))
 
         execute_stage(run, "update-v2", update_v2)
@@ -1140,6 +1164,8 @@ def real_run(options):
             launched = console_b.run(options.payload_path, options.command_timeout)
             run.observe("launch.exit", launched.exit_code)
             run.observe("launch.output", launched.text)
+            if options.update_marker:
+                run.observe("updated.output", launched.text)
             run.measure("rejected.output", output.tail())
 
         execute_stage(run, "reject-tampered", reject_tampered)
@@ -1251,7 +1277,10 @@ def parse_options(argv):
         parser.error("--launch-marker must not be empty")
     if not re.fullmatch(r"/[A-Za-z0-9_./-]+", options.binary_path) or ".." in options.binary_path.split("/"):
         parser.error("invalid guest binary path")
+    options.update_command = options.update_marker = None
     if options.build_command is None:
+        options.update_command = f"/libraries/mochios-sdk/bin/clang -O2 -o {options.binary_path} /tmp/hello-update.c"
+        options.update_marker = "updated hello from mochiOS"
         options.build_command = (f"/libraries/mochios-sdk/bin/clang -O2 -o {options.binary_path} "
                                  "/libraries/mochios-sdk/samples/hello/hello.c")
     if options.sync_command is None:

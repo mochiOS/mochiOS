@@ -463,6 +463,7 @@ def default_plan(
     previous_sha256=None,
     payload_sha256=None,
     not_found_marker="No such file or directory",
+    update_marker=None,
 ):
     """The success conditions shared by the real run and ``--dry-run``."""
     plan = {
@@ -526,6 +527,10 @@ def default_plan(
             Check("payload.absent.output", "contains", not_found_marker),
         ],
     }
+    if update_marker:
+        plan["build-v2"].append(Check("binary.changed", "equals", True))
+        for stage in ("update-v2", "reject-tampered"):
+            plan[stage].append(Check("updated.output", "contains", update_marker))
     if previous_sha256 is not None:
         plan["build-v2"].append(
             Check("mpkg.sha256", "not-equals", previous_sha256)

@@ -13,6 +13,23 @@ spec.loader.exec_module(driver)
 
 
 class BuilderTests(unittest.TestCase):
+    def test_default_update_requires_new_code_and_observable_change(self):
+        options = driver.parse_options([])
+        self.assertIn("/tmp/hello-update.c", options.update_command)
+        plan = driver.default_plan(update_marker=options.update_marker)
+        checks = {check.name: check for check in plan["build-v2"]}
+        for name in ("binary.changed", "binary.reproducible"):
+            self.assertFalse(checks[name].evaluate(False)[0])
+        for stage in ("update-v2", "reject-tampered"):
+            check = next(c for c in plan[stage] if c.name == "updated.output")
+            self.assertFalse(check.evaluate("hello from mochiOS")[0])
+            self.assertTrue(check.evaluate("updated hello from mochiOS")[0])
+
+    def test_custom_build_is_not_replaced_by_sample(self):
+        options = driver.parse_options(["--build-command", "/bin/cc -o /tmp/hello app.c"])
+        self.assertIsNone(options.update_command)
+        self.assertIsNone(options.update_marker)
+
     def test_repack_checks_do_not_shadow_package_digest(self):
         digest = "b" * 64
         plan = driver.default_plan(previous_sha256="a" * 64, payload_sha256="c" * 64)

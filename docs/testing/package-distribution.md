@@ -89,11 +89,13 @@ SDK 導入時もゲスト内で本人確認し、msh に戻ったらホスト端
 6. ホストで `mpack project` → `msign package sign` → `msign package verify` を実行し、
    続けて `scripts/distribution/mochipkg.py release` で `.sha256` と `release.json` を
    生成する（MPKGの作成経路と配布物の生成器をE2Eでも共通化する）。
-7. 同じゲストAセッションで hello を再度ビルド・`sync`・ELF検証して取り出し、v2.0.0と
+7. 同じゲストAで更新用の [hello-update.c](../../tests/hello-update.c) を別の出力先に2回ビルドする。
+   ソースは起動前に私有ディスクへ配置し、読み戻して SHA-256 を照合する。各回で起動・同期・ELF 検証を行う。
+   更新版は `updated hello from mochiOS` と出力し、旧版と ELF が異なることを要求する。v2.0.0と
    改変候補v2.0.1（正規に署名した後にpayloadを1 byte改変）をホストで作成する。
 8. ゲストAを停止・回収してからゲストBを起動する（**VMは同時に1つだけ**）。
    `build-v2` 段階は、取り出したv2 ELFからホスト側で再パッケージし、ゲストBへ注入した
-   MPKGとSHA-256が一致すること、および2回のゲストビルドが一致することを確認する。
+   MPKGとSHA-256が一致すること、および更新版の2回のビルドが一致することを確認する。
 
 ### ファイル受け渡し
 
@@ -161,11 +163,16 @@ QMP/VNCソケット、両ゲストのraw複製を削除します。SIGTERMは例
 `build-v2` のゲストビルドと`sync`は、VMを同時に動かさないためゲストAの1セッションで
 `package-v1`直後に実行し、その結果を段階の実測値として記録します。段階自体は、
 取り出したv2 ELFからホストで再パッケージしてゲストBへ注入したMPKGとSHA-256を比較し、
-manifestのpayload digestとELFのSHA-256も結び付けます。2回のゲストビルドのELFが一致する
+manifestのpayload digestとELFのSHA-256も結び付けます。更新版の2回のゲストビルドのELFが一致する
 ことは`binary.reproducible`のチェックとして評価し、measurementだけでは済ませません。
 
 `manifest.version` と `mpkg.sha256` は設定値ではなく、生成されたMPKGのヘッダ・tar・
 `manifest.toml` をホスト側で読み直して得た値です。
+
+標準サンプルではさらに `build-v2` で `binary.changed=true` を要求します。
+`update-v2` と `reject-tampered` では起動したプログラムから更新版固有の文字列を確認します。
+`--build-command` を指定した場合は従来どおり同じコマンドの再現性を検証し、
+実行ファイルの入れ替えを確認したことにはなりません。
 
 ## 失敗時の判定
 
@@ -358,9 +365,27 @@ TLS試験用の証明書についての調査結果:
 | --- | --- |
 | `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 40件成功 |
 | `python3 scripts/tests/package-distribution-kvm.py --dry-run` | 終了値0、`status=not-run`、全8段階が`not-run`、未観測の段階が成功にならないことと段階順の到達性を確認 |
-| `python3 -m unittest discover -s tests -p test_distribution_builder.py` | 16件成功。古い実行ファイル、未生成、非ゼロ終了、不完全な記録、同期失敗、不正な一覧、既定の応答設定を含む |
+| `python3 -m unittest discover -s tests -p test_distribution_builder.py` | 18件成功。古い実行ファイル、未生成、非ゼロ終了、不完全な記録、同期失敗、不正な一覧、既定の応答設定を含む |
 | QEMU/KVMでの2ゲストE2E | **8/8 合格**（下記の対話試験） |
 | SDK 未導入の負例 | Clang の起動が終了コード127で失敗し、0/8で停止（20261230T043724Z-f2c3ecd6） |
+
+### 実行ファイルを変更した更新試験
+
+試験 ID `20261230T073217Z-e8084094`、8/8 合格。以下の初回設定試験と同じ
+KVM 条件で、保護入力による本人確認を含めて 1219 秒。開始時の親は
+`fe0dd474` で、この試験の変更を含む作業ツリーを使用した。
+
+| ゲスト B の操作 | `/bin/hello` の出力 |
+| --- | --- |
+| 1.0.0 を導入 | `hello from mochiOS` |
+| 2.0.0 に更新（終了値 0） | `updated hello from mochiOS` |
+| 改変版 2.0.1 を拒否（終了値 5） | `updated hello from mochiOS` |
+| 削除 | 一覧に登録なし、ファイルなし |
+
+ゲスト A で生成した旧版 ELF の SHA-256 は
+`dc9b0a49639d70a2b61798d914247402d42fea74acc28a88f62caf0e03bdca9d`。
+更新版は2回とも `3faa7f5c8315f830e4dd46ca4484f689595f9811ec8329400c53fd5436bb2640`。
+ローカル配布の検証であり、更新中の電源断は含まない。
 
 ### 初回設定からの2ゲスト試験
 

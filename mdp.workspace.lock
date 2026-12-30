@@ -740,15 +740,15 @@
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "mmake": {
-      "content_sha256": "ed452cfed15cfb54d7a6fe7d7aa031bf4f0827d602f384054a7779cddda194ed",
+      "content_sha256": "754d19a796c3673438a59222b0cb2abc2f5e34703268dfee53080c1551ab4ce5",
       "resolution": {
         "Cargo.lock": "ec6b1c05b254a34423e663adf14ecdb25c603288fca8cfd630d7518c2312a67c"
       },
       "resolution_graph": {
         "Cargo.lock": "6c7192d141a15cc9f2cfd4f8170a9ceed495b1cbb85eb91264287ed2a71e30ad"
       },
-      "revision": "9537343d66e5cf15a6229036d0888c520d37ba04",
-      "tracked_tree": "ed452cfed15cfb54d7a6fe7d7aa031bf4f0827d602f384054a7779cddda194ed",
+      "revision": "ca39e38506b8656e2375bf651bd90f8b44fb634e",
+      "tracked_tree": "754d19a796c3673438a59222b0cb2abc2f5e34703268dfee53080c1551ab4ce5",
       "working_tree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "msh": {

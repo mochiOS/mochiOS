@@ -219,6 +219,14 @@ Keep the lock check enabled. Scope the toolchain selection to the subshell.
 Each script writes its own `target/release/SHA256SUMS`. Run these checks in a
 development checkout without pending release files. No upload is performed.
 
+### Build your first GUI package
+
+Follow the [Counter walkthrough](../../tools/devkit/samples/counter/readme.md)
+to preview an AppCore window on Linux, build an MPKG against this workspace's
+SDK, sign it and check input in a development guest. The application stays
+outside the system image. You can rebuild it without rebuilding the OS while
+the SDK inputs remain unchanged.
+
 ### Reusing the SDK
 
 After `sdk-context` completes, an independent application checkout can reuse the

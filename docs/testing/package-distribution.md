@@ -10,7 +10,7 @@
 | [`scripts/tests/package-distribution-kvm.py`](../../scripts/tests/package-distribution-kvm.py) | QEMU/QMP、ディスク抽出・注入、ゲスト操作、`--dry-run` |
 | [`scripts/testing/mock_release_server.py`](../../scripts/testing/mock_release_server.py) | GitHub Releases互換の模擬配布先（Atom、`.mpkg`、`.sha256`、`release.json`） |
 
-**2台を通した試験は未完了です。** ゲスト A には SDK を導入した開発用ディスクが必要です。
+**2台を通した試験は未完了です。** ゲスト A には SDK 導入済みディスクまたは署名済みの開発ツール MPKG が必要です。
 [SDK の導入手順](../services/posix-native-development-tools.md)を参照してください。
 ゲスト B は別の初期イメージから作ります。ゲスト A のビルド成功や
 `--dry-run` だけでは、ゲスト B への配布成功を確認できません。
@@ -26,9 +26,10 @@
   既存の [`scripts/testing/kvm.py`](../../scripts/testing/kvm.py) と同じ要件で、KVMやGLが
   使えない場合にTCGや描画無効へ自動的に切り替わることはありません。
 - `qemu-system-x86_64`、`qemu-img`、`sfdisk`、`debugfs`、`dd`、`cp`。
-- 十分な空き容量。ベースイメージの疎な複製（ゲストB用）と、同時に1つのqcow2 overlay
-  （VMは順に起動する）を置けること。`cp --reflink=auto` が効くファイルシステムでは
-  小さくなります。
+- 対話できるホスト端末と、ゲストの画面とキーボードを操作できる環境。
+  ヘッドレスでは各ゲストの `vnc.sock` を使用します。
+- 一度に起動する VM は1台です。試験先に、ベースディスクの疎な複製、qcow2 オーバーレイ、
+  Data パーティションの抽出と検証、証跡のための容量を確保します。
 
 ### ゲストイメージ
 
@@ -41,12 +42,15 @@ System イメージには `/system/developer` を含めません。
 | --- | --- |
 | `/libraries/mochios-sdk/samples/hello/` | ビルドするサンプル（`hello.c`、`build.sh`） |
 | `/libraries/mochios-sdk/bin/clang`、`ld`、`msign` | ゲスト内の開発ツール |
-| （パッケージ外） | 開発用Developer Certificate、秘密鍵、Root公開鍵はharnessが注入する（試験専用） |
 
-ゲスト A のディスクは停止済みの raw イメージを `--builder-image` で指定します。
-通常起動でデスクトップと Terminal が使える状態にしておきます。初回設定やログイン、
-SDK のインストールはこのドライバでは行いません。省略時は `--image` が両方のベースです。
-ゲスト A の変更は一時オーバーレイに限定され、ゲスト B には引き継ぎません。
+SDK 導入済みなら停止済み raw ディスクを `--builder-image` で指定します。省略時は
+`--image` が両方のベースです。`--sdk-package` を指定すると、ゲスト A 専用の複製に
+MPKG を置き、起動後に `sudo /system/bin/mpk install /tmp/install.mpkg` を実行します。
+署名鍵はホストでのみ使用します。ゲスト A の変更はゲスト B に引き継ぎません。
+
+初回設定やログインが必要なら `--interactive-setup` を指定します。ゲストごとにデスクトップが
+表示されてからホスト端末で `ready` と入力してください。Terminal は試験側が開きます。
+SDK 導入時もゲスト内で本人確認し、msh に戻ったらホスト端末で `ready` と入力します。
 
 `pkg` は同じイメージへ `/system/bin/pkg` として配置されます。`mpack` は現時点で
 ホストツールだけです（ゲスト向け成果物はない）。そのためMPKGの作成・署名はホスト側で
@@ -58,7 +62,7 @@ SDK のインストールはこのドライバでは行いません。省略時�
 
 - `tools/devkit/fixtures/development/developer.cert.b64`（base64。ホストで復号）
 - `tools/devkit/fixtures/development/developer.key`
-- `tools/devkit/fixtures/development/root.pub`（ローカル検証用）
+- `tools/devkit/fixtures/development/issuer.pub`（ローカル検証用）
 
 製品のRootや署名鍵は使いません。ゲストBの`package.service` / `signature.service` は
 開発イメージに組み込まれた開発用Trust Snapshotで検証します。
@@ -99,7 +103,7 @@ SDK のインストールはこのドライバでは行いません。省略時�
   抽出前にゲストで `sync` を実行し、取り出したELFを検証する。
 - ホスト → ゲストB: ゲストBの起動**前**にベースイメージを疎なraw複製し、Dataパーティションを
   一度取り出して`debugfs -w`で `/tmp/pkgtest/` へ書き込み、rawディスクへ書き戻す。
-  その後、そのrawディスクをbacking fileとしてゲストBのoverlayを作る。
+  書き戻した Data から3件とも読み出し、元のファイルと SHA-256 が一致した場合だけ、そのrawディスクをbacking fileとしてゲストBのoverlayを作る。
 
 ゲストBのディスクは起動中に変更しないため、この方法が最も単純です。`/tmp` はData上に
 ありますが、イメージが起動時に`/tmp`を消去する実装の場合は `--inbox /home/<user>/pkgtest`
@@ -132,8 +136,8 @@ Capability要求は不要だからです。Capability解決そのものは別の
 ### 使用後の回収
 
 成功・失敗・中断のいずれでも`finally`でQEMUを終了し、overlay、firmware変数コピー、
-QMP/VNCソケット、ゲストBのraw複製を削除します。SIGTERMは例外へ変換して`finally`を通し、
-さらに`atexit`の非常用回収を登録します。ログと画面だけを証跡として残します。VMや一時
+QMP/VNCソケット、両ゲストのraw複製を削除します。SIGTERMは例外へ変換して`finally`を通し、
+さらに`atexit`の非常用回収を登録します。報告書、配布物、ログと画面を証跡として残します。VMや一時
 ディスクを残すオプションはありません。
 
 ## 各段階の成功条件
@@ -276,6 +280,15 @@ python3 scripts/tests/package-distribution-kvm.py --dry-run \
 python3 scripts/tests/package-distribution-kvm.py \
   --image out/images/system/disk.img \
   --builder-image "${BUILDER_IMAGE:?SDK 導入済みディスクのパスを指定}"
+```
+
+初回設定から始める場合は、開発ツールの導入手順に従って Data 領域を確保します。
+既定の 128 MiB には SDK が入りません。以下は署名済みの開発用 MPKG を使う例です。
+
+```sh
+python3 scripts/tests/package-distribution-kvm.py \
+  --interactive-setup --timeout 2700 --install-timeout 1200 \
+  --sdk-package out/images/system/development-tools/org.mochios.development-tools-1.0.0-x86_64.mpkg
 ```
 
 主なオプション:

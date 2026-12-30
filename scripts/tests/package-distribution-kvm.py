@@ -9,7 +9,7 @@ machine in ``scripts/testing/package_distribution.py``.
 
 Real runs need Linux, KVM, OVMF Secure Boot firmware, a virgl-capable DRM
 device, ``qemu-img``, ``sfdisk``, ``debugfs`` and a guest A image with
-the native SDK installed.  ``--dry-run`` starts no VM and validates the
+the native SDK installed or a signed SDK package.  ``--dry-run`` starts no VM and validates the
 procedure and the state machine instead.
 """
 
@@ -32,6 +32,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from testing.inbox import prepare_guest_disk, stage_package  # noqa: E402
 from testing.package_distribution import (  # noqa: E402
     Check,
     DistributionRun,
@@ -169,20 +170,6 @@ def export_partition(image, image_format, partition_type, output, layout=None):
         raise RuntimeError(f"partition export is incomplete: {output}")
 
 
-def import_partition(image, partition_type, source):
-    """Write a raw partition image back into a raw disk image."""
-    start, size = partition_range(image, partition_type)
-    if source.stat().st_size != size:
-        raise ValueError("partition image size does not match the disk")
-    run(
-        [
-            "dd", f"if={source}", f"of={image}", "bs=1M",
-            "oflag=seek_bytes", f"seek={start}", "conv=notrunc", "status=none",
-        ],
-        check=True,
-    )
-
-
 def debugfs(partition, commands, write=False):
     payload = "\n".join(commands) + "\n"
     return run(
@@ -200,26 +187,6 @@ def debugfs_export(partition, guest_path, host_path):
             f"debugfs could not dump {guest_path}: {result.stdout}{result.stderr}"
         )
     return host_path
-
-
-def debugfs_import(partition, files):
-    """Write ``{guest_path: host_path}`` into an unmounted ext image."""
-    directories = sorted(
-        {str(Path(guest).parent) for guest in files}, key=len
-    )
-    commands = []
-    for directory in directories:
-        parts = Path(directory).parts
-        for index in range(2, len(parts) + 1):
-            commands.append("mkdir " + str(Path(*parts[:index])))
-    for guest, host in sorted(files.items()):
-        commands.append(f"write {host} {guest}")
-        commands.append(f"set_inode_field {guest} mode 0100644")
-    result = debugfs(partition, commands, write=True)
-    output = result.stdout + result.stderr
-    for problem in ("File not found", "Could not allocate", "No space left"):
-        if problem in output:
-            raise RuntimeError(f"debugfs import failed: {problem}\n{output}")
 
 
 # --------------------------------------------------------------------------
@@ -315,22 +282,15 @@ class Consumer:
         vm = terminal.vm
         if authenticate:
             if not sys.stdin.isatty():
-                raise RuntimeError("guest B requires an operator terminal for protected prompts")
-            print(f"Guest B: {command}", file=sys.stderr, flush=True)
+                raise RuntimeError("distribution test requires an operator terminal for protected prompts")
+            print(f"Guest {terminal.label}: {command}", file=sys.stderr, flush=True)
         terminal.type_text(f"{command} |& /system/bin/cat >{prefix}.out")
         terminal.tap("ret")
         if authenticate:
             # Never queue input while a protected prompt may be in the foreground.
             print("Complete the guest prompts. Type ready here only after msh returns.",
                   file=sys.stderr, flush=True)
-            while time.monotonic() < deadline:
-                vm.check()
-                if select.select([sys.stdin], [], [], .25)[0]:
-                    if sys.stdin.readline().strip() != "ready":
-                        raise RuntimeError("operator did not confirm return to msh")
-                    break
-            else:
-                raise TimeoutError("guest B: waiting for operator")
+            wait_for_operator(vm, deadline)
         terminal.type_text(f"echo {token}-${{PIPESTATUS[@]}}-end >{prefix}.rc")
         terminal.tap("ret")
         with tempfile.TemporaryDirectory(dir=self.work) as tmp:
@@ -348,15 +308,30 @@ class Consumer:
                 target = Path(tmp) / "output"
                 debugfs(data, [f"dump {prefix}.out {target}"])
                 if not target.is_file() or target.stat().st_size > 8 * 1024 * 1024:
-                    raise RuntimeError("guest B: missing or oversized pipeline output")
+                    raise RuntimeError("guest: missing or oversized pipeline output")
                 text = target.read_text(encoding="utf-8")
                 return CommandOutput(command, status, text, time.monotonic() - started)
-        raise TimeoutError(f"guest B: no complete pipeline result for {command}")
+        raise TimeoutError(f"guest: no complete pipeline result for {command}")
 
 
 
-def terminal_console(vm, label):
-    vm.boot()
+def wait_for_operator(vm, deadline):
+    while time.monotonic() < deadline:
+        vm.check()
+        if select.select([sys.stdin], [], [], .25)[0]:
+            if sys.stdin.readline().strip() != "ready":
+                raise RuntimeError("operator did not confirm readiness")
+            return
+    raise TimeoutError("waiting for operator")
+
+
+def terminal_console(vm, label, interactive=False):
+    def setup():
+        print(f"Guest {label}: complete setup or sign in. Type ready here at the desktop.",
+              file=sys.stderr, flush=True)
+        wait_for_operator(vm, vm.deadline)
+
+    vm.boot(on_setup=setup if interactive else None)
     vm.terminal()
     return GuestConsole(vm, label)
 
@@ -395,14 +370,18 @@ def capture_guest_files(vm, work, output_dir, guest_paths, label, layout, image_
     return captured
 
 
-def prepare_guest_disk(base_image, destination, inbox_files):
-    """Clone the base image sparsely and inject files into its Data partition."""
-    run(["cp", "--reflink=auto", "--sparse=always", str(base_image), str(destination)], check=True)
-    data = destination.with_name(destination.name + ".data")
-    export_partition(destination, "raw", DATA_PARTITION, data)
-    debugfs_import(data, inbox_files)
-    import_partition(destination, DATA_PARTITION, data)
-    data.unlink(missing_ok=True)
+def verify_inbox(disk, inbox):
+    hashes = {}
+    with tempfile.TemporaryDirectory(dir=disk.parent) as tmp:
+        data = Path(tmp) / "data.img"
+        export_partition(disk, "raw", DATA_PARTITION, data)
+        for index, (guest, source) in enumerate(inbox.items()):
+            copy = debugfs_export(data, guest, Path(tmp) / str(index))
+            digest = sha256_file(copy)
+            if digest != sha256_file(source):
+                raise RuntimeError(f"guest package read-back mismatch: {guest}")
+            hashes[guest] = digest
+    return hashes
 
 
 def close_guest(vm, context, label):
@@ -724,6 +703,13 @@ def base_context(options):
     return context
 
 
+def repack_checks(digest):
+    return (
+        Check("injected.sha256", "equals", digest),
+        Check("repacked.sha256", "equals", digest),
+    )
+
+
 def execute_stage(run, stage_id, action, extra_checks=()):
     """Run one stage; a raised error is recorded and never becomes success."""
     checks = list(default_plan(
@@ -859,7 +845,7 @@ def real_run(options):
     from testing.kvm import VM
 
     if not sys.stdin.isatty():
-        raise RuntimeError("guest B requires an operator terminal for protected prompts")
+        raise RuntimeError("distribution test requires an operator terminal for protected prompts")
 
     require_tools(["qemu-system-x86_64", "qemu-img", "sfdisk", "debugfs", "dd", "cp"])
     image = options.image
@@ -881,7 +867,7 @@ def real_run(options):
         options.unix_time = int(time.time())
     if options.unix_time <= 0:
         raise RuntimeError("--unix-time must be positive")
-    directory = options.output / run_id
+    directory = options.output.resolve() / run_id
     directory.mkdir(parents=True, exist_ok=True)
     work = directory / ".work"
     work.mkdir()
@@ -933,8 +919,21 @@ def real_run(options):
         print("[guest] booting guest A", file=sys.stderr, flush=True)
         (directory / "guest-a").mkdir()
         context["builder_image"] = {"path": str(builder), "sha256": sha256_file(builder)}
+        if options.sdk_package:
+            private = work / "builder.img"
+            subprocess.run(["cp", "--sparse=always", builder, private], check=True)
+            stage_package(private, options.sdk_package)
+            builder = private
+            context["sdk_sha256"] = sha256_file(options.sdk_package)
         vm_a = VM(ROOT, directory / "guest-a", builder, options.timeout)
-        console_a = terminal_console(vm_a, "A")
+        console_a = terminal_console(vm_a, "A", options.interactive_setup)
+        if options.sdk_package:
+            install = Consumer(console_a, work, builder).run(
+                "/system/bin/sudo /system/bin/mpk install /tmp/install.mpkg",
+                options.install_timeout, authenticate=True)
+            context["sdk_install_exit"] = install.exit_code
+            if install.exit_code:
+                raise RuntimeError("SDK installation failed: " + install.tail())
 
         def build_v1():
             output, program, sync = build_in_terminal(console_a, work, options, builder)
@@ -1024,6 +1023,8 @@ def real_run(options):
         )
         close_guest(vm_a, context, "A")
         vm_a = None
+        if options.sdk_package:
+            builder.unlink()
         for path in temporary_paths:
             if path.parent.name == "guest-a":
                 path.unlink(missing_ok=True)
@@ -1036,10 +1037,11 @@ def real_run(options):
         }
         disk_b = work / "disk-b.img"
         prepare_guest_disk(image, disk_b, inbox)
+        context["injected"] = verify_inbox(disk_b, inbox)
         print("[guest] booting guest B", file=sys.stderr, flush=True)
         (directory / "guest-b").mkdir()
         vm_b = VM(ROOT, directory / "guest-b", disk_b, options.timeout)
-        console_b = Consumer(terminal_console(vm_b, "B"), work, disk_b)
+        console_b = Consumer(terminal_console(vm_b, "B", options.interactive_setup), work, disk_b)
 
         def list_installed():
             return console_b.run("/system/bin/sudo /system/bin/pkg list --json",
@@ -1076,7 +1078,7 @@ def real_run(options):
         execute_stage(run, "launch-v1", launch_v1)
 
         def build_v2():
-            # No guest is running now.  Repack the extracted v2 ELF with the
+            # Repack the extracted v2 ELF with the
             # same host pipeline and require the result to equal the package
             # already injected into guest B; a mismatch invalidates the update
             # evidence.  The guest build itself happened in A's session.
@@ -1093,9 +1095,11 @@ def real_run(options):
             run.observe("verify.exit", repacked["verify"])
             run.observe("manifest.version", manifest["package"]["version"])
             run.observe("mpkg.sha256", repacked["sha256"])
+            run.observe("repacked.sha256", repacked["sha256"])
             run.observe("payload.sha256", file_digests[0] if len(file_digests) == 1 else None)
             run.observe("binary.reproducible", prepared["build_v2"]["binary.reproducible"])
-            run.observe("injected.sha256", repacked["sha256"])
+            v2_guest = f"{options.inbox}/{Path(v2['asset']).name}"
+            run.observe("injected.sha256", context["injected"][v2_guest])
             run.measure("guest.build.exit", prepared["build_v2"]["build.exit"])
             run.measure("guest.program.output", prepared["build_v2"]["program.output"])
             run.measure("binary.elf", prepared["build_v2"]["binary.elf"])
@@ -1104,7 +1108,7 @@ def real_run(options):
 
         execute_stage(
             run, "build-v2", build_v2,
-            extra_checks=(Check("injected.sha256", "equals", prepared["v2"]["sha256"]),),
+            extra_checks=repack_checks(prepared["v2"]["sha256"]),
         )
 
         def update_v2():
@@ -1215,6 +1219,8 @@ def parse_options(argv):
     parser.add_argument("--timeout", type=int, default=1800, help="overall VM deadline per guest")
     parser.add_argument("--command-timeout", type=int, default=600)
     parser.add_argument("--install-timeout", type=int, default=300)
+    parser.add_argument("--interactive-setup", action="store_true", help="wait for login or first-run setup on each desktop")
+    parser.add_argument("--sdk-package", type=Path, help="stage and interactively install a signed SDK in guest A")
     parser.add_argument("--builder-image", type=Path, help="offline raw image with SDK installed for guest A")
     parser.add_argument("--build-command", help="non-interactive compiler invocation for guest A")
     parser.add_argument("--binary-path", default="/tmp/hello")

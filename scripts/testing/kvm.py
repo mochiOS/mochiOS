@@ -102,7 +102,7 @@ class VM:
             time.sleep(.1)
         raise TimeoutError("timed out waiting for " + label)
 
-    def boot(self, *, autorun=False, on_autorun=None, dismiss_warning=False):
+    def boot(self, *, autorun=False, on_autorun=None, dismiss_warning=False, on_setup=None):
         self.wait(lambda: (self.directory / "qmp.sock").exists(), "QMP")
         self.qmp = Qmp(self.directory / "qmp.sock")
         self.details["kvm"] = self.qmp.command("query-kvm")
@@ -121,6 +121,8 @@ class VM:
                       "autorun Terminal and first guest record")
             self.qmp.capture(self.directory / "terminal.png")
         else:
+            if on_setup is not None:
+                on_setup()
             # Alt+Space toggles the launcher. Retrying while Binder is still
             # processing the first chord can close it as the query is typed.
             frame = self.directory / ".frame.ppm"

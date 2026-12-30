@@ -13,6 +13,18 @@ spec.loader.exec_module(driver)
 
 
 class BuilderTests(unittest.TestCase):
+    def test_repack_checks_do_not_shadow_package_digest(self):
+        digest = "b" * 64
+        plan = driver.default_plan(previous_sha256="a" * 64, payload_sha256="c" * 64)
+        checks = [*plan["build-v2"], *driver.repack_checks(digest)]
+        names = [check.name for check in checks]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertIn("mpkg.sha256", names)
+        for name in ("injected.sha256", "repacked.sha256"):
+            check = checks[names.index(name)]
+            self.assertTrue(check.evaluate(digest)[0])
+            self.assertFalse(check.evaluate("d" * 64)[0])
+
     def test_custom_output_used_by_compiler_and_sync(self):
         options = driver.parse_options(["--binary-path", "/tmp/app"])
         self.assertIn(" -o /tmp/app ", options.build_command)
@@ -85,6 +97,37 @@ class BuilderTests(unittest.TestCase):
         self.assertEqual(snapshot.call_count, 3)
         for call in stat.call_args_list:
             self.assertIn("stat /tmp/app-current", call.args[0])
+
+class GuestSetupTests(unittest.TestCase):
+    def test_setup_precedes_terminal_and_does_not_supply_credentials(self):
+        vm = Mock()
+        vm.boot.side_effect = lambda on_setup: on_setup()
+        with patch.object(driver, "wait_for_operator") as wait, patch.object(driver.sys, "stderr"):
+            wait.side_effect = lambda *args: vm.terminal.assert_not_called()
+            driver.terminal_console(vm, "A", interactive=True)
+        wait.assert_called_once_with(vm, vm.deadline)
+        vm.terminal.assert_called_once_with()
+        vm.qmp.key.assert_not_called()
+
+    def test_preconfigured_guest_does_not_pause_for_setup(self):
+        vm = Mock()
+        driver.terminal_console(vm, "B")
+        vm.boot.assert_called_once_with(on_setup=None)
+        vm.terminal.assert_called_once_with()
+
+    def test_inbox_hash_is_read_from_guest_data(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(driver, "export_partition"):
+            disk = Path(tmp) / "disk.img"
+            package = Path(tmp) / "source.mpkg"
+            package.write_bytes(b"published package")
+            files = {"/tmp/sample.mpkg": package}
+            def dump(data, guest, target):
+                target.write_bytes(b"stale package")
+                return target
+            with patch.object(driver, "debugfs_export", side_effect=dump):
+                with self.assertRaisesRegex(RuntimeError, "read-back mismatch"):
+                    driver.verify_inbox(disk, files)
+
 
 class GuestListingTests(unittest.TestCase):
     def test_default_console_does_not_answer_serial_messages(self):

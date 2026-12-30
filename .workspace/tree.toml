@@ -19863,3 +19863,11 @@ path = "cexts"
 hash = "641d1ac9fee687511f99dce6c39877017b5598dc"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Generate typed protected interfaces and provide a private Domain runtime for CEXT V1"
+
+[[entries]]
+date = "2026-12-30T12:39:43.775988331+09:00"
+snapshot = "71ef1445f83e0e6897245c1d"
+path = "user"
+hash = "fa30c878fe1d90a52db8f30835970902eb701e23"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record updated dependency ordering for the platform build"

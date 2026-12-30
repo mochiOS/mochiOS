@@ -391,19 +391,26 @@ AppStoreと`mpk install`／`mpk update`／`mpk remove`は、共通の
 承認は別のpackageや別processへ使い回せません。旧式・versionedのパスだけを渡す変更RPCは
 拒否し、UID 0や`package.install`等のCapabilityだけでは変更を許可しません。
 取消・失敗後の自動再試行は行いません。transactionには件数・容量・期限の上限があり、
-最終参照解放・送信元終了・期限切れで専用コピーを回収します。読み取り専用の一覧取得は認証不要です。
+最終参照解放・送信元終了・期限切れで専用コピーを回収します。一覧取得には `package.inspect` が必要です。
+Terminal での `sudo pkg list` は管理者の本人確認を経て実行します。
 
-新規インストールは次の順です。
+新規インストールは更新・削除と同じ保護領域を使います。記録形式は新規が
+`MPKGIN01`、更新が `MPKGUP01`、削除が `MPKGRM01` です。
 
-1. payload を配置
-2. `/var/lib/packages/<package-id>/verification.bin` を配置
-3. 検証済みの `manifest.toml` を最後に配置
+1. 配置先の重複、ファイル同士の親子関係、既存の配置先を検査します。
+   親ディレクトリは順に作成し、各段階で所有者と権限を確認します。
+2. 保護領域に `O_CREAT | O_EXCL` でファイルを作成し、同期後にノードとサイズ、
+   SHA-256 を照合します。新規作成時の書き込み権限には標準の 0022 マスクを適用します。
+3. 全件の記録と `pending` を同期してから、ハードリンクで payload、検証記録、
+   manifest、該当する場合はアプリ内の manifest を順に配置します。既存名は上書きしません。
+4. Linux バンドルの場合は linux.service に準備を依頼します。Capability の索引更新後に
+   `committed` を作成して同期します。確定リンク作成後の同期に失敗した場合は、
+   再照合と再同期を含む復旧が成功したときだけ成功を返します。
 
-manifest を activation marker とし、Capability resolver は manifest digest と
-`verification.bin` を再照合します。各ファイルは `O_CREAT | O_EXCL` で新規作成し、
-途中で失敗した場合は、その要求で作成済みのpayloadとverification recordを逆順に
-削除します。空の親directoryが残る場合はありますが、manifestが存在しないため
-有効なインストールとして扱いません。
+未確定なら配置先と保護領域のファイルの同一性を全件確認し、配置済みのリンクを逆順で
+外します。確定後は全件が記録と一致することを確認して保護領域を清掃します。
+空の親ディレクトリは残る場合があります。linux.service が別途展開する rootfs は
+この記録の対象外です。
 
 更新は既存 `verification.bin` の Package ID、Developer ID、subject key ID が新しい
 package と一致する場合だけ許可します。更新先と同じ Data 上の
@@ -426,7 +433,7 @@ Capability が索引の再読込を確認するまで記録を保持し、次の
 確定と同期が成功した後の清掃失敗はログに残し、更新自体は成功として返します。
 
 起動時は Capability が Data を索引に加える前に package.service が復旧します。
-電源断などで Data が読み取り専用なら書き込みを行いません。更新・削除の記録が残っている間は
+電源断などで Data が読み取り専用なら書き込みを行いません。導入・更新・削除の記録が残っている間は
 組み込みパッケージだけを索引に使います。標準のオフライン修復後、次の書き込み可能な
 起動で復旧します。保護された Data を自動的に書き込み可能にする処理はありません。
 

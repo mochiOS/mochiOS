@@ -41,6 +41,13 @@ sudo /system/bin/mpk remove org.mochios.hello
 
 削除対象の名前とバージョンを確認して承認します。完了すると `Removal complete.` と表示されます。
 
+## 導入状態を確認する
+
+導入・更新後に `sudo pkg list` を実行し、管理者の本人確認を行います。
+たとえば hello の初版なら `hello 1.0.0 org.mochios.hello (binary)` と表示されます。
+更新後は同じ ID のバージョンが変わったこと、削除後はその ID が一覧から消えたことを確認します。
+JSON 形式で確認する場合は `sudo pkg list --json` を使います。
+
 ## Permission denied が表示されたら
 
 - `msh: pkg` または `sudo` の直後に出た場合は、実行したコマンドを確認してください。通常の Terminal からローカルファイルを導入するときは、上記の `sudo /system/bin/mpk` を使います。

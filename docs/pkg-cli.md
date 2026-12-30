@@ -9,7 +9,22 @@
 
 実装: `binaries/coreutils/src/bin/pkg.rs`、配置: `/system/bin/pkg`（互換名前空間`/bin`からも参照可能）。
 
-## 使い方
+## Terminal で導入済みの一覧を確認する
+
+```sh
+sudo pkg list
+sudo pkg list --json
+```
+
+どちらも実行のたびに管理者の本人確認が必要です。Esc で取り消すと一覧は表示されません。
+この経路では、署名と配置先を確認した組み込みの `/system/bin/pkg` に限り、
+`package.inspect`、`ipc.client`、`fs.read.all` だけを許可します。
+`sudo` では管理者のホームが使われます。個人のリポジトリ設定を確認するコマンドではありません。
+
+通常の Terminal からは下記の構文のうち一覧だけを上記の方法で実行できます。
+ローカル MPKG の変更には [管理者として mpk を使う手順](development/local-mpkg.md)を参照してください。
+
+## CLI が解釈する構文
 
 ```text
 pkg list [--json]

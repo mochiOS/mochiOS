@@ -376,6 +376,18 @@ TLS試験用の証明書についての調査結果:
 - `/system/bin/ls` の not-found 出力文言。異なる場合は `--not-found-marker` を合わせる。
 - `scripts/distribution/mochipkg.py release` のCLI・出力が変わった場合は追従が必要。
 
+## 組み込み pkg の一覧取得
+
+2026-12-30、services の `ccb5bd2` 相当を組み込んだ標準イメージで、下記と同じ条件の新規ゲストを使った。
+
+| Terminal での操作 | 結果 |
+| --- | --- |
+| `pkg list --json`、`sudo pkg search hello`、`sudo pkg install /tmp/v1.mpkg` | 本人確認に進まず拒否（13） |
+| `sudo pkg list --json` で Esc | 拒否（13）。一覧は表示されなかった |
+| 同じコマンドで本人確認 | 導入済み一覧を JSON 形式で表示 |
+| `sudo /system/bin/pkg list` | 再度本人確認し、通常形式で表示。終了値 0 |
+| `sudo mpk install /tmp/v1.mpkg` で導入後、`sudo pkg list` | 本人確認後、一覧に `hello 1.0.0 org.mochios.hello (binary)` が追加された |
+
 ## 別ゲストでの手動確認
 
 2026-12-30、`mmake -j 2 -v image` で初回設定を有効にした

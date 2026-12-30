@@ -135,7 +135,8 @@ sudo /system/bin/mpk install /tmp/install.mpkg
 昇格後のプロセスの UID から元の操作ユーザーを特定できないため、2回目の名前欄は空欄です。
 
 通常の Terminal の `msh` には `package.*` がなく、直接の `mpk` 起動は拒否されます。
-一覧・検査も扱う `pkg` は管理者起動の許可項目にない `package.inspect` も要求します。
+導入後は `sudo pkg list` で本人確認を行い、SDK の ID とバージョンを確認できます。
+組み込みの `pkg` に対する管理者起動は一覧取得に限られます。
 
 `package.service` が署名・manifest・payload・配置先・既存 path との衝突を
 検証し、管理者の同意を得てから `/libraries/mochios-sdk` へ配置します。

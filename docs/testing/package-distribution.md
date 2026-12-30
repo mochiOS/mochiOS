@@ -10,7 +10,7 @@
 | [`scripts/tests/package-distribution-kvm.py`](../../scripts/tests/package-distribution-kvm.py) | QEMU/QMP、ディスク抽出・注入、ゲスト操作、`--dry-run` |
 | [`scripts/testing/mock_release_server.py`](../../scripts/testing/mock_release_server.py) | GitHub Releases互換の模擬配布先（Atom、`.mpkg`、`.sha256`、`release.json`） |
 
-**2台を通した試験は未完了です。** ゲスト A には SDK 導入済みディスクまたは署名済みの開発ツール MPKG が必要です。
+ゲスト A には SDK 導入済みディスクまたは署名済みの開発ツール MPKG が必要です。
 [SDK の導入手順](../services/posix-native-development-tools.md)を参照してください。
 ゲスト B は別の初期イメージから作ります。ゲスト A のビルド成功や
 `--dry-run` だけでは、ゲスト B への配布成功を確認できません。
@@ -358,8 +358,26 @@ TLS試験用の証明書についての調査結果:
 | --- | --- |
 | `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 40件成功 |
 | `python3 scripts/tests/package-distribution-kvm.py --dry-run` | 終了値0、`status=not-run`、全8段階が`not-run`、未観測の段階が成功にならないことと段階順の到達性を確認 |
-| `python3 -m unittest discover -s tests -p test_distribution_builder.py` | 9件成功。古い実行ファイル、未生成、非ゼロ終了、不完全な記録、同期失敗、不正な一覧、既定の応答設定を含む |
-| QEMU/KVMでの2ゲストE2E | **未完了**。SDK 未導入の負例では Clang の起動が終了コード127で失敗し、0/8で停止（20261230T043724Z-f2c3ecd6） |
+| `python3 -m unittest discover -s tests -p test_distribution_builder.py` | 16件成功。古い実行ファイル、未生成、非ゼロ終了、不完全な記録、同期失敗、不正な一覧、既定の応答設定を含む |
+| QEMU/KVMでの2ゲストE2E | **8/8 合格**（下記の対話試験） |
+| SDK 未導入の負例 | Clang の起動が終了コード127で失敗し、0/8で停止（20261230T043724Z-f2c3ecd6） |
+
+### 初回設定からの2ゲスト試験
+
+試験 ID `20261230T070615Z-f06096a2`。標準の `mmake image` で初回設定を有効にし、
+ディスク 2432 MiB、Data 1024 MiB を使用した。QEMU 8.2.2 / KVM で各ゲストを
+1 GiB、2 CPU で順に起動した。初回設定と Terminal の保護入力は対話操作。
+本人確認と操作待ちを含む所要時間は 1234 秒。各導入操作の制限は 600 秒とした。
+
+- A で署名済みの開発ツールを導入（終了値 0）。同じサンプルを2回ビルドし、
+  実行結果と ELF の一致を確認。ホストで版を変えて梱包・署名した。
+- B で 1.0.0 を導入・起動し、2.0.0 へ更新して再度起動した。
+  ペイロードを変更した 2.0.1 は署名済みマニフェストとの不一致で拒否（終了値 5）。
+  2.0.0 が一覧に残り、起動も成功した。
+- 削除後は一覧から消え、`ls /bin/hello` は `NotFound`（2）を返した。
+
+試験開始時の親は `e8effe27` で、services `d8aa476` と試験コードの作業中の変更を含む。
+ローカル配布の試験であり、公開サービス経由の配信や異なる ELF 間の移行は対象外。
 
 ### SDK 導入済みゲストでの部分試験
 
@@ -379,11 +397,11 @@ TLS試験用の証明書についての調査結果:
 | MPKG 1.0.0 | `4a772a0a9069c70af3becef007e7bf781ac860bd9327803f3e9b61fd3ef356ab` |
 | MPKG 2.0.0 | `2649f09ed9c2ea9e4306476e0757b55a065db26d38cd194dbe768de9a393fb58` |
 
-## 統合時の未確定点
+## 統合時の注意点
 
 - `package.service` / `signature.service` のログファイル名。
-- ゲストの `/tmp` が起動時に消去されるか。消去されるなら `--inbox` を変更する。
-- `/system/bin/ls` の not-found 出力文言。異なる場合は `--not-found-marker` を合わせる。
+- 今回のイメージでは起動後も `/tmp/pkgtest` の3件を読み出せた。
+- `/system/bin/ls` は `No such file or directory` を出力した。異なる場合は `--not-found-marker` を合わせる。
 - `scripts/distribution/mochipkg.py release` のCLI・出力が変わった場合は追従が必要。
 
 ## 組み込み pkg の一覧取得
@@ -458,7 +476,7 @@ TLS試験用の証明書についての調査結果:
 | `/bin/hello` と `sudo pkg list` | 起動して終了値 0。一覧は `hello 2.0.0 org.mochios.hello (binary)` |
 | `sudo mpk remove org.mochios.hello` | 初回は承認画面の前に WouldBlock（原因未特定）。再実行で 2.0.0 の削除を承認し終了値 0。`ls /bin/hello` は NotFound（2） |
 
-以下の PermissionDenied（13）は修正前の記録。再試験は対話操作であり、2ゲストの自動試験は未完了。
+以下の PermissionDenied（13）は修正前の記録。この節は単独の対話試験の記録。2ゲスト試験の結果は「実測結果」を参照。
 
 ## 別ゲストでの手動確認
 

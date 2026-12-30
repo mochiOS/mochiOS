@@ -128,6 +128,13 @@ PID / FD / terminal IDの自己申告で関係を作れません。TTYに属す�
 該当時は共通promptを返します。masterと表示Instanceが一致する質問だけを取得でき、登録数は最大16です。
 最終判断でもforeground関係を再確認します。表示側がない状態はNotReadyです。
 
+たとえば `sudo mpk remove` では、コマンドの実行とパッケージの削除を別々に確認します。
+最初の判断が終わると、broker は Terminal の次の poll を待たずに、元の表示先と PTY master の
+組を待機状態に戻します。表示中の組も上限16件に含め、復帰用の容量を確保します。
+次の要求では foreground を照合し直し、別の確認画面を表示して新しい入力を求めます。
+前の画面の認証情報、入力記録、表示の確認結果は引き継ぎません。
+明示的な解放や取消しで終了した表示先は自動で待機状態に戻しません。
+
 ViewKitは既存windowでも、質問を含むframeの保護bindingをcommit前に登録します。compositorは認証済みの
 Window登録に結び付く間だけ、対象surfaceをshell panelより上・secure overlayより下へ配置します。
 CPU / GPUの合成、backdrop、入力判定、保護表示の重なり検査が同じ順序を使います。取消し、focus / owner /

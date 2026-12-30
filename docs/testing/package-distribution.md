@@ -388,6 +388,24 @@ TLS試験用の証明書についての調査結果:
 | `sudo /system/bin/pkg list` | 再度本人確認し、通常形式で表示。終了値 0 |
 | `sudo mpk install /tmp/v1.mpkg` で導入後、`sudo pkg list` | 本人確認後、一覧に `hello 1.0.0 org.mochios.hello (binary)` が追加された |
 
+## Terminal で連続して本人確認する場合
+
+2026-12-30、services `9d6a8fa` の [表示先の維持](../services/posix-execution-consent.md) を
+下記と同条件の新規ゲスト（KVM、1 GiB、2 CPU）で確認した。
+
+1. `sudo mpk install /tmp/v1.mpkg` で 1.0.0 を導入し、起動した。
+2. `sudo mpk remove org.mochios.hello` のコマンド実行を認証し、続く削除確認で Esc を押した。
+   終了値は 1 で、`/bin/hello` は起動できた。
+3. 2.0.0 への更新は終了値 0。署名後に変更した 2.0.1 は内容不一致で終了値 5。
+   再度起動でき、`sudo pkg list` に 2.0.0 と表示された。
+4. 削除をもう一度実行した。コマンドの本人確認に続いて 2.0.0 の削除確認が表示され、
+   承認後に再試行なしで終了値 0。`ls /bin/hello` は NotFound（2）。
+
+ホスト試験 `security-and-ipc` では、次の poll より前に確認を要求すると表示先が消える問題を
+修正前に再現した。修正後は別の確認要求として同じ端末に届き、前回の応答や
+表示前の入力を受け付けない。前回のゲストでの WouldBlock は発生箇所の記録がなく、
+同じ原因だったかは確定していない。
+
 ## ペイロード不一致の再試験
 
 2026-12-30、user `f34d96f`、services `54df5e8`、coreutils `f4d2363` で下記と同条件の

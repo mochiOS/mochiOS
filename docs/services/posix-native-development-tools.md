@@ -62,11 +62,20 @@ ustar の mtime / uid / gid を固定し、payload を path 順に並べるた�
 
 配布用の実行ファイルを軽量化した標準ビルドの例でも MPKG 単体が約154 MiB あり、既定のデータ領域
 128 MiB には入りません。原本・検証用の一時領域・展開先の容量を確保してください。
-初回設定で作成した管理者として Terminal を開き、署名済みのファイルを指定します。
-以下は試験用の Data に原本を配置した場合の例です。
+初回設定から管理者を作成する開発用 VM では、`.config` の
+`DEVELOPMENT_DEFAULT_ACCOUNT=n`、`IMAGE_DISK_SIZE_MB=2432`、
+`IMAGE_DATA_SIZE_MB=1024` を使って `mmake image` を実行します。
+署名済みの MPKG ができたら、ワークスペースのルートから
+[起動時の転送](../development/mdp-and-mdev.md#transfer-a-package-at-boot)を使います。
 
 ```sh
-sudo /system/bin/mpk install /tmp/sdk.mpkg
+MDEV_NAME=sdk MDEV_PACKAGE=out/images/system/development-tools/org.mochios.development-tools-1.0.0-x86_64.mpkg mmake run-existing
+```
+
+初回設定を完了し、ゲストの Terminal で次を実行します。
+
+```sh
+sudo /system/bin/mpk install /tmp/install.mpkg
 ```
 
 1. コマンドの実行確認では、表示されたアカウント名を確認し、管理者のパスワードを入力します。
@@ -142,7 +151,7 @@ manifest のない従来 SDK は `libgcc` です。
 | 実行ファイル | requires |
 | --- | --- |
 | `clang` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client`, `process.spawn`, `system.random.read` |
-| `ld.lld` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client` |
+| `ld.lld` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client`, `system.random.read` |
 | `ld` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client`, `process.spawn`, `system.random.read` |
 | `msign` | `fs.read.all`, `fs.write.tmp`, `fs.write.user`, `ipc.client`, `system.random.read` |
 
@@ -150,7 +159,7 @@ manifest のない従来 SDK は `libgcc` です。
   `/tmp` とユーザー領域へ出力するために使います。
 - `process.spawn` は子ツールを起動する clang と ld だけに与えます。
 - `system.random.read` は clang と ld が子プロセスの起動時に乱数を用意するために必要です。
-  clang と msign は一時名の生成や署名鍵の操作にも乱数を使います。
+  clang と ld.lld は一時ファイル名の生成に、msign は署名鍵の操作に乱数を使います。
 - `ipc.server` は与えません。4 ツールはいずれも endpoint を提供しません。
 
 この分割は、以前 msh から検証した 7 権限の和集合を役割ごとに分けたものであり、

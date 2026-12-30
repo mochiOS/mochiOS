@@ -123,7 +123,10 @@ class DevelopmentToolsPackageStaging(unittest.TestCase):
             if "process.spawn" in payload["requires"]:
                 self.assertIn("system.random.read", payload["requires"], name)
             if name == "ld.lld":
-                self.assertNotIn("system.random.read", payload["requires"])
+                self.assertCountEqual(payload["requires"], [
+                    "fs.read.all", "fs.write.tmp", "fs.write.user",
+                    "ipc.client", "system.random.read",
+                ])
             self.assertEqual(payload["kind"], "application")
             self.assertEqual(payload["mode"], "0755")
 

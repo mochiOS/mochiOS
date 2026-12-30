@@ -10,13 +10,11 @@
 | [`scripts/tests/package-distribution-kvm.py`](../../scripts/tests/package-distribution-kvm.py) | QEMU/QMP、ディスク抽出・注入、ゲスト操作、`--dry-run` |
 | [`scripts/testing/mock_release_server.py`](../../scripts/testing/mock_release_server.py) | GitHub Releases互換の模擬配布先（Atom、`.mpkg`、`.sha256`、`release.json`） |
 
-**2台を通した試験は未検証です。** 標準イメージに SDK と Bash はありません。
-このドライバはゲスト A で SDK を導入せず、既定で Bash 用の `build.sh` を起動します。
-標準の Terminal で動作確認したい場合は、先に
-[SDK の導入と C の実行](../services/posix-native-development-tools.md)を参照してください。
-手動でのビルド成功や `--dry-run` だけでは、ゲスト B への配布成功を確認できません。
-導入済みパッケージの更新などを1台で試す経路は
-[os-test autorun](package-distribution-autorun.md)に記載しています。
+**2台を通した試験は未完了です。** ゲスト A には SDK を導入した開発用ディスクが必要です。
+[SDK の導入手順](../services/posix-native-development-tools.md)を参照してください。
+ゲスト B は別の初期イメージから作ります。ゲスト A のビルド成功や
+`--dry-run` だけでは、ゲスト B への配布成功を確認できません。
+1台で配布操作を試す経路は [os-test autorun](package-distribution-autorun.md) に記載しています。
 
 ## 前提
 
@@ -45,9 +43,10 @@ System イメージには `/system/developer` を含めません。
 | `/libraries/mochios-sdk/bin/clang`、`ld`、`msign` | ゲスト内の開発ツール |
 | （パッケージ外） | 開発用Developer Certificate、秘密鍵、Root公開鍵はharnessが注入する（試験専用） |
 
-`build.sh` は `/libraries/mochios-sdk/bin` を`PATH`へ追加し、`/system` が不変であるため
-`${TMPDIR:-/tmp}/hello` へ出力して、成功時だけそれを実行します。本試験は既定で
-`/tmp/hello` をホストへ取り出します（`--binary-path` で変更可能）。
+ゲスト A のディスクは停止済みの raw イメージを `--builder-image` で指定します。
+通常起動でデスクトップと Terminal が使える状態にしておきます。初回設定やログイン、
+SDK のインストールはこのドライバでは行いません。省略時は `--image` が両方のベースです。
+ゲスト A の変更は一時オーバーレイに限定され、ゲスト B には引き継ぎません。
 
 `pkg` は同じイメージへ `/system/bin/pkg` として配置されます。`mpack` は現時点で
 ホストツールだけです（ゲスト向け成果物はない）。そのためMPKGの作成・署名はホスト側で
@@ -69,14 +68,17 @@ System イメージには `/system/developer` を含めません。
 ### ゲストA（ビルド）
 
 1. ベースイメージのqcow2 overlayでゲストAを起動し、デスクトップとTerminalの準備を待つ。
-2. SDK と Bash を用意した環境で、ドライバの既定の `--build-command` を実行する。
-   終了値0、`hello from mochiOS` の出力、`/tmp/hello` の生成を確認する。
-   出力先を変えた場合は `--binary-path` を合わせる。
-   標準の msh は `export` に対応するが、Bash 用スクリプトは解釈できない。
-3. 抽出前にゲストで `sync` を実行し、終了値0を確認する。
+2. Terminal の msh で SDK の bin を PATH に追加し、Clang で `hello.c` をコンパイルする。
+   出力名には毎回ランダムな接尾辞を付ける。成功後に `/tmp/hello-<token>` を起動し、終了値0と `hello from mochiOS` の出力を確認する。
+   コマンドごとに `echo` と `$?` を使い、実行ごとに異なる識別子付きの結果を Data に記録する。
+   ホストは一時停止した VM から結果を読み取る。欠落、不完全な結果、識別子の不一致は成功として扱わない。
+   コンパイラの処理中に入力が欠ける場合があるため、出力ファイルの生成を待ってから終了値を取得する。
+   ファイルの出現だけでは成功としない。独自コマンドは標準入力を読み取らないものに限る。
+3. 抽出前に `/system/bin/sync /tmp/hello-<token>` を実行し、終了値0を確認する。
+   このコマンドは指定ファイルを同期する。引数なしで全ボリュームを同期する機能はない。
 4. ゲストAをQMPで一時停止し、`qemu-io osdisk "flush"` で書き込みを確定してから
    Dataパーティションを`qemu-img convert -U`で取り出す。
-5. `debugfs dump` で `/tmp/hello` をホストへ取り出し、ゲストAを再開する。
+5. `debugfs dump` で `/tmp/hello-<token>` をホストへ取り出し、ゲストAを再開する。
    取り出したファイルはELF64・x86-64・little-endianであること（magic、machine、長さ）に加え、
    e_phoff/e_phentsize/e_phnum と e_shoff/e_shentsize/e_shnum が指す表全体がファイル内に
    収まることをホストで検証する（切り詰めELFを拒否）。
@@ -105,8 +107,7 @@ System イメージには `/system/developer` を含めません。
 
 ### ゲストB（導入・起動・更新・拒否・削除）
 
-Terminalで次の順に操作します。各コマンドは `Process exiting with code: N` とシェルの
-プロンプトで完了を判定し、画面の見た目だけでは判定しません。
+以下は試験の期待結果です。ゲスト B の自動判定はシリアル出力を参照しますが、通常の Terminal の標準出力はシリアルに転送されません。現状では手順全体を自動判定できません。
 
 | 段階 | 入力 | 期待結果 |
 | --- | --- | --- |
@@ -116,10 +117,9 @@ Terminalで次の順に操作します。各コマンドは `Process exiting wit
 | `reject-tampered` | `pkg update /tmp/pkgtest/hello-2.0.1-tampered.mpkg` | 終了値が4（拒否）または5（検証失敗）、一覧は2.0.0のまま、`/bin/hello` は引き続き起動 |
 | `remove` | `pkg remove org.mochios.hello` | 終了値0、`pkg list --json` が終了値0で解析可能なJSONを返し一覧から消える、`ls` が非0かつ `No such file or directory` を出力 |
 
-導入・更新・削除は`package.service`経由で同意を求めることがあります。既定では
-`(?i)(approve|allow|consent|permission)` に一致する表示が出たときだけ `y` を1回入力します
-（`--consent-pattern`、`--consent-response`）。実際の同意表示が異なる場合は、統合時に
-設定を合わせます。同意入力を無視して成功させることはしません。
+導入・更新・削除には保護された画面での同意や本人確認が必要です。
+テキストプロンプト用の `--consent-response` ではこの操作を完了できません。
+権限不足で導入できなかった場合、改変パッケージの検証に成功したとは判定できません。
 
 改変候補は、正規に署名した2.0.1のpayloadを1 byteだけ反転したものです。manifestの
 digestとpayloadが一致しなくなるため、署名検証で拒否される必要があります。同じversionを
@@ -145,7 +145,7 @@ QMP/VNCソケット、ゲストBのraw複製を削除します。SIGTERMは例�
 
 | 段階 | 主なチェック |
 | --- | --- |
-| `build-v1` | `guest=A`、`build.exit=0`、`build.output` が greeting を含む、`sync.exit=0`、`binary.exists=true` |
+| `build-v1` | `guest=A`、`build.exit=0`、`program.output` が greeting を含む、`sync.exit=0`、`binary.exists=true` |
 | `package-v1` | `mpack.exit=0`、`sign.exit=0`、`verify.exit=0`、`release.exit=0`、`mpkg.sha256` がSHA-256形式、`manifest.version=1.0.0` |
 | `install-v1` | `guest=B`、`install.exit=0`、`list.version=1.0.0`、`list.installed=true`、`payload.exists=true` |
 | `launch-v1` | `launch.exit=0`、`launch.output` が greeting を含む |
@@ -275,17 +275,16 @@ python3 scripts/tests/package-distribution-kvm.py --dry-run \
 ```sh
 python3 scripts/tests/package-distribution-kvm.py \
   --image out/images/system/disk.img \
-  --mpack out/build/os/host-tools/mpack \
-  --msign out/build/os/host-tools/msign
+  --builder-image "${BUILDER_IMAGE:?SDK 導入済みディスクのパスを指定}"
 ```
 
 主なオプション:
 
 | オプション | 既定値 |
 | --- | --- |
-| `--build-command` | `/libraries/mochios-sdk/samples/hello/build.sh` |
+| `--build-command` | `/libraries/mochios-sdk/bin/clang -O2 -o /tmp/hello /libraries/mochios-sdk/samples/hello/hello.c` |
 | `--binary-path` | `/tmp/hello` |
-| `--sync-command` | `sync`（抽出前にゲストで実行） |
+| `--sync-command` | `/system/bin/sync /tmp/hello`（ビルドと同期の両コマンドは出力パスを独立した引数で指定。実行時に同じ接尾辞を付ける） |
 | `--prompt` | `/ $`（コマンド完了を判定するプロンプト） |
 | `--not-found-marker` | `No such file or directory`（削除後の`ls`で期待する出力） |
 | `--pkg` / `--ls` | `/system/bin/pkg` / `/system/bin/ls` |
@@ -296,7 +295,7 @@ python3 scripts/tests/package-distribution-kvm.py \
 | `--launch-marker` | `hello from mochiOS` |
 | `--release-base-url` | 未指定（指定時は `mochipkg.py release --base-url` へ渡す） |
 | `--min-os-version` | `1.0.0`（`mochipkg.py release --min-os-version` へ渡す） |
-| `--mpack` / `--msign` | `out/build/os/host-tools/{mpack,msign}`（存在する候補を探索） |
+| `--mpack` / `--msign` | `out/build/os/host-tools/release/{mpack,msign}`（存在する候補を探索） |
 | `--certificate` / `--signing-key` / `--root-public-key` | `tools/devkit/fixtures/development/` |
 | `--consent-pattern` / `--consent-response` | `(?i)(approve\|allow\|consent\|permission)` / `y` |
 | `--timeout` / `--command-timeout` / `--install-timeout` | 1800 / 600 / 300 秒 |
@@ -342,21 +341,35 @@ TLS試験用の証明書についての調査結果:
 
 ## 実測結果
 
-2026-12-10時点。実VMは未実行。
+2026-12-30 時点。ホスト試験とゲスト内での動作確認を分けて記載します。
 
 | 確認 | 結果 |
 | --- | --- |
-| `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 38件成功（1.07秒） |
+| `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 38件成功 |
 | `python3 scripts/tests/package-distribution-kvm.py --dry-run` | 終了値0、`status=not-run`、全8段階が`not-run`、未観測の段階が成功にならないことと段階順の到達性を確認 |
-| QEMU/KVMでの2ゲストE2E | **未実行**。ビルドとVM実行が禁止されている環境で、イメージとホストツールが未生成 |
+| `python3 -m unittest discover -s tests -p test_distribution_builder.py` | 7件成功。古い実行ファイル、未生成、非ゼロ終了、不完全な記録、同期失敗を含む |
+| QEMU/KVMでの2ゲストE2E | **未完了**。SDK 未導入の負例では Clang の起動が終了コード127で失敗し、0/8で停止（20261230T043724Z-f2c3ecd6） |
 
-実VMの結果は、実行後にこの表へ実行ID、イメージSHA-256、各段階の実測値、失敗理由を追記します。
+### SDK 導入済みゲストでの部分試験
+
+標準の `mmake image` と `mmake run-existing` で起動した 1 GiB の KVM ゲストに
+開発者ツール 1.0.0 を導入した。本人確認を終えて Terminal に戻った状態から、
+試験ドライバー（`ef00c683`）のビルド・抽出・パッケージ作成処理を呼び出した。
+この試験では起動済みの raw ディスクを使用した。ゲスト A の自動起動や
+ゲスト B への配布を含む一括実行ではない。
+
+同一の `hello.c` を異なる出力先に2回ビルドした。どちらもコンパイル、実行、ファイル同期の
+終了値は 0 で、標準出力は `hello from mochiOS`。抽出した x86-64 ELF はいずれも
+2,355,728 バイトで、`cmp` で一致した。以下はホスト側でテスト鍵を使って署名・検証した結果。
+
+| 対象 | SHA-256 |
+| --- | --- |
+| 両方の ELF | `dc9b0a49639d70a2b61798d914247402d42fea74acc28a88f62caf0e03bdca9d` |
+| MPKG 1.0.0 | `4a772a0a9069c70af3becef007e7bf781ac860bd9327803f3e9b61fd3ef356ab` |
+| MPKG 2.0.0 | `2649f09ed9c2ea9e4306476e0757b55a065db26d38cd194dbe768de9a393fb58` |
 
 ## 統合時の未確定点
 
-- ゲストのcoreutils一覧に `sync` が無い。既定の `--sync-command sync` が失敗する場合は、
-  coreutilsへ追加するか、同等の書き込み確定コマンドを `--sync-command` で指定する必要がある
-  （`sync` 無しで抽出すると、未書き戻しのデータを読む可能性があるため成功扱いにしない）。
 - `pkg list --json` の正確な出力形（一覧が配列か `packages` キーか）は両方を受け付ける実装に
   しているが、実際の出力で確認が必要。
 - 同意プロンプトの文言と応答（`y` か Enter か、パスワード欄か）。
@@ -364,5 +377,3 @@ TLS試験用の証明書についての調査結果:
 - ゲストの `/tmp` が起動時に消去されるか。消去されるなら `--inbox` を変更する。
 - `/system/bin/ls` の not-found 出力文言。異なる場合は `--not-found-marker` を合わせる。
 - `scripts/distribution/mochipkg.py release` のCLI・出力が変わった場合は追従が必要。
-- 開発ツールイメージでの `build.sh` の実行（`#!/usr/bin/env bash` を使うため、ゲストに
-  bashが無い場合は失敗する。その場合はサンプル側の修正が必要で、本試験は失敗を隠さない）。

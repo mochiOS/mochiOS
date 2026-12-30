@@ -11,6 +11,11 @@ timeout = 60
 command = ["python3", "-m", "unittest", "scripts.testing.package_distribution", "scripts.testing.mock_release_server"]
 
 [[host]]
+id = "administrator-package-inspection"
+timeout = 180
+command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "capability", "--test", "package_inspection"]
+
+[[host]]
 id = "private-application-data"
 timeout = 180
 command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "capability", "--test", "application_data_identity"]

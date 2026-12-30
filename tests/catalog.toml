@@ -23,7 +23,7 @@ command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "cap
 [[host]]
 id = "protocols-and-test-library"
 timeout = 180
-command = ["cargo", "test", "--manifest-path", "user/Cargo.toml", "-p", "mochios-test-support", "-p", "mochios-capability-protocol", "-p", "mochios-elf-signature", "--lib"]
+command = ["cargo", "test", "--manifest-path", "user/Cargo.toml", "-p", "mochios-test-support", "-p", "mochios-capability-protocol", "-p", "mochios-elf-signature", "-p", "mochios-package-client", "--lib"]
 
 [[host]]
 id = "boot-selection"
@@ -78,7 +78,7 @@ command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "pos
 [[host]]
 id = "package-files"
 timeout = 180
-command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "package_posix_io", "--test", "package_error_status"]
+command = ["cargo", "test", "--manifest-path", "services/Cargo.toml", "-p", "posix-service", "--test", "package_posix_io", "--test", "package_error_status", "--test", "package_reply_status"]
 
 [[host]]
 id = "msh"

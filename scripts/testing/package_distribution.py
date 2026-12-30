@@ -511,6 +511,7 @@ def default_plan(
         ],
         "reject-tampered": [
             Check("update.exit", "equals", 5),
+            Check("update.output", "contains", "package contents do not match the signed manifest"),
             Check("list.exit", "equals", 0),
             Check("list.version", "equals", version_v2),
             Check("list.installed", "equals", True),
@@ -718,6 +719,11 @@ class StateMachineTests(unittest.TestCase):
         checks = {c.name: c for c in default_plan()["reject-tampered"]}
         for code in (0, 1, 2, 3, 4, 5, 6, 127):
             self.assertEqual(checks["update.exit"].evaluate(code)[0], code == 5)
+        for reason in ("", "Permission denied", "invalid package transaction response"):
+            self.assertFalse(checks["update.output"].evaluate(reason)[0])
+        self.assertTrue(checks["update.output"].evaluate(
+            "mpk: package contents do not match the signed manifest"
+        )[0])
 
     def test_updated_package_must_still_be_installed_and_work(self):
         for stage in ("update-v2", "reject-tampered"):

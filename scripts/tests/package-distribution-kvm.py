@@ -1125,6 +1125,7 @@ def real_run(options):
             path = f"{options.inbox}/{tampered.name}"
             output = console_b.run(f"{options.pkg} update {path}", options.install_timeout)
             run.observe("update.exit", output.exit_code)
+            run.observe("update.output", output.text)
             listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
             run.observe("list.exit", listing.exit_code)
             entry = installed_entry(listing.text, options.package_id)

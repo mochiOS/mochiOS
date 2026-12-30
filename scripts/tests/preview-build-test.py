@@ -12,6 +12,22 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class PreviewBuildTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("mmake"), "requires the workspace build tool")
+    def test_preview_target_accepts_one_directory_from_the_environment(self):
+        for app, diagnostic in (
+            ("", "APP=<application-directory> mmake preview-app"),
+            ("not-a-preview-application", "<application-directory|check|test>"),
+            ("settings extra", "<application-directory|check|test>"),
+        ):
+            with self.subTest(app=app):
+                result = subprocess.run(
+                    ["mmake", "preview-app"], cwd=ROOT,
+                    env=dict(os.environ, APP=app, DISPLAY="", WAYLAND_DISPLAY=""),
+                    text=True, capture_output=True, timeout=30,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(diagnostic, result.stdout + result.stderr)
+
     def test_desktop_check_invokes_cargo_once_with_all_binaries(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

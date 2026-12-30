@@ -13,6 +13,7 @@ test -x "$tmp/sdk/cext"
 cd "$tmp"
 export CARGO_NET_OFFLINE=true
 cargo test --manifest-path sdk/Cargo.toml -p cext --features host-test --lib --tests
+cargo test --manifest-path sdk/Cargo.toml -p protected
 if sdk/cext new cext 2>/dev/null || test -e cext; then
     echo "project name collides with the SDK" >&2
     exit 1

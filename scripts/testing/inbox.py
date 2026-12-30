@@ -116,6 +116,20 @@ def stage_package(disk, package):
     with tempfile.TemporaryDirectory(dir=disk.parent) as tmp:
         partition = Path(tmp) / "data.img"
         export_partition(disk, partition)
+        # debugfs can allocate an inode and return success after a short write.
+        # Diagnose an undersized Data volume separately from a digest mismatch.
+        stats = run(["debugfs", "-R", "stats", partition], env=env).stdout
+        blocks = re.search(r"^Free blocks:\s+(\d+)", stats, re.MULTILINE)
+        size = re.search(r"^Block size:\s+(\d+)", stats, re.MULTILINE)
+        if blocks and size:
+            available = int(blocks[1]) * int(size[1])
+            needed = package.stat().st_size
+            if needed > available:
+                raise RuntimeError(
+                    f"guest Data has {available} bytes free, package needs {needed} bytes "
+                    "before installation. Increase IMAGE_DATA_SIZE_MB and IMAGE_DISK_SIZE_MB "
+                    "and rebuild with mmake image."
+                )
         # Only constant names enter debugfs commands, even for unusual host paths.
         with package.open("rb") as source:
             expected = hashlib.file_digest(source, "sha256").digest()

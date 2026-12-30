@@ -86,6 +86,11 @@ class PackageTransferTests(unittest.TestCase):
             package.touch()
             with self.assertRaises(ValueError):
                 inbox.stage_package(disk, package)
+            before = disk.read_bytes()
+            package.write_bytes(b'x' * data.stat().st_size)
+            with self.assertRaisesRegex(RuntimeError, 'guest Data has .*IMAGE_DATA_SIZE_MB'):
+                inbox.stage_package(disk, package)
+            self.assertEqual(disk.read_bytes(), before)
             package.write_bytes(bytes(range(256)) * 128)
             inbox.stage_package(disk, package)
             inbox.export_partition(disk, data)

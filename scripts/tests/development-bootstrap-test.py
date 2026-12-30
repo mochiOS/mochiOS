@@ -2,6 +2,7 @@
 """Bootstrap installs only expected local command links."""
 import importlib.util
 import os
+import socket
 from pathlib import Path
 import subprocess
 import tempfile
@@ -62,6 +63,63 @@ class BootstrapTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             finally:
                 subprocess.run([*command, 'remove', name, '--yes'], check=True, capture_output=True)
+
+
+@unittest.skipIf(os.geteuid() == 0, 'the VM runner requires a regular user')
+class DebugRunnerTests(unittest.TestCase):
+    def test_private_debug_socket(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            runtime = directory / 'runtime'
+            disk = directory / 'disk.img'
+            disk.touch()
+            endpoint = runtime / 'debug/gdb.sock'
+            qemu = directory / 'qemu-system-x86_64'
+            qemu.write_text("""#!/usr/bin/env python3
+import os, socket, sys, time
+print(*sys.argv[1:], sep=chr(10))
+if '-gdb' in sys.argv:
+    listener = socket.socket(socket.AF_UNIX)
+    listener.bind(os.environ['MDEV_RUNTIME_DIR'] + '/debug/gdb.sock')
+    listener.listen()
+    time.sleep(.25)
+""")
+            qemu.chmod(0o700)
+            env = dict(PATH=tmp + ':' + os.environ['PATH'], MDEV_RUNTIME_DIR=str(runtime),
+                       MDEV_IMAGE=str(disk), OVMF_CODE=str(disk), OVMF_VARS_TEMPLATE=str(disk),
+                       DEBUG_QEMU_AMD_IOMMU='n', QEMU_ACCELERATOR='tcg', DEBUG_QEMU_GPU_BACKEND='n',
+                       DEBUG_QEMU_GUI='y', QEMU_NETWORK='n', QEMU_TCP_ECHO_SERVER='n',
+                       QEMU_SECURE_BOOT='0', QEMU_QMP_DIAGNOSTICS='n')
+
+            def launch(mode, legacy='n', success=True):
+                result = subprocess.run(['bash', str(ROOT / 'scripts/runner.sh')], cwd=ROOT,
+                                        env=dict(env, QEMU_GDB=mode, DEBUG_QEMU_DEBUG=legacy),
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+                self.assertNotIn('-s', result.stdout.splitlines())
+                self.assertEqual('target remote' in result.stdout, success and mode != 'off')
+                return result.stdout.splitlines()
+
+            args = launch('attach')
+            self.assertIn('socket,id=localgdb,path=' + str(endpoint) + ',server=on,wait=off', args)
+            self.assertIn('chardev:localgdb', args)
+            self.assertNotIn('-S', args)
+            self.assertEqual(endpoint.parent.stat().st_mode & 0o777, 0o700)
+            self.assertFalse(endpoint.exists())
+            self.assertIn('-S', launch('wait'))
+            self.assertIn('-S', launch('', legacy='y'))
+            with socket.socket(socket.AF_UNIX) as stale:
+                stale.bind(str(endpoint))
+            args = launch('off', legacy='y')
+            self.assertFalse(endpoint.exists())
+            self.assertNotIn('-gdb', args)
+            self.assertNotIn('-S', args)
+            launch('invalid', success=False)
+            qemu.write_text('#!/bin/sh\nexit 1\n')
+            launch('attach', success=False)
+            endpoint.write_text('unrelated')
+            launch('attach', success=False)
+            self.assertEqual(endpoint.read_text(), 'unrelated')
 
 
 if __name__ == '__main__':

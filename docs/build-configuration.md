@@ -20,6 +20,8 @@ remain unchanged unless edited. All UI text and help is in English.
 - **VM launch defaults**: existing runner display, acceleration, graphics, CPU
   and GDB options. Per-VM mdev environment overrides take precedence. These
   settings do not configure compilation or alter an existing VM disk.
+  For the per-VM GDB socket and launch modes, see
+  [Debug a native app](development/mdp-and-mdev.md#debug-a-native-app-with-host-gdb).
 
 After changing image/producer settings, run `mmake build`. It records the current
 workspace inputs, builds the repository-owned MDP producers and then assembles

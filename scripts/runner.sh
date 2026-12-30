@@ -500,9 +500,37 @@ else
     QEMU_ARGS+=(-display gtk,show-cursor=off,window-close=off -monitor none)
 fi
 
-if [[ "${DEBUG_QEMU_DEBUG:-n}" == "y" || "${DEBUG:-0}" != "0" ]]; then
-    QEMU_ARGS+=(-s -S)
+# The QEMU debugger controls the whole VM. Never expose it on TCP.
+gdb_mode="${QEMU_GDB:-}"
+if [[ -z "$gdb_mode" ]]; then
+    gdb_mode=off
+    if [[ "${DEBUG_QEMU_DEBUG:-n}" == y || "${DEBUG:-0}" != 0 ]]; then
+        gdb_mode=wait
+    fi
 fi
+debug_dir="${RUN_DIR}/debug"
+gdb_socket="${debug_dir}/gdb.sock"
+private_debug_dir() {
+    [[ -d "$debug_dir" && ! -L "$debug_dir" && -O "$debug_dir" && "$(stat -c %a "$debug_dir")" == 700 ]]
+}
+clear_gdb_socket() {
+    if private_debug_dir && [[ -S "$gdb_socket" && ! -L "$gdb_socket" && -O "$gdb_socket" ]]; then
+        unlink -- "$gdb_socket"
+    fi
+}
+# The per-VM runner lock is held through cleanup.
+clear_gdb_socket
+case "$gdb_mode" in
+    off) ;;
+    attach|wait)
+        mkdir -m 700 -p -- "$debug_dir"
+        private_debug_dir || die "GDB requires a private debug directory"
+        [[ ! -e "$gdb_socket" && ! -L "$gdb_socket" ]] || die "GDB socket path already in use"
+        QEMU_ARGS+=(-chardev "socket,id=localgdb,path=${gdb_socket//,/,,},server=on,wait=off" -gdb chardev:localgdb)
+        if [[ "$gdb_mode" == wait ]]; then QEMU_ARGS+=(-S); fi
+        ;;
+    *) die "QEMU_GDB must be off, attach or wait" ;;
+esac
 
 QEMU_PID=""
 QMP_DIAG_PID=""
@@ -557,6 +585,7 @@ cleanup_files() {
 
 cleanup_all() {
     cleanup
+    clear_gdb_socket
     cleanup_files
 }
 trap cleanup_all EXIT
@@ -717,6 +746,18 @@ start_qemu() {
     qemu-system-x86_64 "${QEMU_ARGS[@]}" > >(tee -a "${SERIAL_LOG}") 2>&1 &
 
     QEMU_PID=$!
+    if [[ "$gdb_mode" != off ]]; then
+        local attempt
+        for ((attempt=0; attempt<100; attempt++)); do
+            kill -0 "$QEMU_PID" 2>/dev/null || die "QEMU exited before GDB became available"
+            if [[ -S "$gdb_socket" ]]; then
+                echo "[run] GDB ($gdb_mode): target remote $gdb_socket"
+                return
+            fi
+            sleep 0.05
+        done
+        die "Timed out waiting for the QEMU GDB socket"
+    fi
 }
 
 start_qmp_diagnostics() {

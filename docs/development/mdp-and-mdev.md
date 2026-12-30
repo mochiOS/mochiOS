@@ -83,6 +83,71 @@ Stopping sends SIGTERM to the emulator's process group, escalating after the
 timeout; it does not request a graceful guest OS shutdown. Shut down inside the
 guest first when retaining guest filesystem state matters.
 
+### Debug a native app with host GDB
+
+Use a disposable development VM. QEMU gives the debugger control of the whole
+guest, including other applications. The runner listens on a Unix socket in
+a private directory (mode 0700) for that VM. Keep this socket local.
+
+From the workspace root, build the image and start a new VM:
+
+```sh
+mmake image
+MDEV_NAME=debug QEMU_GDB=attach mmake run-existing
+```
+
+Launch Calculator in the guest and enter `12 × 2`. Leave the equals button
+untouched. In another host terminal at the same workspace root, load the ELF
+from that image using a GDB with x86-64 and Unix socket support:
+
+```sh
+gdb -nx -iex 'set auto-load off' out/build/os/image/rootfs/system/applications/Calculator.app/entry.elf
+```
+
+At the GDB prompt, connect to the socket printed by the runner. Connecting
+pauses the desktop until you continue.
+
+```text
+target remote out/develop/debug/runtime/debug/gdb.sock
+hbreak calculator::engine::evaluate_with_repeat
+continue
+```
+
+Press equals in Calculator. When the breakpoint fires, check the executable
+before interpreting registers or stack frames:
+
+```text
+compare-sections .text
+info registers rip rsp rbp
+bt 2
+```
+
+Expect `matched.` for the code section and a call from
+`CalculatorView::calculate` to `evaluate_with_repeat`. A GDB thread here
+represents a virtual CPU. Different processes can execute code at the same
+virtual address. If the bytes differ or cannot be read, check the image and
+ELF pair and the current address space. Matching code alone cannot distinguish
+two instances of the same app. This example uses a fixed-address executable
+with symbols. Source lines, local variables and deeper stack frames may be
+unavailable.
+
+Remove the breakpoint (confirm if prompted), resume and disconnect:
+
+```text
+delete breakpoints
+detach
+quit
+```
+
+Check that the result is 24. Clear it and try another calculation to confirm
+the desktop responds. Shut down the guest when finished.
+
+Use `QEMU_GDB=wait` to pause before the first guest instruction instead.
+Connect and issue `continue` to boot. The legacy `DEBUG_QEMU_DEBUG=y` and
+`DEBUG=1` settings select this mode when no explicit mode is set. They now
+use the same local socket. TCP port 1234 is no longer opened. Set
+`QEMU_GDB=off` to override either setting for a normal launch.
+
 ### Transfer a package at boot
 
 From the workspace root on Linux, set `signed` to one local MPKG path

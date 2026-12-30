@@ -5,6 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 export DEBUG_QEMU_GUI=n
 export DEBUG_QEMU_DEBUG=n
+export QEMU_GDB=off
 export SMOKE_TEST=1
 export SMOKE_AUTO_LOGIN=1
 export SMOKE_CHECK_SERVICE_LOGS="${SMOKE_CHECK_SERVICE_LOGS:-0}"

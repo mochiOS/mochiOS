@@ -10,8 +10,13 @@
 | [`scripts/tests/package-distribution-kvm.py`](../../scripts/tests/package-distribution-kvm.py) | QEMU/QMP、ディスク抽出・注入、ゲスト操作、`--dry-run` |
 | [`scripts/testing/mock_release_server.py`](../../scripts/testing/mock_release_server.py) | GitHub Releases互換の模擬配布先（Atom、`.mpkg`、`.sha256`、`release.json`） |
 
-状態: **実VM試験は未実行**。ビルドとVM実行ができない環境のため、現時点ではホスト側の
-単体試験と`--dry-run`までを確認しています（[実測結果](#実測結果)）。
+**2台を通した試験は未検証です。** 標準イメージに SDK と Bash はありません。
+このドライバはゲスト A で SDK を導入せず、既定で Bash 用の `build.sh` を起動します。
+標準の Terminal で動作確認したい場合は、先に
+[SDK の導入と C の実行](../services/posix-native-development-tools.md)を参照してください。
+手動でのビルド成功や `--dry-run` だけでは、ゲスト B への配布成功を確認できません。
+導入済みパッケージの更新などを1台で試す経路は
+[os-test autorun](package-distribution-autorun.md)に記載しています。
 
 ## 前提
 
@@ -64,10 +69,10 @@ System イメージには `/system/developer` を含めません。
 ### ゲストA（ビルド）
 
 1. ベースイメージのqcow2 overlayでゲストAを起動し、デスクトップとTerminalの準備を待つ。
-2. Terminalで `/libraries/mochios-sdk/samples/hello/build.sh` を実行する。
-   - 終了値0、`hello from mochiOS` の出力、`/tmp/hello` の生成を確認する。
-   - 出力は `${TMPDIR:-/tmp}/hello` で、`OUTPUT` 環境変数でも変えられるが、
-     mshには`export`がなく環境変数を前置できないため、本試験は既定値を使う。
+2. SDK と Bash を用意した環境で、ドライバの既定の `--build-command` を実行する。
+   終了値0、`hello from mochiOS` の出力、`/tmp/hello` の生成を確認する。
+   出力先を変えた場合は `--binary-path` を合わせる。
+   標準の msh は `export` に対応するが、Bash 用スクリプトは解釈できない。
 3. 抽出前にゲストで `sync` を実行し、終了値0を確認する。
 4. ゲストAをQMPで一時停止し、`qemu-io osdisk "flush"` で書き込みを確定してから
    Dataパーティションを`qemu-img convert -U`で取り出す。

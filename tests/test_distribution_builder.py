@@ -88,7 +88,33 @@ class BuilderTests(unittest.TestCase):
 
 class GuestListingTests(unittest.TestCase):
     def test_default_console_does_not_answer_serial_messages(self):
-        self.assertIsNone(driver.parse_options([]).consent_pattern)
+        vm = Mock()
+        driver.GuestConsole(vm, "B")
+        vm.serial.assert_not_called()
+        with patch.object(driver.sys, "stderr"), self.assertRaises(SystemExit):
+            driver.parse_options(["--consent-pattern", "approve"])
+
+    def test_capture_requires_exact_fresh_marker_and_successful_writer(self):
+        for marker in ("old-0 0-end\n", "new-0-end\n", "new-0 0-end", "new-0 0-end\nextra"):
+            self.assertIsNone(driver.pipeline_status(marker, "new"))
+        for marker in ("new-0 1-end\n", "new-256 0-end\n"):
+            with self.assertRaises(RuntimeError):
+                driver.pipeline_status(marker, "new")
+        self.assertEqual(driver.pipeline_status("new-5 0-end\n", "new"), 5)
+        self.assertEqual(driver.pipeline_status("new-0 0-end\n", "new"), 0)
+
+    def test_invalid_consumer_arguments(self):
+        for option, value in (("--ls", "/bin/ls;exit"), ("--inbox", "/tmp/../bin"),
+                              ("--payload-path", "/bin/app|cat"), ("--package-id", "app;exit")):
+            with self.subTest(option=option), patch.object(driver.sys, "stderr"), self.assertRaises(SystemExit):
+                driver.parse_options([option, value])
+
+    def test_no_input_queued_without_operator(self):
+        terminal = Mock()
+        with patch.object(driver.sys, "stdin") as stdin, self.assertRaises(RuntimeError):
+            stdin.isatty.return_value = False
+            driver.Consumer(terminal, None, None).run("sudo pkg list", 1, authenticate=True)
+        terminal.type_text.assert_not_called()
 
     def test_only_complete_listing_can_prove_removal(self):
         row = '{"package_id":"app","version":"2","installed":true}'

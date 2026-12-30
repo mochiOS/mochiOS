@@ -107,18 +107,18 @@ SDK のインストールはこのドライバでは行いません。省略時�
 
 ### ゲストB（導入・起動・更新・拒否・削除）
 
-以下は試験の期待結果です。ゲスト B の自動判定はシリアル出力を参照しますが、通常の Terminal の標準出力はシリアルに転送されません。現状では手順全体を自動判定できません。
+ゲスト B には本人確認できる管理者が必要です。ホストの対話端末から試験を開始し、
+ゲストの Terminal で要求内容を確認して本人確認を行います。各操作で複数回の確認が必要な場合があります。
+msh のプロンプトに戻ったらホスト側に `ready` と入力します。パスワードはゲストだけに入力してください。
+試験は `|&` で出力を保存し、固有の印と `PIPESTATUS` からコマンドと記録処理の終了値を確認します。
 
 | 段階 | 入力 | 期待結果 |
 | --- | --- | --- |
-| `install-v1` | `pkg install /tmp/pkgtest/org.mochios.hello-1.0.0-x86_64.mpkg` | 終了値0、`pkg list --json` が1.0.0かつ`installed=true`、`/bin/hello` が存在 |
+| `install-v1` | `sudo mpk install /tmp/pkgtest/org.mochios.hello-1.0.0-x86_64.mpkg` | 終了値0、`sudo pkg list --json` が1.0.0かつ`installed=true`、`/bin/hello` が存在 |
 | `launch-v1` | `/bin/hello` | 終了値0、`hello from mochiOS` を出力 |
-| `update-v2` | `pkg update /tmp/pkgtest/org.mochios.hello-2.0.0-x86_64.mpkg` | 終了値0、一覧が2.0.0、`/bin/hello` が起動 |
-| `reject-tampered` | `pkg update /tmp/pkgtest/hello-2.0.1-tampered.mpkg` | 終了値5と署名済み内容との不一致を示す出力、一覧は2.0.0のまま、`/bin/hello` は引き続き起動 |
-| `remove` | `pkg remove org.mochios.hello` | 終了値0、`pkg list --json` が終了値0で解析可能なJSONを返し一覧から消える、`ls` が非0かつ `No such file or directory` を出力 |
-
-導入・更新・削除には保護された画面での同意や本人確認が必要です。
-テキストプロンプト用の `--consent-response` ではこの操作を完了できません。
+| `update-v2` | `sudo mpk update /tmp/pkgtest/org.mochios.hello-2.0.0-x86_64.mpkg` | 終了値0、一覧が2.0.0、`/bin/hello` が起動 |
+| `reject-tampered` | `sudo mpk update /tmp/pkgtest/hello-2.0.1-tampered.mpkg` | 終了値5と署名済み内容との不一致を示す出力、一覧は2.0.0のまま、`/bin/hello` は引き続き起動 |
+| `remove` | `sudo mpk remove org.mochios.hello` | 終了値0、`sudo pkg list --json` が終了値0で解析可能なJSONを返し一覧から消える、`ls` が非0かつ `No such file or directory` を出力 |
 権限不足で導入できなかった場合、改変パッケージの検証に成功したとは判定できません。
 
 改変候補は、正規に署名した2.0.1のpayloadを1 byteだけ反転したものです。manifestの
@@ -178,7 +178,7 @@ manifestのpayload digestとELFのSHA-256も結び付けます。2回のゲス�
   MPKGのversion・SHA-256の不一致も失敗。
 - 改変MPKGのSHA-256が元と異なること、およびmanifestのpayload digestと一致しないことを
   ホスト側でも確認して記録する（`artifacts/tampered.json`）。
-- 実VM試験では、画面は補助証跡であり合否判定には使わない。合否はシリアル出力と終了値、
+- 実VM試験では、画面は補助証跡であり合否判定には使わない。合否はコマンド出力と終了値、
   抽出したファイル内容で決める。
 
 ## 証跡の保存先と形式
@@ -214,7 +214,7 @@ out/reports/package-distribution/<実行ID>/
   guest-b-evidence/              # Dataパーティションから回収したログ
     var_log_services_package.service.log
     var_log_services_signature.service.log
-    tmp_pkgtest_list-final.json
+    list-final.json
 ```
 
 `result.json` の最小形:
@@ -285,9 +285,8 @@ python3 scripts/tests/package-distribution-kvm.py \
 | `--build-command` | `/libraries/mochios-sdk/bin/clang -O2 -o /tmp/hello /libraries/mochios-sdk/samples/hello/hello.c` |
 | `--binary-path` | `/tmp/hello` |
 | `--sync-command` | `/system/bin/sync /tmp/hello`（ビルドと同期の両コマンドは出力パスを独立した引数で指定。実行時に同じ接尾辞を付ける） |
-| `--prompt` | `/ $`（コマンド完了を判定するプロンプト） |
 | `--not-found-marker` | `No such file or directory`（削除後の`ls`で期待する出力） |
-| `--pkg` / `--ls` | `/system/bin/pkg` / `/system/bin/ls` |
+| `--ls` | `/system/bin/ls` |
 | `--inbox` | `/tmp/pkgtest` |
 | `--package-id` / `--package-name` | `org.mochios.hello` / `hello` |
 | `--version-v1` / `--version-v2` | `1.0.0` / `2.0.0` |
@@ -297,7 +296,6 @@ python3 scripts/tests/package-distribution-kvm.py \
 | `--min-os-version` | `1.0.0`（`mochipkg.py release --min-os-version` へ渡す） |
 | `--mpack` / `--msign` | `out/build/os/host-tools/release/{mpack,msign}`（存在する候補を探索） |
 | `--certificate` / `--signing-key` / `--root-public-key` | `tools/devkit/fixtures/development/` |
-| `--consent-pattern` / `--consent-response` | 既定で自動入力は無効。明示的にパターンを指定した場合のみ応答（既定値 `y`） |
 | `--timeout` / `--command-timeout` / `--install-timeout` | 1800 / 600 / 300 秒 |
 
 ホスト試験は [`tests/catalog.toml`](../../tests/catalog.toml) の `package-distribution` に登録しています。
@@ -370,7 +368,6 @@ TLS試験用の証明書についての調査結果:
 
 ## 統合時の未確定点
 
-- 同意プロンプトの文言と応答（`y` か Enter か、パスワード欄か）。
 - `package.service` / `signature.service` のログファイル名。
 - ゲストの `/tmp` が起動時に消去されるか。消去されるなら `--inbox` を変更する。
 - `/system/bin/ls` の not-found 出力文言。異なる場合は `--not-found-marker` を合わせる。
@@ -467,3 +464,16 @@ TLS試験用の証明書についての調査結果:
 
 通常の Terminal で `pkg list --json` と `sudo /system/bin/pkg install /tmp/v1.mpkg` は権限不足となった。
 この結果は `mpk` での操作記録であり、`pkg` の検証失敗終了値 5 や一覧の取得を含む8段階の合格には数えない。
+
+## Terminal 内での管理者認証（2026-12-30）
+
+標準の `mmake image` から起動した KVM ゲストでの対話試験。2 ゲストの一括試験とは別に記録する。
+
+- Terminal `c7a923a` で `sudo mpk install /tmp/v1.mpkg |& cat >/tmp/install` を実行。
+  実行と導入の本人確認後、`PIPESTATUS` は `0 0`。記録は `Installation complete.`、
+  `/bin/hello` は `hello from mochiOS` を出力した。
+- Terminal `8f09609`、1 GiB で `sudo pkg list --json |& cat >/tmp/list` を実行。
+  コマンド直下に認証要求、下端に保護入力の表示が出た。本人確認後に表示が消え、
+  保存先に導入済みパッケージの JSON が出力された。
+- 左右分割後、右側の `sudo pkg list |& cat >/tmp/cancel` を Ctrl+C で取り消した。
+  `PIPESTATUS` は `1 0`。保存先には権限拒否のみが出力された。

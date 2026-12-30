@@ -21,6 +21,7 @@ import json
 from pathlib import Path
 import re
 import secrets
+import select
 import shutil
 import signal
 import subprocess
@@ -48,8 +49,7 @@ from testing.package_distribution import (  # noqa: E402
 SYSTEM_PARTITION = "6d6f6368-694f-5300-8000-6d5061727401"
 DATA_PARTITION = "6d6f6368-694f-5300-8000-6d5061727402"
 
-PROMPT = "/ $"
-EXIT_MARKER = re.compile(r"Process exiting with code: (-?\d+)")
+
 
 
 # --------------------------------------------------------------------------
@@ -265,28 +265,11 @@ class CommandOutput:
 
 
 class GuestConsole:
-    """Type commands into a guest Terminal and collect their serial output."""
+    """Terminal input only. A guest serial message must never trigger input."""
 
-    def __init__(self, vm, label, consent=(), prompt=PROMPT):
+    def __init__(self, vm, label):
         self.vm = vm
         self.label = label
-        self.consent = list(consent)
-        self.prompt = prompt
-        self.answered = set()
-        self.position = len(vm.serial())
-        self.buffer = ""
-
-    # -- low level ---------------------------------------------------------
-
-    def drain(self):
-        text = self.vm.serial()
-        chunk, self.position = text[self.position:], len(text)
-        self.buffer += chunk
-        if len(self.buffer) > 8 * 1024 * 1024:
-            raise ValueError(
-                f"guest {self.label}: serial output exceeded the 8 MiB command limit"
-            )
-        return chunk
 
     def tap(self, qcode):
         self.vm.qmp.key(qcode, True)
@@ -303,68 +286,79 @@ class GuestConsole:
             if shift:
                 self.vm.qmp.key("shift", False)
 
-    def wait_for(self, predicate, label, timeout):
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            self.vm.check()
-            fresh = self.drain()
-            for index, (pattern, response) in enumerate(self.consent):
-                if index in self.answered:
-                    continue
-                if pattern.search(fresh):
-                    self.answered.add(index)
-                    self.type_text(response)
-                    self.tap("ret")
-            found = predicate(self.buffer)
-            if found is not None:
-                return found
-            time.sleep(0.1)
-        raise TimeoutError(
-            f"guest {self.label}: timed out waiting for {label}; "
-            f"serial tail: {self.buffer[-800:]!r}"
-        )
 
-    # -- command interface -------------------------------------------------
+def pipeline_status(marker, token):
+    """Only a complete result from this exact pipeline can authorize a read."""
+    match = re.fullmatch(rf"{re.escape(token)}-([0-9]{{1,3}}) ([0-9]{{1,3}})-end\n", marker)
+    if not match:
+        return None
+    status, writer = map(int, match.groups())
+    if writer or status > 255:
+        raise RuntimeError(f"invalid command or capture failure: {status} {writer}")
+    return status
 
-    def run(self, command, timeout, expect=None):
-        """Run one command; return its exit code and serial segment.
 
-        ``expect`` only turns an unexpected exit code into an immediate error.
-        Stages that accept several codes (for example a rejected package) pass
-        ``None`` and record the actual value as evidence.
-        """
-        for character in command:
-            key_for(character)
-        self.buffer = ""
-        self.answered = set()
-        self.position = len(self.vm.serial())
+class Consumer:
+    """Observe Terminal results in guest B without trusting serial output."""
+
+    def __init__(self, console, work, layout):
+        self.console = console
+        self.work = work
+        self.layout = layout
+
+    def run(self, command, timeout, *, authenticate=False):
         started = time.monotonic()
-        self.type_text(command)
-        self.tap("ret")
-        match = self.wait_for(
-            lambda text: EXIT_MARKER.search(text), "exit status", timeout
-        )
-        exit_code = int(match.group(1))
-        self.wait_for(lambda text: self.prompt in text[match.end():], "shell prompt", timeout)
-        seconds = time.monotonic() - started
-        output = CommandOutput(command, exit_code, self.buffer, seconds)
-        if expect is not None and exit_code not in expect:
-            raise RuntimeError(
-                f"guest {self.label}: {command!r} exited {exit_code} "
-                f"(expected {expect}); output tail: {output.tail()!r}"
-            )
-        return output
+        deadline = started + timeout
+        token = secrets.token_hex(12)
+        prefix = "/tmp/result-" + token
+        terminal = self.console
+        vm = terminal.vm
+        if authenticate:
+            if not sys.stdin.isatty():
+                raise RuntimeError("guest B requires an operator terminal for protected prompts")
+            print(f"Guest B: {command}", file=sys.stderr, flush=True)
+        terminal.type_text(f"{command} |& /system/bin/cat >{prefix}.out")
+        terminal.tap("ret")
+        if authenticate:
+            # Never queue input while a protected prompt may be in the foreground.
+            print("Complete the guest prompts. Type ready here only after msh returns.",
+                  file=sys.stderr, flush=True)
+            while time.monotonic() < deadline:
+                vm.check()
+                if select.select([sys.stdin], [], [], .25)[0]:
+                    if sys.stdin.readline().strip() != "ready":
+                        raise RuntimeError("operator did not confirm return to msh")
+                    break
+            else:
+                raise TimeoutError("guest B: waiting for operator")
+        terminal.type_text(f"echo {token}-${{PIPESTATUS[@]}}-end >{prefix}.rc")
+        terminal.tap("ret")
+        with tempfile.TemporaryDirectory(dir=self.work) as tmp:
+            data = Path(tmp) / "data.img"
+            delay = .5
+            while time.monotonic() < deadline:
+                time.sleep(delay)
+                vm.check()
+                snapshot_partition(vm, DATA_PARTITION, data, self.layout)
+                marker = run(["debugfs", "-R", f"cat {prefix}.rc", data], check=True)
+                status = pipeline_status(marker.stdout, token)
+                if status is None:
+                    delay = min(delay * 2, 5)
+                    continue
+                target = Path(tmp) / "output"
+                debugfs(data, [f"dump {prefix}.out {target}"])
+                if not target.is_file() or target.stat().st_size > 8 * 1024 * 1024:
+                    raise RuntimeError("guest B: missing or oversized pipeline output")
+                text = target.read_text(encoding="utf-8")
+                return CommandOutput(command, status, text, time.monotonic() - started)
+        raise TimeoutError(f"guest B: no complete pipeline result for {command}")
 
 
-# --------------------------------------------------------------------------
-# VM lifecycle
-# --------------------------------------------------------------------------
 
-
-def terminal_console(vm, label, consent, prompt=PROMPT):
+def terminal_console(vm, label):
     vm.boot()
     vm.terminal()
-    return GuestConsole(vm, label, consent, prompt)
+    return GuestConsole(vm, label)
 
 
 def snapshot_partition(vm, partition_type, output, layout, image_format=None):
@@ -714,9 +708,9 @@ def base_context(options):
             "build_command": options.build_command,
             "binary_path": options.binary_path,
             "sync_command": options.sync_command,
-            "prompt": options.prompt,
             "not_found_marker": options.not_found_marker,
-            "pkg": options.pkg,
+            "pkg": "/system/bin/pkg",
+            "mpk": "/system/bin/mpk",
             "inbox": options.inbox,
             "payload_path": options.payload_path,
             "package_id": options.package_id,
@@ -864,6 +858,9 @@ def new_run_id():
 def real_run(options):
     from testing.kvm import VM
 
+    if not sys.stdin.isatty():
+        raise RuntimeError("guest B requires an operator terminal for protected prompts")
+
     require_tools(["qemu-system-x86_64", "qemu-img", "sfdisk", "debugfs", "dd", "cp"])
     image = options.image
     if not image.is_file():
@@ -937,7 +934,7 @@ def real_run(options):
         (directory / "guest-a").mkdir()
         context["builder_image"] = {"path": str(builder), "sha256": sha256_file(builder)}
         vm_a = VM(ROOT, directory / "guest-a", builder, options.timeout)
-        console_a = terminal_console(vm_a, "A", [], options.prompt)
+        console_a = terminal_console(vm_a, "A")
 
         def build_v1():
             output, program, sync = build_in_terminal(console_a, work, options, builder)
@@ -1042,17 +1039,22 @@ def real_run(options):
         print("[guest] booting guest B", file=sys.stderr, flush=True)
         (directory / "guest-b").mkdir()
         vm_b = VM(ROOT, directory / "guest-b", disk_b, options.timeout)
-        consent = []
-        if options.consent_pattern:
-            consent = [(re.compile(options.consent_pattern), options.consent_response)]
-        console_b = terminal_console(vm_b, "B", consent, options.prompt)
+        console_b = Consumer(terminal_console(vm_b, "B"), work, disk_b)
+
+        def list_installed():
+            return console_b.run("/system/bin/sudo /system/bin/pkg list --json",
+                                 options.install_timeout, authenticate=True)
+
+        def mutate(operation, argument):
+            return console_b.run(f"/system/bin/sudo /system/bin/mpk {operation} {argument}",
+                                 options.install_timeout, authenticate=True)
 
         def install_v1():
             path = f"{options.inbox}/{Path(prepared['v1']['asset']).name}"
-            output = console_b.run(f"{options.pkg} install {path}", options.install_timeout)
+            output = mutate("install", path)
             run.observe("guest", "B")
             run.observe("install.exit", output.exit_code)
-            listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
+            listing = list_installed()
             run.observe("list.exit", listing.exit_code)
             entry = installed_entry(listing.text, options.package_id)
             run.observe("list.version", entry.get("version") if entry else None)
@@ -1107,9 +1109,9 @@ def real_run(options):
 
         def update_v2():
             path = f"{options.inbox}/{Path(prepared['v2']['asset']).name}"
-            output = console_b.run(f"{options.pkg} update {path}", options.install_timeout)
+            output = mutate("update", path)
             run.observe("update.exit", output.exit_code)
-            listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
+            listing = list_installed()
             run.observe("list.exit", listing.exit_code)
             entry = installed_entry(listing.text, options.package_id)
             run.observe("list.version", entry.get("version") if entry else None)
@@ -1123,10 +1125,10 @@ def real_run(options):
 
         def reject_tampered():
             path = f"{options.inbox}/{tampered.name}"
-            output = console_b.run(f"{options.pkg} update {path}", options.install_timeout)
+            output = mutate("update", path)
             run.observe("update.exit", output.exit_code)
             run.observe("update.output", output.text)
-            listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
+            listing = list_installed()
             run.observe("list.exit", listing.exit_code)
             entry = installed_entry(listing.text, options.package_id)
             run.observe("list.version", entry.get("version") if entry else None)
@@ -1139,11 +1141,9 @@ def real_run(options):
         execute_stage(run, "reject-tampered", reject_tampered)
 
         def remove():
-            output = console_b.run(
-                f"{options.pkg} remove {options.package_id}", options.install_timeout
-            )
+            output = mutate("remove", options.package_id)
             run.observe("remove.exit", output.exit_code)
-            listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
+            listing = list_installed()
             run.observe("list.exit", listing.exit_code)
             entry = installed_entry(listing.text, options.package_id)
             run.observe("list.absent", entry is None)
@@ -1154,26 +1154,22 @@ def real_run(options):
                 exists.exit_code != 0 and options.not_found_marker in exists.text,
             )
             run.measure("remove.seconds", round(output.seconds, 3))
-            console_b.run(
-                f"{options.pkg} list --json > {options.inbox}/list-final.json",
-                options.command_timeout,
-            )
+            # Preserve exactly the validated response; a second request can
+            # return a different state and would require another consent.
+            target = directory / "guest-b-evidence" / "list-final.json"
+            target.parent.mkdir(exist_ok=True)
+            target.write_text(listing.text, encoding="utf-8")
             evidence = capture_guest_files(
-                vm_b, work, directory / "guest-b-evidence",
-                [
-                    "/var/log/services/package.service.log",
-                    "/var/log/services/signature.service.log",
-                    f"{options.inbox}/list-final.json",
-                ],
-                "b",
-                disk_b,
+                vm_b, work, target.parent,
+                ["/var/log/services/package.service.log", "/var/log/services/signature.service.log"],
+                "b", disk_b,
             )
+            evidence["list-final.json"] = {
+                "path": str(target.relative_to(directory)), "sha256": sha256_file(target),
+            }
             context["evidence"] = evidence
-            run.measure("evidence.files", sorted(evidence))
-            run.observe(
-                "evidence.captured",
-                "error" not in evidence.get(f"{options.inbox}/list-final.json", {"error": "missing"}),
-            )
+            run.measure("evidence.files", sorted(k for k, v in evidence.items() if "path" in v))
+            run.observe("evidence.captured", target.read_text(encoding="utf-8") == listing.text)
 
         execute_stage(
             run, "remove", remove,
@@ -1223,9 +1219,7 @@ def parse_options(argv):
     parser.add_argument("--build-command", help="non-interactive compiler invocation for guest A")
     parser.add_argument("--binary-path", default="/tmp/hello")
     parser.add_argument("--sync-command", help="guest command that flushes the filesystem before extraction")
-    parser.add_argument("--prompt", default="/ $", help="shell prompt suffix used to detect command completion")
     parser.add_argument("--not-found-marker", default="No such file or directory")
-    parser.add_argument("--pkg", default="/system/bin/pkg")
     parser.add_argument("--ls", default="/system/bin/ls")
     parser.add_argument("--inbox", default="/tmp/pkgtest")
     parser.add_argument("--package-id", default="org.mochios.hello")
@@ -1241,8 +1235,6 @@ def parse_options(argv):
     parser.add_argument("--certificate", type=Path, default=ROOT / "tools/devkit/fixtures/development/developer.cert.b64")
     parser.add_argument("--signing-key", type=Path, default=ROOT / "tools/devkit/fixtures/development/developer.key")
     parser.add_argument("--root-public-key", type=Path, default=ROOT / "tools/devkit/fixtures/development/issuer.pub")
-    parser.add_argument("--consent-pattern", default=None)
-    parser.add_argument("--consent-response", default="y")
     parser.add_argument("--unix-time", type=int, default=None, help="certificate validity time (default: now)")
     options = parser.parse_args(argv)
     if options.timeout <= 0 or options.command_timeout <= 0 or options.install_timeout <= 0:
@@ -1258,11 +1250,16 @@ def parse_options(argv):
                                  "/libraries/mochios-sdk/samples/hello/hello.c")
     if options.sync_command is None:
         options.sync_command = f"/system/bin/sync {options.binary_path}"
-    if not options.prompt or not options.sync_command or not options.not_found_marker:
-        parser.error("--prompt, --sync-command and --not-found-marker must not be empty")
-    for name in ("build_command", "binary_path", "pkg", "ls", "inbox", "payload_path"):
+    if not options.sync_command or not options.not_found_marker:
+        parser.error("--sync-command and --not-found-marker must not be empty")
+    for name in ("package_id", "package_name", "version_v1", "version_v2"):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]*", getattr(options, name)):
+            parser.error(f"invalid --{name.replace('_', '-')}")
+    if not options.build_command.startswith("/"):
+        parser.error("--build-command must begin with an absolute guest path")
+    for name in ("ls", "inbox", "payload_path"):
         value = getattr(options, name)
-        if not value.startswith("/") or " " in value and name != "build_command":
+        if not re.fullmatch(r"/[A-Za-z0-9_./-]+", value) or ".." in value.split("/"):
             parser.error(f"--{name.replace('_', '-')} must be an absolute guest path")
     return options
 

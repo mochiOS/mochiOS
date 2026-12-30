@@ -464,6 +464,7 @@ def default_plan(
     payload_sha256=None,
     not_found_marker="No such file or directory",
     update_marker=None,
+    initial_payload_sha256=None,
 ):
     """The success conditions shared by the real run and ``--dry-run``."""
     plan = {
@@ -535,7 +536,11 @@ def default_plan(
         plan["build-v2"].append(
             Check("mpkg.sha256", "not-equals", previous_sha256)
         )
+    if initial_payload_sha256 is not None:
+        plan["install-v1"].append(Check("installed.sha256", "equals", initial_payload_sha256))
     if payload_sha256 is not None:
+        for stage in ("update-v2", "reject-tampered"):
+            plan[stage].append(Check("installed.sha256", "equals", payload_sha256))
         plan["build-v2"].append(
             Check("payload.sha256", "equals", payload_sha256)
         )

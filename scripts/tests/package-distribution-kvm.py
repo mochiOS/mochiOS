@@ -505,6 +505,14 @@ def build_in_terminal(console, work, options, layout):
     return results[1:]
 
 
+def installed_digest(vm, work, layout, payload_path):
+    """Measure the installed bytes independently of package metadata and output."""
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        data = Path(tmp) / "data.img"
+        snapshot_partition(vm, DATA_PARTITION, data, layout)
+        return sha256_file(debugfs_export(data, payload_path, Path(tmp) / "installed"))
+
+
 def extract_guest_binary(vm, work, binary_path, layout, label, run=None):
     """Export the built ELF from the guest Data partition and validate it."""
     data = work / f"data-a-{label}.img"
@@ -748,6 +756,7 @@ def execute_stage(run, stage_id, action, extra_checks=()):
         version_v2=run.versions["v2"],
         launch_marker=run.launch_marker,
         previous_sha256=run.previous_sha256,
+        initial_payload_sha256=run.initial_payload_sha256,
         payload_sha256=run.payload_sha256,
         not_found_marker=run.not_found_marker,
         update_marker=run.update_marker,
@@ -773,6 +782,7 @@ def attach_run_values(run, options, launch_marker):
     run.launch_marker = launch_marker
     run.update_marker = options.update_marker
     run.previous_sha256 = None
+    run.initial_payload_sha256 = None
     run.payload_sha256 = None
     run.not_found_marker = options.not_found_marker
 
@@ -804,6 +814,7 @@ def dry_run(options):
         version_v2=options.version_v2,
         launch_marker=launch_marker,
         previous_sha256="0" * 64,
+        initial_payload_sha256="2" * 64,
         payload_sha256="1" * 64,
         not_found_marker=options.not_found_marker,
         update_marker=options.update_marker,
@@ -984,9 +995,10 @@ def real_run(options):
             run.measure("build.seconds", round(output.seconds, 3))
             run.add_log("guest-a/serial.log")
             run.observe("sync.exit", sync.exit_code)
-            binary, _digest, _summary = extract_guest_binary(
+            binary, digest, _summary = extract_guest_binary(
                 vm_a, work, program.command, builder, "v1", run
             )
+            run.initial_payload_sha256 = digest
             run.observe("binary.exists", True)
             return binary
 
@@ -1091,6 +1103,9 @@ def real_run(options):
         vm_b = VM(ROOT, directory / "guest-b", disk_b, options.timeout)
         console_b = Consumer(terminal_console(vm_b, "B", options.interactive_setup), work, disk_b)
 
+        def observe_installed_binary():
+            run.observe("installed.sha256", installed_digest(vm_b, work, disk_b, options.payload_path))
+
         def list_installed():
             return console_b.run("/system/bin/sudo /system/bin/pkg list --json",
                                  options.install_timeout, authenticate=True)
@@ -1111,6 +1126,7 @@ def real_run(options):
             run.observe("list.installed", bool(entry and entry.get("installed")))
             exists = console_b.run(f"{options.ls} {options.payload_path}", options.command_timeout)
             run.observe("payload.exists", exists.exit_code == 0)
+            observe_installed_binary()
             run.measure("install.seconds", round(output.seconds, 3))
             run.add_log("guest-b/serial.log")
             run.measure("list.output", listing.text[-2000:])
@@ -1170,6 +1186,7 @@ def real_run(options):
             entry = installed_entry(listing.text, options.package_id)
             run.observe("list.version", entry.get("version") if entry else None)
             run.observe("list.installed", entry is not None)
+            observe_installed_binary()
             launched = console_b.run(options.payload_path, options.command_timeout)
             run.observe("launch.exit", launched.exit_code)
             run.observe("launch.output", launched.text)
@@ -1189,6 +1206,7 @@ def real_run(options):
             entry = installed_entry(listing.text, options.package_id)
             run.observe("list.version", entry.get("version") if entry else None)
             run.observe("list.installed", entry is not None)
+            observe_installed_binary()
             launched = console_b.run(options.payload_path, options.command_timeout)
             run.observe("launch.exit", launched.exit_code)
             run.observe("launch.output", launched.text)

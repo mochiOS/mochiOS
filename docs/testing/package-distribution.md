@@ -127,6 +127,11 @@ msh のプロンプトに戻ったらホスト側に `ready` と入力します�
 | `remove` | `sudo mpk remove org.mochios.hello` | 終了値0、`sudo pkg list --json` が終了値0で解析可能なJSONを返し一覧から消える、`ls` が非0かつ `No such file or directory` を出力 |
 権限不足で導入できなかった場合、改変パッケージの検証に成功したとは判定できません。
 
+`install-v1`、`update-v2`、`reject-tampered` は、ゲスト B の Data から
+`--payload-path` のファイルを取り出し、SHA-256 を `installed.sha256` に記録します。
+導入直後はゲスト A の v1、更新後と改変版の拒否後は v2 の実行ファイルとの一致が必要です。
+出力の欠落、空ファイル、読み取り失敗は不合格です。各回で新しい一時ディレクトリを使います。
+
 改変候補は、正規に署名した2.0.1のpayloadを1 byteだけ反転したものです。manifestの
 digestとpayloadが一致しなくなるため、署名検証で拒否される必要があります。同じversionを
 再導入して「既に導入済み」で拒否された場合と区別するため、versionを上げています。

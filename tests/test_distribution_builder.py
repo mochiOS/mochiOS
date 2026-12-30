@@ -25,6 +25,36 @@ class BuilderTests(unittest.TestCase):
             self.assertFalse(check.evaluate("hello from mochiOS")[0])
             self.assertTrue(check.evaluate("updated hello from mochiOS")[0])
 
+    def test_installed_digest_must_follow_the_accepted_version(self):
+        first, second, other = "1" * 64, "2" * 64, "3" * 64
+        plan = driver.default_plan(initial_payload_sha256=first, payload_sha256=second)
+        for stage, expected in (("install-v1", first), ("update-v2", second),
+                                ("reject-tampered", second)):
+            check, = [c for c in plan[stage] if c.name == "installed.sha256"]
+            for actual in (first, second, other, None):
+                with self.subTest(stage=stage, actual=actual):
+                    self.assertEqual(check.evaluate(actual)[0], actual == expected)
+
+    def test_missing_payload_never_reuses_previous_capture(self):
+        def dump(data, commands):
+            _, path, target = commands[0].split()
+            if path == "/bin/installed":
+                Path(target).write_bytes(b"current")
+            elif path == "/bin/empty":
+                Path(target).touch()
+            return SimpleNamespace(stdout="", stderr="")
+
+        with (
+            tempfile.TemporaryDirectory() as work,
+            patch.object(driver, "snapshot_partition"),
+            patch.object(driver, "debugfs", side_effect=dump),
+        ):
+            driver.installed_digest(None, work, "disk", "/bin/installed")
+            for path in ("/bin/missing", "/bin/empty"):
+                with self.subTest(path=path), self.assertRaisesRegex(RuntimeError, "could not dump"):
+                    driver.installed_digest(None, work, "disk", path)
+            self.assertEqual(list(Path(work).iterdir()), [])
+
     def test_custom_build_is_not_replaced_by_sample(self):
         options = driver.parse_options(["--build-command", "/bin/cc -o /tmp/hello app.c"])
         self.assertIsNone(options.update_command)

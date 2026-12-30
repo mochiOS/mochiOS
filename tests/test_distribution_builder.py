@@ -55,6 +55,76 @@ class BuilderTests(unittest.TestCase):
                     driver.installed_digest(None, work, "disk", path)
             self.assertEqual(list(Path(work).iterdir()), [])
 
+    def setup_stage(self, stage, options):
+        run = driver.DistributionRun("prerequisites")
+        driver.attach_run_values(run, options, options.launch_marker)
+        run.payload_sha256 = "2" * 64
+        for prior in driver.STAGES[:driver.STAGES.index(stage)]:
+            run.begin(prior, [driver.Check("ready", "equals", True)])
+            run.observe("ready", True)
+            self.assertEqual(run.finish(), "pass")
+        return run
+
+    def test_failed_update_prerequisites_prevent_launch(self):
+        options = driver.parse_options([])
+        for stage, exit_code, reason, digest, failure in (
+            ("update-v2", 1, "", "2", "update.exit"),
+            ("update-v2", 0, "", "1", "installed.sha256"),
+            ("reject-tampered", 0, "", "2", "update.exit"),
+            ("reject-tampered", 5, "wrong reason", "2", "update.output"),
+            ("reject-tampered", 5, "package contents do not match the signed manifest",
+             "3", "installed.sha256"),
+        ):
+            with self.subTest(stage=stage, failure=failure), patch.object(driver.sys, "stderr"):
+                run = self.setup_stage(stage, options)
+                console = Mock()
+                output = SimpleNamespace(exit_code=exit_code, text=reason)
+
+                def verify():
+                    run.require("installed.sha256", digest * 64)
+
+                with self.assertRaisesRegex(RuntimeError, failure):
+                    driver.execute_stage(run, stage, lambda: driver.verify_update(
+                        run, output, verify, console, options))
+                console.run.assert_not_called()
+                report = run.report()
+                current = report["stages"][driver.STAGES.index(stage)]
+                checks = {c["name"]: c for c in current["checks"]}
+                self.assertFalse(checks[failure]["ok"])
+                self.assertEqual(checks["update.exit"]["ok"], failure != "update.exit")
+                self.assertEqual(checks["launch.exit"]["detail"], "missing observation")
+                self.assertEqual(report["stages"][-1]["status"], "skipped")
+                self.assertEqual(report["status"], "fail")
+
+    def test_verifier_exception_keeps_successful_prerequisites(self):
+        options = driver.parse_options([])
+        run = self.setup_stage("update-v2", options)
+        console = Mock()
+
+        def verify():
+            run.require("list.exit", 0)
+            driver.installed_entry("[", options.package_id)
+
+        with patch.object(driver.sys, "stderr"), self.assertRaises(ValueError):
+            driver.execute_stage(run, "update-v2", lambda: driver.verify_update(
+                run, SimpleNamespace(exit_code=0), verify, console, options))
+        console.run.assert_not_called()
+        current = run.report()["stages"][driver.STAGES.index("update-v2")]
+        self.assertEqual(current["status"], "fail")
+        checks = {c["name"]: c for c in current["checks"]}
+        self.assertTrue(checks["update.exit"]["ok"])
+        self.assertTrue(checks["list.exit"]["ok"])
+        self.assertEqual(checks["launch.exit"]["detail"], "missing observation")
+
+    def test_failed_stage_stops_before_followup_work(self):
+        options = driver.parse_options([])
+        run = driver.DistributionRun("missing")
+        driver.attach_run_values(run, options, options.launch_marker)
+        with patch.object(driver.sys, "stderr"), self.assertRaisesRegex(RuntimeError, "build-v1"):
+            driver.execute_stage(run, "build-v1", lambda: None)
+        self.assertEqual(run.stages[0].status, "fail")
+        self.assertTrue(all(stage.status == "skipped" for stage in run.stages[1:]))
+
     def test_custom_build_is_not_replaced_by_sample(self):
         options = driver.parse_options(["--build-command", "/bin/cc -o /tmp/hello app.c"])
         self.assertIsNone(options.update_command)

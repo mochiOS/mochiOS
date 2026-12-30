@@ -513,6 +513,18 @@ def installed_digest(vm, work, layout, payload_path):
         return sha256_file(debugfs_export(data, payload_path, Path(tmp) / "installed"))
 
 
+def verify_update(run, output, verify_installed_binary, console, options):
+    run.require("update.exit", output.exit_code)
+    if run.active.id == "reject-tampered":
+        run.require("update.output", output.text)
+    verify_installed_binary()
+    launched = console.run(options.payload_path, options.command_timeout)
+    run.observe("launch.exit", launched.exit_code)
+    run.observe("launch.output", launched.text)
+    if options.update_marker:
+        run.observe("updated.output", launched.text)
+
+
 def extract_guest_binary(vm, work, binary_path, layout, label, run=None):
     """Export the built ELF from the guest Data partition and validate it."""
     data = work / f"data-a-{label}.img"
@@ -772,6 +784,9 @@ def execute_stage(run, stage_id, action, extra_checks=()):
         raise
     status = run.finish()
     print(f"[{status}] {stage_id}", file=sys.stderr, flush=True)
+    if status != "pass":
+        run.skip_remaining(f"stopped after {stage_id}")
+        raise RuntimeError(f"{stage_id}: failed checks")
     return status
 
 
@@ -1103,8 +1118,14 @@ def real_run(options):
         vm_b = VM(ROOT, directory / "guest-b", disk_b, options.timeout)
         console_b = Consumer(terminal_console(vm_b, "B", options.interactive_setup), work, disk_b)
 
-        def observe_installed_binary():
-            run.observe("installed.sha256", installed_digest(vm_b, work, disk_b, options.payload_path))
+        def verify_installed_binary():
+            listing = list_installed()
+            run.require("list.exit", listing.exit_code)
+            entry = installed_entry(listing.text, options.package_id)
+            run.require("list.version", entry.get("version") if entry else None)
+            run.require("list.installed", entry is not None)
+            run.require("installed.sha256", installed_digest(vm_b, work, disk_b, options.payload_path))
+            return listing
 
         def list_installed():
             return console_b.run("/system/bin/sudo /system/bin/pkg list --json",
@@ -1118,15 +1139,10 @@ def real_run(options):
             path = f"{options.inbox}/{Path(prepared['v1']['asset']).name}"
             output = mutate("install", path)
             run.observe("guest", "B")
-            run.observe("install.exit", output.exit_code)
-            listing = list_installed()
-            run.observe("list.exit", listing.exit_code)
-            entry = installed_entry(listing.text, options.package_id)
-            run.observe("list.version", entry.get("version") if entry else None)
-            run.observe("list.installed", bool(entry and entry.get("installed")))
+            run.require("install.exit", output.exit_code)
+            listing = verify_installed_binary()
             exists = console_b.run(f"{options.ls} {options.payload_path}", options.command_timeout)
             run.observe("payload.exists", exists.exit_code == 0)
-            observe_installed_binary()
             run.measure("install.seconds", round(output.seconds, 3))
             run.add_log("guest-b/serial.log")
             run.measure("list.output", listing.text[-2000:])
@@ -1180,18 +1196,7 @@ def real_run(options):
         def update_v2():
             path = f"{options.inbox}/{Path(prepared['v2']['asset']).name}"
             output = mutate("update", path)
-            run.observe("update.exit", output.exit_code)
-            listing = list_installed()
-            run.observe("list.exit", listing.exit_code)
-            entry = installed_entry(listing.text, options.package_id)
-            run.observe("list.version", entry.get("version") if entry else None)
-            run.observe("list.installed", entry is not None)
-            observe_installed_binary()
-            launched = console_b.run(options.payload_path, options.command_timeout)
-            run.observe("launch.exit", launched.exit_code)
-            run.observe("launch.output", launched.text)
-            if options.update_marker:
-                run.observe("updated.output", launched.text)
+            verify_update(run, output, verify_installed_binary, console_b, options)
             run.measure("update.seconds", round(output.seconds, 3))
 
         execute_stage(run, "update-v2", update_v2)
@@ -1199,19 +1204,7 @@ def real_run(options):
         def reject_tampered():
             path = f"{options.inbox}/{tampered.name}"
             output = mutate("update", path)
-            run.observe("update.exit", output.exit_code)
-            run.observe("update.output", output.text)
-            listing = list_installed()
-            run.observe("list.exit", listing.exit_code)
-            entry = installed_entry(listing.text, options.package_id)
-            run.observe("list.version", entry.get("version") if entry else None)
-            run.observe("list.installed", entry is not None)
-            observe_installed_binary()
-            launched = console_b.run(options.payload_path, options.command_timeout)
-            run.observe("launch.exit", launched.exit_code)
-            run.observe("launch.output", launched.text)
-            if options.update_marker:
-                run.observe("updated.output", launched.text)
+            verify_update(run, output, verify_installed_binary, console_b, options)
             run.measure("rejected.output", output.tail())
 
         execute_stage(run, "reject-tampered", reject_tampered)

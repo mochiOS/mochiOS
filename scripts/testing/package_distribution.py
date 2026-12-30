@@ -194,6 +194,15 @@ class DistributionRun:
             raise ValueError(f"check already observed: {name!r}")
         self.active.observed[name] = actual
 
+    def require(self, name, actual):
+        """Record a prerequisite and stop before dependent guest operations."""
+        self.observe(name, actual)
+        check = next(c for c in self.active.checks if c.name == name)
+        if not check.evaluate(actual)[0]:
+            detail = f"{self.active.id}: prerequisite failed: {name}"
+            self.finish(detail)
+            raise RuntimeError(detail)
+
     def measure(self, name, value):
         """Record an informational measurement (not a success condition)."""
         if self.active is None:
@@ -209,6 +218,13 @@ class DistributionRun:
 
     def finish(self, detail=""):
         """Evaluate the stage; return ``pass`` or ``fail``."""
+        return self._complete(detail, interrupted=False).status
+
+    def fail(self, detail):
+        """Keep completed checks, but never pass an interrupted stage."""
+        return self._complete(str(detail), interrupted=True)
+
+    def _complete(self, detail, *, interrupted):
         stage = self.active
         if stage is None:
             raise ValueError("no stage is running")
@@ -244,30 +260,8 @@ class DistributionRun:
                 problems.append(f"{check.name}: {why}")
         stage.evaluations = evaluations
         stage.seconds = self._clock() - stage.started
-        stage.status = "pass" if not problems else "fail"
+        stage.status = "fail" if interrupted or problems else "pass"
         stage.detail = "; ".join(part for part in (detail, *problems) if part)
-        self.active = None
-        return stage.status
-
-    def fail(self, detail):
-        """Fail the running stage explicitly (for example after a timeout)."""
-        stage = self.active
-        if stage is None:
-            raise ValueError("no stage is running")
-        stage.status = "fail"
-        stage.detail = str(detail)
-        stage.seconds = self._clock() - stage.started
-        stage.evaluations = [
-            {
-                "name": check.name,
-                "kind": check.kind,
-                "expected": check.expected,
-                "actual": stage.observed.get(check.name),
-                "ok": False,
-                "detail": "stage did not complete",
-            }
-            for check in stage.checks
-        ]
         self.active = None
         return stage
 
@@ -695,9 +689,18 @@ class StateMachineTests(unittest.TestCase):
         self.assertEqual(stage["status"], "fail")
         self.assertEqual(
             {check["name"]: check["ok"] for check in stage["checks"]},
-            {"exit": False, "output": False},
+            {"exit": True, "output": False},
         )
         self.assertIn("timed out", stage["detail"])
+
+    def test_interruption_after_all_checks_still_fails_stage(self):
+        run = DistributionRun("interrupted")
+        run.begin("build-v1", [Check("exit", "equals", 0)])
+        run.observe("exit", 0)
+        stage = run.fail("unable to save evidence")
+        self.assertEqual(stage.status, "fail")
+        self.assertTrue(stage.evaluations[0]["ok"])
+        self.assertEqual(run.report()["status"], "fail")
 
     def test_running_stage_is_failed_by_report(self):
         run = DistributionRun("run")

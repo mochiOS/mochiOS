@@ -375,3 +375,21 @@ TLS試験用の証明書についての調査結果:
 - ゲストの `/tmp` が起動時に消去されるか。消去されるなら `--inbox` を変更する。
 - `/system/bin/ls` の not-found 出力文言。異なる場合は `--not-found-marker` を合わせる。
 - `scripts/distribution/mochipkg.py release` のCLI・出力が変わった場合は追従が必要。
+
+## 別ゲストでの手動確認
+
+2026-12-30、`mmake -j 2 -v image` で初回設定を有効にした
+（`DEVELOPMENT_DEFAULT_ACCOUNT=n`）。標準の試験用 `prepare_guest_disk` で
+上記の 1.0.0、2.0.0 と、同じ ELF を使って署名後にペイロードを変更した 2.0.1 を
+新規ディスクの Data に配置した。KVM 有効、1 GiB、2 CPU の別ゲストで
+ローカルアカウントを作成し、Terminal から本人確認と同意の両画面を操作した。
+
+| 操作 | 確認した結果 |
+| --- | --- |
+| `sudo /system/bin/mpk install /tmp/v1.mpkg` | 1.0.0 の承認後に `Installation complete.`。実行すると hello from mochiOS |
+| `sudo /system/bin/mpk update /tmp/v2.mpkg` | 2.0.0 の承認後に `Update complete.`。同じ出力を確認 |
+| `sudo /system/bin/mpk update /tmp/bad.mpkg` | 2.0.1 の承認後に PermissionDenied（13）。再び起動でき、続く削除画面に 2.0.0 と表示 |
+| `sudo /system/bin/mpk remove org.mochios.hello` | `Removal complete.`。`ls /bin/hello` は NotFound（2） |
+
+通常の Terminal で `pkg list --json` と `sudo /system/bin/pkg install /tmp/v1.mpkg` は権限不足となった。
+この結果は `mpk` での操作記録であり、`pkg` の検証失敗終了値 5 や一覧の取得を含む8段階の合格には数えない。

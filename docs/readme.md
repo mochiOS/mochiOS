@@ -21,6 +21,8 @@
 | 配布ファイルを作る | [パッケージの考え方](packages.md)・[MPKG 形式](mpkg.md)・[証明書](certificates.md) |
 | 導入と更新を試す | [起動時に MPKG を渡す](development/mdp-and-mdev.md#transfer-a-package-at-boot)・[pkg コマンドの作業定義](pkg-cli.md) |
 
+[Terminal でローカルの MPKG を導入・更新・削除する](development/local-mpkg.md)
+
 ## OS を開発する
 
 [ワークスペースを用意](../contributing.md)し、[ビルド設定](build-configuration.md)と [MDP・mdev の操作](development/mdp-and-mdev.md)を確認してください。

@@ -19871,3 +19871,11 @@ path = "user"
 hash = "fa30c878fe1d90a52db8f30835970902eb701e23"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Record updated dependency ordering for the platform build"
+
+[[entries]]
+date = "2026-12-30T12:40:02.801046733+09:00"
+snapshot = "f6f6640e4311ecbccf088cc3"
+path = "mboot"
+hash = "28cd06c27be0e06cbccefbf43004ac77878746e1"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Record dependency ordering from the current monitor build"

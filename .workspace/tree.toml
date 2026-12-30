@@ -19855,3 +19855,11 @@ path = "mboot"
 hash = "e680160a988ae9d19865c09e2768e7ce622c5198"
 author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
 message = "Freeze Linux code until IPM approves every page"
+
+[[entries]]
+date = "2026-12-30T12:39:12.902908645+09:00"
+snapshot = "28c5f1a90ad11ad3a50a9568"
+path = "cexts"
+hash = "641d1ac9fee687511f99dce6c39877017b5598dc"
+author = "tas0dev <156896971+tas0dev@users.noreply.github.com>"
+message = "Generate typed protected interfaces and provide a private Domain runtime for CEXT V1"

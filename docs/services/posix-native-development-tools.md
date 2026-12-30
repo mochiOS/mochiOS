@@ -1,18 +1,19 @@
 # 開発者ツールの MPKG 配布
 
 native 開発ツール（clang / LLD / ld / msign、SDK、サンプル）は System イメージへ
-焼き込まず、通常の MPKG `org.mochios.development-tools` として `pkg` で導入します。
+焼き込まず、通常の MPKG `org.mochios.development-tools` として管理者が `sudo /system/bin/mpk install` で導入します。
 既定は無効です（`build/defaults.config` の `USER_INSTALL_DEVELOPER_TOOLS=n`）。
 
 ## ビルドと出力
 
 1. `mmake menuconfig` の Userland で「Build and install native development tools」を
    有効にするか、`.config` へ `USER_INSTALL_DEVELOPER_TOOLS=y` を設定します。
-2. `mdp workspace build --select devkit-native` で LLVM 18.1.8、mochiOS 向け
-   libc++ / libc++abi / libunwind、Clang / LLD、ld、msign を生成します。
-   既存の SDK・移植パッチ・クロスビルドスクリプトを使用し、この作業では
-   LLVM を再ビルドしません。
-3. 下記の署名用環境変数を設定し、`mmake development-tools-package` を実行します。
+2. 初回設定から試す場合は「ゲストへの導入条件」のディスク容量とアカウント設定もここで変更します。
+   変更内容を確認し、`mdp workspace lock` で構成を記録します。
+3. `mdp workspace build --select devkit-native` で LLVM 18.1.8、mochiOS 向け
+   libc++ / libc++abi / libunwind、Clang / LLD、ld、msign を準備します。
+   入力が変わっていない場合は既存のビルド結果を再利用できます。
+4. 下記の署名用環境変数を設定し、`mmake development-tools-package` を実行します。
    SDK はプロデューサと同じ `out/cache/mdp/native-bindings.json` の
    `RUST_SDK` を使います。古い SDK への自動切り替えはありません。
 
@@ -42,7 +43,8 @@ ustar の mtime / uid / gid を固定し、payload を path 順に並べるた�
 
 ## 署名の扱い
 
-パッケージには証明書・秘密鍵・トークンを含めません。署名 identity は
+署名済み MPKG には検証用の開発者証明書（`signatures/developer.cert`）を含めます。
+秘密鍵やトークンは含めません。署名 identity は
 ビルド時に外部から注入します。
 
 - `--certificate` / `--key`、または
@@ -57,6 +59,52 @@ ustar の mtime / uid / gid を固定し、payload を path 順に並べるた�
 
 スクリプトに `--root-public-key` を渡す場合、開発用証明書の検証には
 `issuer.pub` を使います。署名と検証の基準時刻は共通です。
+
+### ローカル試験用の MPKG を作る
+
+公開されている試験用 Issuer を信頼する使い捨ての開発イメージ専用です。
+この Issuer は誰でも使えるので、本番環境で信頼したり、作成した MPKG を配布したりしないでください。
+毎回新しい署名鍵を作って破棄するため、同じ鍵が必要な更新試験には使えません。
+
+上記のツールをビルドした後、Linux でワークスペースのルートから実行します。
+同名の出力がすでにある場合は、必要な MPKG と対応する `.sha256` を別の場所に保管してから実行してください。
+
+```sh
+(
+  set -eu
+  umask 077
+  sign=out/build/os/host-tools/release/msign
+  fixture=tools/devkit/fixtures/development
+  d=$(mktemp -d /dev/shm/devtools.XXXXXX)
+  trap 'find "$d" -depth -delete' EXIT
+  export MOCHIOS_SIGNING_HOME="$d/identity"
+  now=$(date +%s)
+  "$sign" key generate --private-key "$d/application.key" --public-key "$d/application.pub"
+  "$sign" certificate issue --issuer-key "$fixture/issuer.key" \
+    --subject-public-key "$d/application.pub" \
+    --developer-id 019f9e5ac6687902b0e72fe53abfbef1 --serial "$now" \
+    --not-before "$((now-3600))" --not-after "$((now+86400))" \
+    --scope exact:org.mochios.development-tools \
+    --capability ipc.client --capability fs.read.all --capability fs.write.tmp \
+    --capability fs.write.user --capability process.spawn --capability system.random.read \
+    --output "$d/developer.cert"
+  MOCHIOS_TEST_CERTIFICATE="$d/developer.cert" MOCHIOS_TEST_SIGNING_KEY="$d/application.key" \
+    mmake development-tools-package
+  cd out/images/system/development-tools
+  file=org.mochios.development-tools-1.0.0-x86_64.mpkg
+  sha256sum -c "$file.sha256"
+)
+```
+
+続けて同じワークスペースのルートで、発行者とパッケージ ID を照合します。
+
+```sh
+out/build/os/host-tools/release/msign package verify \
+  out/images/system/development-tools/org.mochios.development-tools-1.0.0-x86_64.mpkg \
+  --root-public-key tools/devkit/fixtures/development/issuer.pub --unix-time "$(date +%s)"
+```
+
+`verified_package_id` が `org.mochios.development-tools` であることを確認します。
 
 ## ゲストへの導入条件
 
@@ -162,26 +210,45 @@ manifest のない従来 SDK は `libgcc` です。
   clang と ld.lld は一時ファイル名の生成に、msign は署名鍵の操作に乱数を使います。
 - `ipc.server` は与えません。4 ツールはいずれも endpoint を提供しません。
 
-この分割は、以前 msh から検証した 7 権限の和集合を役割ごとに分けたものであり、
-この変更単独での VM 実行による再検証はしていません。より小さい grant set での
-実行試験は別途必要です。
+## ゲストで最初の C プログラムを作る
 
-## サンプル
+Edit で次の内容を入力し、ホームフォルダーに `hello.c` として保存します。
+同名のソースや実行ファイルがある場合は、空の作業フォルダーを使ってください。
 
-開発者ツールの導入後、Terminal の msh で書き込み可能なフォルダーに移動します。
-出力先に同名の `hello` がないことを確認し、次のコマンドを1行ずつ実行します。
-
-```sh
-export SDK=/libraries/mochios-sdk
-export PATH="$SDK/bin:$PATH"
-clang --version
-clang -O2 -o hello "$SDK/samples/hello/hello.c"
+```c
+#include <stdio.h>
+int main(void) {
+  puts("Hello Kinako");
+  return 0;
+}
 ```
 
-コンパイルに成功した場合だけ `./hello Kinako` を実行します。
+Terminal の msh で保存先に移動し、次のコマンドを1行ずつ実行します。
+
+```sh
+cat hello.c
+export SDK=/libraries/mochios-sdk
+export PATH="$SDK/bin:$PATH"
+clang -O2 -o hello hello.c
+```
+
+`valid AdHoc ELF signature` が表示され、エラーなくプロンプトに戻ったら
+`./hello` を実行します。`Hello Kinako` が表示されれば成功です。
+この署名はゲスト内で開発中のプログラムを実行するためのものです。
+
+コンパイルが失敗しても前の実行ファイルが残ることがあります。
+エラーが出たら、表示された行を Edit で修正して保存し、再度コンパイルしてください。
+
+### SDK 付属のサンプル
+
+同じ Terminal で、出力先に同名の `sample` がないことを確認して実行します。
+
+```sh
+clang -O2 -o sample "$SDK/samples/hello/hello.c"
+```
+
+成功後に `./sample Kinako` を実行します。
 期待する出力は `hello from mochiOS, Kinako` です。
-Edit で保存したファイルを使う場合は、最後の引数をそのファイルのパスに変更します。
-エラーが出たら、表示された行を修正して保存し、再度コンパイルしてください。
 
 `clang` が見つからないときは `ls /libraries/mochios-sdk/bin` と `echo $PATH` で
 導入先と検索先を確認します。設定は現在のシェルだけに有効です。
@@ -195,7 +262,23 @@ Edit で保存したファイルを使う場合は、最後の引数をそのフ
 別入力として注入します。以前の System イメージ配置（`/system/developer`）は
 `stage-rootfs.sh` から呼ばれなくなりました。
 
-## 確認状況
+## ゲストでの検証結果（2026-12-30）
+
+QEMU/KVM（1 GiB、2 vCPU、ネットワークなし）で、上記の初回設定用イメージを起動しました。
+試験に使った開発用 MPKG の SHA-256 は
+`648fab5dd1a1118a53be8e8a586ed761c04746625a46cc2fb926c13c519ca27e` です。
+試験ごとに署名鍵が異なるため、この値は今回の成果物だけを識別します。
+
+- 初回の導入は本人確認でタイムアウトし、`Permission denied` になりました。
+  同じ VM で再実行し、各入力欄の切り替わりを待って承認すると `Installation complete.` が表示されました。
+- Edit で作った `hello.c` をコンパイルし、リンク、署名検証、`Hello Kinako` の出力まで確認しました。
+- `int main(void) { return }` と書いた `bad.c` に対する `clang -O2 -o hello bad.c` は
+  `bad.c:1:25: error: expected expression` を返しました。既存の `./hello` は引き続き実行できました。
+- 同じセッションで SDK 付属のサンプルもビルドし、`./sample Kinako` で
+  `hello from mochiOS, Kinako` を確認しました。最後のメモリ記録は
+  `exhausted=0 contiguous_failed=0` でした。
+
+## 過去のビルドの検証記録
 
 - `tests/test_development_tools_stage.py`: パッケージ配置と、mock の
   `mpack` / `msign` を使う生成フローを含む 9 件成功

@@ -62,7 +62,8 @@ IMAGE_DISK_SIZE_MB=2432
 起動前の空き容量検査は MPKG 本体の転送分だけを確認します。転送後は読み戻した
 SHA-256 も照合します。導入後の空き容量や展開の成功はゲストで確認してください。
 `--install-timeout` は本人確認の操作時間を含む各コマンドの制限です。
-大きな SDK の試験では例として `--install-timeout 600` を指定します。
+下記の初回設定の例では 1200 秒を確保します。結果の `sdk_install_seconds` は
+コマンド入力から終了状態の取得までの実測時間で、本人確認の待ち時間も含みます。
 試験後は元の設定に戻して `mmake image` を再実行してください。
 
 #### ゲストの操作
@@ -313,8 +314,7 @@ python3 scripts/tests/package-distribution-kvm.py \
   --builder-image "${BUILDER_IMAGE:?SDK 導入済みディスクのパスを指定}"
 ```
 
-初回設定から始める場合は、開発ツールの導入手順に従って Data 領域を確保します。
-既定の 128 MiB には SDK が入りません。以下は署名済みの開発用 MPKG を使う例です。
+初回設定から始める場合は、上記の容量設定でビルドしたイメージと署名済みの開発用 MPKG を使います。
 
 ```sh
 python3 scripts/tests/package-distribution-kvm.py \

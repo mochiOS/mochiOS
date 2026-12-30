@@ -998,6 +998,7 @@ def real_run(options):
                 "/system/bin/sudo /system/bin/mpk install /tmp/install.mpkg",
                 options.install_timeout, authenticate=True)
             context["sdk_install_exit"] = install.exit_code
+            context["sdk_install_seconds"] = round(install.seconds, 3)
             if install.exit_code:
                 raise RuntimeError("SDK installation failed: " + install.tail())
 

@@ -48,9 +48,14 @@ sudo /system/bin/mpk remove org.mochios.hello
 更新後は同じ ID のバージョンが変わったこと、削除後はその ID が一覧から消えたことを確認します。
 JSON 形式で確認する場合は `sudo pkg list --json` を使います。
 
-## Permission denied が表示されたら
+## 操作に失敗したら
 
-- `msh: pkg` または `sudo` の直後に出た場合は、実行したコマンドを確認してください。通常の Terminal からローカルファイルを導入するときは、上記の `sudo /system/bin/mpk` を使います。
-- 承認後、`Updating` に続いて表示された場合は更新が完了していません。元のアプリが動くか確認し、配布元の署名済みファイルと照合してください。エラー文だけで権限不足とファイルの検証失敗を区別することはできません。
+| 表示 | 次にすること |
+| --- | --- |
+| `package contents do not match the signed manifest` | ファイルの内容が署名済みの記録と一致しません。使用を中止し、配布元から取得し直してください。管理者の承認を繰り返しても解決しません。 |
+| `Permission denied` | 操作を取り消した場合や権限がない場合に表示されます。導入・更新・削除には `sudo mpk`、一覧には `sudo pkg list` を使います。 |
+| `retry to request fresh authorization` | `sudo pkg list` で現在の状態を確認し、まだ操作が必要ならコマンドを再実行して対象とバージョンを確認してください。 |
+
+更新が拒否された場合は、一覧のバージョンと以前のアプリが引き続き開けることを確認します。
 
 [試験に使用したパッケージと実測結果](../testing/package-distribution.md#別ゲストでの手動確認)

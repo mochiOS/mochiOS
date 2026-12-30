@@ -114,7 +114,7 @@ SDK のインストールはこのドライバでは行いません。省略時�
 | `install-v1` | `pkg install /tmp/pkgtest/org.mochios.hello-1.0.0-x86_64.mpkg` | 終了値0、`pkg list --json` が1.0.0かつ`installed=true`、`/bin/hello` が存在 |
 | `launch-v1` | `/bin/hello` | 終了値0、`hello from mochiOS` を出力 |
 | `update-v2` | `pkg update /tmp/pkgtest/org.mochios.hello-2.0.0-x86_64.mpkg` | 終了値0、一覧が2.0.0、`/bin/hello` が起動 |
-| `reject-tampered` | `pkg update /tmp/pkgtest/hello-2.0.1-tampered.mpkg` | 終了値5（検証失敗）、一覧は2.0.0のまま、`/bin/hello` は引き続き起動 |
+| `reject-tampered` | `pkg update /tmp/pkgtest/hello-2.0.1-tampered.mpkg` | 終了値5と署名済み内容との不一致を示す出力、一覧は2.0.0のまま、`/bin/hello` は引き続き起動 |
 | `remove` | `pkg remove org.mochios.hello` | 終了値0、`pkg list --json` が終了値0で解析可能なJSONを返し一覧から消える、`ls` が非0かつ `No such file or directory` を出力 |
 
 導入・更新・削除には保護された画面での同意や本人確認が必要です。
@@ -151,7 +151,7 @@ QMP/VNCソケット、ゲストBのraw複製を削除します。SIGTERMは例�
 | `launch-v1` | `launch.exit=0`、`launch.output` が greeting を含む |
 | `build-v2` | `sync.exit=0`、`verify.exit=0`、`manifest.version=2.0.0`、`binary.reproducible=true`、`mpkg.sha256 != v1`、`payload.sha256` がELFのSHA-256と一致、`injected.sha256` が注入済みMPKGと一致 |
 | `update-v2` | `update.exit=0`、`list.exit=0`、`list.version=2.0.0`、`list.installed=true`、`launch.exit=0`、`launch.output` が greeting を含む |
-| `reject-tampered` | `update.exit=5`、`list.exit=0`、`list.version=2.0.0`、`list.installed=true`、`launch.exit=0`、`launch.output` が greeting を含む |
+| `reject-tampered` | `update.exit=5`、`update.output` が `package contents do not match the signed manifest` を含む、`list.exit=0`、`list.version=2.0.0`、`list.installed=true`、`launch.exit=0`、`launch.output` が greeting を含む |
 | `remove` | `remove.exit=0`、`list.exit=0`、`list.absent=true`、`payload.absent=true`、`payload.absent.output` が not-found を含む、`evidence.captured=true` |
 
 `build-v2` のゲストビルドと`sync`は、VMを同時に動かさないためゲストAの1セッションで
@@ -387,6 +387,20 @@ TLS試験用の証明書についての調査結果:
 | 同じコマンドで本人確認 | 導入済み一覧を JSON 形式で表示 |
 | `sudo /system/bin/pkg list` | 再度本人確認し、通常形式で表示。終了値 0 |
 | `sudo mpk install /tmp/v1.mpkg` で導入後、`sudo pkg list` | 本人確認後、一覧に `hello 1.0.0 org.mochios.hello (binary)` が追加された |
+
+## ペイロード不一致の再試験
+
+2026-12-30、user `f34d96f`、services `54df5e8`、coreutils `f4d2363` で下記と同条件の
+新規ゲストを起動し、Terminal から次の結果を確認した。
+
+| 操作 | 結果 |
+| --- | --- |
+| `sudo mpk install /tmp/v1.mpkg` と `sudo mpk update /tmp/v2.mpkg` | ともに終了値 0。各操作後に `/bin/hello` が `hello from mochiOS` を出力 |
+| `sudo mpk update /tmp/bad.mpkg` | 2.0.1 を承認後、`mpk: package contents do not match the signed manifest` を表示。直後の `echo $?` は 5 |
+| `/bin/hello` と `sudo pkg list` | 起動して終了値 0。一覧は `hello 2.0.0 org.mochios.hello (binary)` |
+| `sudo mpk remove org.mochios.hello` | 初回は承認画面の前に WouldBlock（原因未特定）。再実行で 2.0.0 の削除を承認し終了値 0。`ls /bin/hello` は NotFound（2） |
+
+以下の PermissionDenied（13）は修正前の記録。再試験は対話操作であり、2ゲストの自動試験は未完了。
 
 ## 別ゲストでの手動確認
 

@@ -119,7 +119,7 @@
         "version_sha256": "5effe384a5692ca74f761b14ede1d1d8a33a68167cb3b844ff3d776fe55b48cd"
       },
       "path": "binaries/msh/out/mdp/msh.tar.mdp",
-      "sha256": "1284dca4807ee54c2b2b2bc845d5810675a8821425615bb9e7bc883907cae4f9"
+      "sha256": "39eca45ca59d52b686ee0f6d4399586c70faad200d8f6767fdf09fd83fa6e8d0"
     },
     {
       "package": {

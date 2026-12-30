@@ -388,6 +388,22 @@ TLS試験用の証明書についての調査結果:
 | `sudo /system/bin/pkg list` | 再度本人確認し、通常形式で表示。終了値 0 |
 | `sudo mpk install /tmp/v1.mpkg` で導入後、`sudo pkg list` | 本人確認後、一覧に `hello 1.0.0 org.mochios.hello (binary)` が追加された |
 
+### Terminal の出力先による違い
+
+2026-12-30、KVM（1 GiB、2 CPU）の新規ゲストで以下を確認した。msh `c0b963a` と同じ実装を使用。
+
+| 操作 | 実測結果 |
+| --- | --- |
+| `ls /tmp/absent 2>/tmp/err`、続いて `ls /tmp/missing 2>>/tmp/err` | 最初の終了値は 1。ファイルに NotFound が 2 件 |
+| `sudo pkg list --json` | 管理者認証後に JSON を表示、終了値 0 |
+| `pkg list --json`、`sudo pkg search hello` | いずれも Permission denied（13） |
+| `sudo pkg list --json >/tmp/list` | 認証画面の前に Permission denied（13） |
+| `sudo mpk install /tmp/v1.mpkg >/tmp/out 2>/tmp/installerr` | 終了値 1。標準出力は空、標準エラーには sudo の拒否（13）。導入処理には進んでいない |
+
+通常ファイルには filesystem の `open_rights` が WAIT を付与しない。sudo の標準入出力のエクスポートと
+仲介側の `Stdio::new` は WAIT を要求する。この制約があるため、ファイルが存在するだけでは
+パッケージ操作や一覧取得の成功を判定できない。
+
 ## Terminal で連続して本人確認する場合
 
 2026-12-30、services `9d6a8fa` の [表示先の維持](../services/posix-execution-consent.md) を

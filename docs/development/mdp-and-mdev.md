@@ -85,10 +85,11 @@ guest first when retaining guest filesystem state matters.
 
 ### Transfer a package at boot
 
-From the workspace root on Linux, point `MDEV_PACKAGE` at one local MPKG:
+From the workspace root on Linux, set `signed` to one local MPKG path
+(or use the value from the Counter walkthrough), then run:
 
 ```sh
-MDEV_PACKAGE="applications/counter/out/counter.mpkg" mmake run-existing
+MDEV_PACKAGE="${signed:?Set signed to the MPKG path first}" mmake run-existing
 ```
 
 The runner uses sfdisk, dd and debugfs on the fresh private disk before

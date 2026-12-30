@@ -1,0 +1,87 @@
+"""Regression tests for the two-guest distribution driver's msh protocol."""
+import importlib.util
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/tests/package-distribution-kvm.py"
+spec = importlib.util.spec_from_file_location("distribution_builder", SCRIPT)
+driver = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(driver)
+
+
+class BuilderTests(unittest.TestCase):
+    def test_custom_output_used_by_compiler_and_sync(self):
+        options = driver.parse_options(["--binary-path", "/tmp/app"])
+        self.assertIn(" -o /tmp/app ", options.build_command)
+        self.assertEqual(options.sync_command, "/system/bin/sync /tmp/app")
+
+    def test_flush_error_resumes_guest_without_reading_disk(self):
+        vm = Mock()
+        vm.qmp.command.side_effect = [None, "no such drive", None]
+        with patch.object(driver, "export_partition") as export:
+            with self.assertRaisesRegex(RuntimeError, "disk flush failed"):
+                driver.snapshot_partition(vm, driver.DATA_PARTITION, "copy", "image")
+            export.assert_not_called()
+        vm.qmp.command.assert_called_with("cont")
+
+    def run_steps(self, statuses, output="hello from mochiOS, Test"):
+        def export(data, path, destination):
+            destination.write_text(output)
+            return destination
+
+        self.console = Mock()
+        with (
+            tempfile.TemporaryDirectory() as work,
+            patch.object(driver, "snapshot_partition"),
+            patch.object(driver, "wait_for_build_output"),
+            patch.object(driver, "debugfs_export", side_effect=export),
+            patch.object(driver.secrets, "token_hex", return_value="current"),
+            patch.object(driver.time, "sleep"),
+            patch.object(driver, "run", side_effect=[SimpleNamespace(stdout=s) for s in statuses])
+        ):
+            return driver.build_in_terminal(self.console, work, driver.parse_options([]), "image")
+
+    def test_nonzero_compiler_cannot_run_stale_binary(self):
+        with self.assertRaisesRegex(RuntimeError, "exited 127"):
+            self.run_steps(["current-0-end\n", "current-127-end\n"])
+        self.assertEqual(self.console.type_text.call_count, 4)
+
+    def test_stale_or_partial_markers_are_not_success(self):
+        with self.assertRaisesRegex(RuntimeError, "exited 2"):
+            self.run_steps(["old-0-end\n", "current-0", "current-2-end\n"])
+        self.assertEqual(self.console.type_text.call_count, 2)
+
+    def test_sync_and_program_output_are_required(self):
+        with self.assertRaisesRegex(RuntimeError, "sync .* exited 1"):
+            self.run_steps(["current-0-end\n"] * 3 + ["current-1-end\n"])
+        with self.assertRaisesRegex(RuntimeError, "output did not match"):
+            self.run_steps(["current-0-end\n"] * 3, "wrong program")
+        build, program, sync = self.run_steps(["current-0-end\n"] * 4)
+        self.assertEqual((build.exit_code, sync.exit_code), (0, 0))
+        self.assertIn("hello from mochiOS", program.text)
+
+    def test_success_without_output_never_reuses_previous_program(self):
+        with self.assertRaisesRegex(RuntimeError, "/tmp/hello-current .*exited 127"):
+            self.run_steps(["current-0-end\n"] * 2 + ["current-127-end\n"])
+        commands = [c.args[0] for c in self.console.type_text.call_args_list]
+        self.assertIn("-o /tmp/hello-current ", commands[2])
+        self.assertTrue(commands[4].startswith("/tmp/hello-current > "))
+
+    def test_wait_for_nonempty_output_at_this_build_path(self):
+        vm = Mock()
+        with (
+            tempfile.TemporaryDirectory() as work,
+            patch.object(driver, "snapshot_partition") as snapshot,
+            patch.object(driver.time, "sleep"),
+            patch.object(driver, "run", side_effect=[
+                SimpleNamespace(stdout=""), SimpleNamespace(stdout="Size: 0"),
+                SimpleNamespace(stdout="Size: 1492"),
+            ]) as stat,
+        ):
+            driver.wait_for_build_output(vm, work, "disk", "/tmp/app-current", 5)
+        self.assertEqual(snapshot.call_count, 3)
+        for call in stat.call_args_list:
+            self.assertIn("stat /tmp/app-current", call.args[0])

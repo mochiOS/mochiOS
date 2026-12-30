@@ -470,7 +470,7 @@ def default_plan(
         "build-v1": [
             Check("guest", "equals", "A"),
             Check("build.exit", "equals", 0),
-            Check("build.output", "contains", launch_marker),
+            Check("program.output", "contains", launch_marker),
             Check("sync.exit", "equals", 0),
             Check("binary.exists", "equals", True),
         ],

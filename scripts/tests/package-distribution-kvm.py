@@ -8,8 +8,8 @@ tampered-package rejection and removal.  Every stage is recorded by the state
 machine in ``scripts/testing/package_distribution.py``.
 
 Real runs need Linux, KVM, OVMF Secure Boot firmware, a virgl-capable DRM
-device, ``qemu-img``, ``sfdisk``, ``debugfs`` and an image built with
-``USER_INSTALL_DEVELOPER_TOOLS=y``.  ``--dry-run`` starts no VM and validates the
+device, ``qemu-img``, ``sfdisk``, ``debugfs`` and a guest A image with
+the native SDK installed.  ``--dry-run`` starts no VM and validates the
 procedure and the state machine instead.
 """
 
@@ -26,6 +26,7 @@ import signal
 import subprocess
 import sys
 import time
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -146,7 +147,7 @@ def export_partition(image, image_format, partition_type, output, layout=None):
             [
                 "dd", f"if={image}", f"of={output}", "bs=1M",
                 "iflag=skip_bytes,count_bytes", f"skip={start}", f"count={size}",
-                "status=none",
+                "conv=sparse", "status=none",
             ],
             check=True,
         )
@@ -237,7 +238,7 @@ _KEYMAP = {
     "}": "bracket_right", ",": "comma", "!": "1", "?": "slash",
     "#": "3", "%": "5", "^": "6", "@": "2",
 }
-_SHIFTED = set('<>|&$_:;"~()*+[]{}!?#%@^')
+_SHIFTED = set('<>|&$_:;"~()*+{}!?#%@^')
 
 
 def key_for(character):
@@ -366,14 +367,19 @@ def terminal_console(vm, label, consent, prompt=PROMPT):
     return GuestConsole(vm, label, consent, prompt)
 
 
-def snapshot_partition(vm, partition_type, output, layout, image_format="qcow2"):
+def snapshot_partition(vm, partition_type, output, layout, image_format=None):
     """Pause, flush, export one partition, resume.  The VM keeps running."""
     vm.qmp.command("stop")
     try:
-        vm.qmp.command(
+        message = vm.qmp.command(
             "human-monitor-command", {"command-line": 'qemu-io osdisk "flush"'}
         )
-        export_partition(vm.directory / "disk.qcow2", image_format, partition_type, output, layout)
+        if message.strip():
+            raise RuntimeError(f"disk flush failed: {message}")
+        if image_format is None:
+            image_format = getattr(vm, "image_format", "qcow2")
+        disk = "disk.img" if image_format == "raw" else "disk.qcow2"
+        export_partition(vm.directory / disk, image_format, partition_type, output, layout)
     finally:
         vm.qmp.command("cont")
 
@@ -422,13 +428,88 @@ class Terminated(Exception):
     """Raised from the SIGTERM handler so the finally cleanup still runs."""
 
 
-def extract_guest_binary(vm, work, options, layout, label, run=None):
+def wait_for_build_output(vm, work, layout, binary, timeout):
+    """Avoid typing into a busy compiler. Missing output still needs its exit code."""
+    deadline = time.monotonic() + timeout
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        data = Path(tmp) / "data.img"
+        delay = 1
+        while time.monotonic() < deadline:
+            time.sleep(delay)
+            vm.check()
+            snapshot_partition(vm, DATA_PARTITION, data, layout)
+            result = run(["debugfs", "-R", f"stat {binary}", data], check=True)
+            if re.search(r"\bSize: +[1-9]", result.stdout):
+                return
+            delay = min(5, delay * 2)
+
+
+def build_in_terminal(console, work, options, layout):
+    """Run non-interactive commands only. Terminal stdout is private, not serial."""
+    token = secrets.token_hex(12)
+    prefix = f"/tmp/build-{token}"
+    binary = f"{options.binary_path}-{token}"
+    def target(command):
+        # Substitute only a complete argument, never a substring of a source path.
+        words = command.split(" ")
+        if options.binary_path not in words:
+            raise ValueError("expected --binary-path as a separate argument in " + command)
+        return " ".join(binary if word == options.binary_path else word for word in words)
+
+    steps = [
+        'export PATH="/libraries/mochios-sdk/bin:$PATH"',
+        target(options.build_command),
+        binary,
+        target(options.sync_command),
+    ]
+    results = []
+    for index, command in enumerate(steps):
+        started = time.monotonic()
+        text = ""
+        if index == 2:
+            command += f" > {prefix}.out"
+        console.type_text(command)
+        console.tap("ret")
+        if index == 1:
+            wait_for_build_output(console.vm, work, layout, binary, options.command_timeout)
+        console.type_text(f"echo {token}-$?-end > {prefix}.{index}")
+        console.tap("ret")
+        # Never run a stale binary after a failed build. Each marker belongs
+        # to this invocation only. Commands must not read the terminal.
+        with tempfile.TemporaryDirectory(dir=work) as tmp:
+            data = Path(tmp) / "data.img"
+            deadline = time.monotonic() + options.command_timeout
+            delay = .5
+            while time.monotonic() < deadline:
+                time.sleep(delay)
+                console.vm.check()
+                snapshot_partition(console.vm, DATA_PARTITION, data, layout)
+                marker = run(["debugfs", "-R", f"cat {prefix}.{index}", data], check=True)
+                match = re.fullmatch(rf"{token}-([0-9]{{1,3}})-end\n", marker.stdout)
+                if match:
+                    status = int(match[1])
+                    if status:
+                        raise RuntimeError(f"guest A: {command} exited {status}")
+                    break
+                delay = min(delay * 2, 5)
+            else:
+                raise TimeoutError(f"guest A: no complete status for {command}")
+            if index == 2:
+                output = debugfs_export(data, prefix + ".out", Path(tmp) / "stdout")
+                text = output.read_text(encoding="utf-8")
+                if options.launch_marker not in text:
+                    raise RuntimeError("guest A: built program output did not match")
+            results.append(CommandOutput(steps[index], status, text, time.monotonic() - started))
+    return results[1:]
+
+
+def extract_guest_binary(vm, work, binary_path, layout, label, run=None):
     """Export the built ELF from the guest Data partition and validate it."""
     data = work / f"data-a-{label}.img"
     snapshot_partition(vm, DATA_PARTITION, data, layout)
     binary = work / f"hello-{label}"
     try:
-        debugfs_export(data, options.binary_path, binary)
+        debugfs_export(data, binary_path, binary)
     finally:
         data.unlink(missing_ok=True)
     summary = elf_summary(binary)
@@ -805,6 +886,7 @@ def real_run(options):
     if not image.is_file():
         raise RuntimeError(f"OS image not found: {image} (build it or pass --image)")
     image = image.resolve()
+    builder = (options.builder_image or image).resolve(strict=True)
     for tool in (options.mpack, options.msign):
         if not Path(tool).is_file():
             raise RuntimeError(f"host tool not found: {tool} (pass --mpack/--msign)")
@@ -870,21 +952,22 @@ def real_run(options):
     try:
         print("[guest] booting guest A", file=sys.stderr, flush=True)
         (directory / "guest-a").mkdir()
-        vm_a = VM(ROOT, directory / "guest-a", image, options.timeout)
+        context["builder_image"] = {"path": str(builder), "sha256": sha256_file(builder)}
+        vm_a = VM(ROOT, directory / "guest-a", builder, options.timeout)
         console_a = terminal_console(vm_a, "A", [], options.prompt)
         extract_json, installed_entry = EXTRACT_JSON, INSTALLED_ENTRY
 
         def build_v1():
-            output = console_a.run(options.build_command, options.command_timeout, expect=(0,))
+            output, program, sync = build_in_terminal(console_a, work, options, builder)
             run.observe("guest", "A")
             run.observe("build.exit", output.exit_code)
-            run.observe("build.output", output.text)
+            run.observe("program.output", program.text)
+            run.measure("program.seconds", round(program.seconds, 3))
             run.measure("build.seconds", round(output.seconds, 3))
             run.add_log("guest-a/serial.log")
-            sync = console_a.run(options.sync_command, options.command_timeout)
             run.observe("sync.exit", sync.exit_code)
             binary, _digest, _summary = extract_guest_binary(
-                vm_a, work, options, image, "v1", run
+                vm_a, work, program.command, builder, "v1", run
             )
             run.observe("binary.exists", True)
             return binary
@@ -924,12 +1007,9 @@ def real_run(options):
         # Only one VM runs at a time: A is stopped and collected below before
         # B starts.  The build-v2 stage later re-verifies the artifacts.
         print("[guest] building hello for v2 in guest A", file=sys.stderr, flush=True)
-        build_v2_output = console_a.run(
-            options.build_command, options.command_timeout, expect=(0,)
-        )
-        sync_v2 = console_a.run(options.sync_command, options.command_timeout)
+        build_v2_output, program_v2, sync_v2 = build_in_terminal(console_a, work, options, builder)
         binary_v2, binary_v2_digest, binary_v2_summary = extract_guest_binary(
-            vm_a, work, options, image, "v2"
+            vm_a, work, program_v2.command, builder, "v2"
         )
         v2 = package_release(
             options, work, options.version_v2, binary_v2, directory / "prepare-v2.log"
@@ -950,7 +1030,7 @@ def real_run(options):
         }
         prepared["build_v2"] = {
             "build.exit": build_v2_output.exit_code,
-            "build.output": build_v2_output.text[-2000:],
+            "program.output": program_v2.text[-2000:],
             "sync.exit": sync_v2.exit_code,
             "binary.sha256": binary_v2_digest,
             "binary.elf": binary_v2_summary,
@@ -1032,7 +1112,7 @@ def real_run(options):
             run.observe("binary.reproducible", prepared["build_v2"]["binary.reproducible"])
             run.observe("injected.sha256", repacked["sha256"])
             run.measure("guest.build.exit", prepared["build_v2"]["build.exit"])
-            run.measure("guest.build.output", prepared["build_v2"]["build.output"])
+            run.measure("guest.program.output", prepared["build_v2"]["program.output"])
             run.measure("binary.elf", prepared["build_v2"]["binary.elf"])
             preserve_release(repacked, artifacts / "rebuild-v2")
             run.add_log("package-v2.log")
@@ -1156,9 +1236,10 @@ def parse_options(argv):
     parser.add_argument("--timeout", type=int, default=1800, help="overall VM deadline per guest")
     parser.add_argument("--command-timeout", type=int, default=600)
     parser.add_argument("--install-timeout", type=int, default=300)
-    parser.add_argument("--build-command", default="/libraries/mochios-sdk/samples/hello/build.sh")
+    parser.add_argument("--builder-image", type=Path, help="offline raw image with SDK installed for guest A")
+    parser.add_argument("--build-command", help="non-interactive compiler invocation for guest A")
     parser.add_argument("--binary-path", default="/tmp/hello")
-    parser.add_argument("--sync-command", default="sync", help="guest command that flushes the filesystem before extraction")
+    parser.add_argument("--sync-command", help="guest command that flushes the filesystem before extraction")
     parser.add_argument("--prompt", default="/ $", help="shell prompt suffix used to detect command completion")
     parser.add_argument("--not-found-marker", default="No such file or directory")
     parser.add_argument("--pkg", default="/system/bin/pkg")
@@ -1187,6 +1268,13 @@ def parse_options(argv):
         parser.error("--version-v1 and --version-v2 must differ")
     if not options.launch_marker:
         parser.error("--launch-marker must not be empty")
+    if not re.fullmatch(r"/[A-Za-z0-9_./-]+", options.binary_path) or ".." in options.binary_path.split("/"):
+        parser.error("invalid guest binary path")
+    if options.build_command is None:
+        options.build_command = (f"/libraries/mochios-sdk/bin/clang -O2 -o {options.binary_path} "
+                                 "/libraries/mochios-sdk/samples/hello/hello.c")
+    if options.sync_command is None:
+        options.sync_command = f"/system/bin/sync {options.binary_path}"
     if not options.prompt or not options.sync_command or not options.not_found_marker:
         parser.error("--prompt, --sync-command and --not-found-marker must not be empty")
     for name in ("build_command", "binary_path", "pkg", "ls", "inbox", "payload_path"):

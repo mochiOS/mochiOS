@@ -114,7 +114,7 @@ SDK のインストールはこのドライバでは行いません。省略時�
 | `install-v1` | `pkg install /tmp/pkgtest/org.mochios.hello-1.0.0-x86_64.mpkg` | 終了値0、`pkg list --json` が1.0.0かつ`installed=true`、`/bin/hello` が存在 |
 | `launch-v1` | `/bin/hello` | 終了値0、`hello from mochiOS` を出力 |
 | `update-v2` | `pkg update /tmp/pkgtest/org.mochios.hello-2.0.0-x86_64.mpkg` | 終了値0、一覧が2.0.0、`/bin/hello` が起動 |
-| `reject-tampered` | `pkg update /tmp/pkgtest/hello-2.0.1-tampered.mpkg` | 終了値が4（拒否）または5（検証失敗）、一覧は2.0.0のまま、`/bin/hello` は引き続き起動 |
+| `reject-tampered` | `pkg update /tmp/pkgtest/hello-2.0.1-tampered.mpkg` | 終了値5（検証失敗）、一覧は2.0.0のまま、`/bin/hello` は引き続き起動 |
 | `remove` | `pkg remove org.mochios.hello` | 終了値0、`pkg list --json` が終了値0で解析可能なJSONを返し一覧から消える、`ls` が非0かつ `No such file or directory` を出力 |
 
 導入・更新・削除には保護された画面での同意や本人確認が必要です。
@@ -147,11 +147,11 @@ QMP/VNCソケット、ゲストBのraw複製を削除します。SIGTERMは例�
 | --- | --- |
 | `build-v1` | `guest=A`、`build.exit=0`、`program.output` が greeting を含む、`sync.exit=0`、`binary.exists=true` |
 | `package-v1` | `mpack.exit=0`、`sign.exit=0`、`verify.exit=0`、`release.exit=0`、`mpkg.sha256` がSHA-256形式、`manifest.version=1.0.0` |
-| `install-v1` | `guest=B`、`install.exit=0`、`list.version=1.0.0`、`list.installed=true`、`payload.exists=true` |
+| `install-v1` | `guest=B`、`install.exit=0`、`list.exit=0`、`list.version=1.0.0`、`list.installed=true`、`payload.exists=true` |
 | `launch-v1` | `launch.exit=0`、`launch.output` が greeting を含む |
 | `build-v2` | `sync.exit=0`、`verify.exit=0`、`manifest.version=2.0.0`、`binary.reproducible=true`、`mpkg.sha256 != v1`、`payload.sha256` がELFのSHA-256と一致、`injected.sha256` が注入済みMPKGと一致 |
-| `update-v2` | `update.exit=0`、`list.version=2.0.0`、`launch.exit=0` |
-| `reject-tampered` | `update.exit ∈ {4,5}`、`list.version=2.0.0`、`launch.exit=0` |
+| `update-v2` | `update.exit=0`、`list.exit=0`、`list.version=2.0.0`、`list.installed=true`、`launch.exit=0`、`launch.output` が greeting を含む |
+| `reject-tampered` | `update.exit=5`、`list.exit=0`、`list.version=2.0.0`、`list.installed=true`、`launch.exit=0`、`launch.output` が greeting を含む |
 | `remove` | `remove.exit=0`、`list.exit=0`、`list.absent=true`、`payload.absent=true`、`payload.absent.output` が not-found を含む、`evidence.captured=true` |
 
 `build-v2` のゲストビルドと`sync`は、VMを同時に動かさないためゲストAの1セッションで
@@ -170,7 +170,7 @@ manifestのpayload digestとELFのSHA-256も結び付けます。2回のゲス�
 - 段階の順序を飛ばして開始することはできない（状態機械が拒否する）。
 - ゲストのpanic、PAGE FAULT、起動失敗、QMP切断、タイムアウトは、その段階の失敗として記録し
   VMを回収する。
-- `reject-tampered` は終了値0や「既に導入済み」でも失敗。終了値が4/5でも、versionが
+- `reject-tampered` は終了値0や「既に導入済み」でも失敗。権限不足（4）は合格としない。終了値が5でも、versionが
   変わったり`/bin/hello`が起動しなければ失敗。
 - `pkg list --json` が終了値0でもJSONとして解析できない場合、`remove` は「不在」と
   みなさず失敗する。`ls` は終了値だけでなく、期待する not-found 出力を含むことを確認する。
@@ -297,7 +297,7 @@ python3 scripts/tests/package-distribution-kvm.py \
 | `--min-os-version` | `1.0.0`（`mochipkg.py release --min-os-version` へ渡す） |
 | `--mpack` / `--msign` | `out/build/os/host-tools/release/{mpack,msign}`（存在する候補を探索） |
 | `--certificate` / `--signing-key` / `--root-public-key` | `tools/devkit/fixtures/development/` |
-| `--consent-pattern` / `--consent-response` | `(?i)(approve\|allow\|consent\|permission)` / `y` |
+| `--consent-pattern` / `--consent-response` | 既定で自動入力は無効。明示的にパターンを指定した場合のみ応答（既定値 `y`） |
 | `--timeout` / `--command-timeout` / `--install-timeout` | 1800 / 600 / 300 秒 |
 
 ホスト試験は [`tests/catalog.toml`](../../tests/catalog.toml) の `package-distribution` に登録しています。
@@ -345,9 +345,9 @@ TLS試験用の証明書についての調査結果:
 
 | 確認 | 結果 |
 | --- | --- |
-| `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 38件成功 |
+| `python3 -m unittest scripts.testing.package_distribution scripts.testing.mock_release_server` | 40件成功 |
 | `python3 scripts/tests/package-distribution-kvm.py --dry-run` | 終了値0、`status=not-run`、全8段階が`not-run`、未観測の段階が成功にならないことと段階順の到達性を確認 |
-| `python3 -m unittest discover -s tests -p test_distribution_builder.py` | 7件成功。古い実行ファイル、未生成、非ゼロ終了、不完全な記録、同期失敗を含む |
+| `python3 -m unittest discover -s tests -p test_distribution_builder.py` | 9件成功。古い実行ファイル、未生成、非ゼロ終了、不完全な記録、同期失敗、不正な一覧、既定の応答設定を含む |
 | QEMU/KVMでの2ゲストE2E | **未完了**。SDK 未導入の負例では Clang の起動が終了コード127で失敗し、0/8で停止（20261230T043724Z-f2c3ecd6） |
 
 ### SDK 導入済みゲストでの部分試験
@@ -370,8 +370,6 @@ TLS試験用の証明書についての調査結果:
 
 ## 統合時の未確定点
 
-- `pkg list --json` の正確な出力形（一覧が配列か `packages` キーか）は両方を受け付ける実装に
-  しているが、実際の出力で確認が必要。
 - 同意プロンプトの文言と応答（`y` か Enter か、パスワード欄か）。
 - `package.service` / `signature.service` のログファイル名。
 - ゲストの `/tmp` が起動時に消去されるか。消去されるなら `--inbox` を変更する。

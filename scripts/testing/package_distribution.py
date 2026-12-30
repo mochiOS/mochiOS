@@ -461,7 +461,6 @@ def default_plan(
     version_v2="2.0.0",
     launch_marker="hello from mochiOS",
     previous_sha256=None,
-    rejection_codes=(4, 5),
     payload_sha256=None,
     not_found_marker="No such file or directory",
 ):
@@ -485,6 +484,7 @@ def default_plan(
         "install-v1": [
             Check("guest", "equals", "B"),
             Check("install.exit", "equals", 0),
+            Check("list.exit", "equals", 0),
             Check("list.version", "equals", version_v1),
             Check("list.installed", "equals", True),
             Check("payload.exists", "equals", True),
@@ -503,13 +503,19 @@ def default_plan(
         ],
         "update-v2": [
             Check("update.exit", "equals", 0),
+            Check("list.exit", "equals", 0),
             Check("list.version", "equals", version_v2),
+            Check("list.installed", "equals", True),
             Check("launch.exit", "equals", 0),
+            Check("launch.output", "contains", launch_marker),
         ],
         "reject-tampered": [
-            Check("update.exit", "one-of", list(rejection_codes)),
+            Check("update.exit", "equals", 5),
+            Check("list.exit", "equals", 0),
             Check("list.version", "equals", version_v2),
+            Check("list.installed", "equals", True),
             Check("launch.exit", "equals", 0),
+            Check("launch.output", "contains", launch_marker),
         ],
         "remove": [
             Check("remove.exit", "equals", 0),
@@ -707,6 +713,18 @@ class StateMachineTests(unittest.TestCase):
                 DistributionRun(run_id)
         with self.assertRaises(ValueError):
             DistributionRun("run", mode="smoke")
+
+    def test_refused_permission_is_not_tamper_detection(self):
+        checks = {c.name: c for c in default_plan()["reject-tampered"]}
+        for code in (0, 1, 2, 3, 4, 5, 6, 127):
+            self.assertEqual(checks["update.exit"].evaluate(code)[0], code == 5)
+
+    def test_updated_package_must_still_be_installed_and_work(self):
+        for stage in ("update-v2", "reject-tampered"):
+            checks = {c.name: c for c in default_plan()[stage]}
+            self.assertFalse(checks["list.exit"].evaluate(1)[0])
+            self.assertFalse(checks["list.installed"].evaluate("false")[0])
+            self.assertFalse(checks["launch.output"].evaluate("")[0])
 
     def test_default_plan_is_complete_and_well_formed(self):
         plan = default_plan(previous_sha256="a" * 64, payload_sha256="b" * 64)

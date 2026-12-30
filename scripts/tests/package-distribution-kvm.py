@@ -737,7 +737,6 @@ def execute_stage(run, stage_id, action, extra_checks=()):
         version_v2=run.versions["v2"],
         launch_marker=run.launch_marker,
         previous_sha256=run.previous_sha256,
-        rejection_codes=run.rejection_codes,
         payload_sha256=run.payload_sha256,
         not_found_marker=run.not_found_marker,
     )[stage_id]) + list(extra_checks)
@@ -762,42 +761,26 @@ def attach_run_values(run, options, launch_marker):
     run.launch_marker = launch_marker
     run.previous_sha256 = None
     run.payload_sha256 = None
-    run.rejection_codes = (4, 5)
     run.not_found_marker = options.not_found_marker
 
 
-def install_json_helper():
-    import json as _json
-
-    decoder = _json.JSONDecoder()
-
-    def extract_json(text):
-        for index, character in enumerate(text):
-            if character not in "[{":
-                continue
-            try:
-                value, _end = decoder.raw_decode(text[index:])
-            except _json.JSONDecodeError:
-                continue
-            return value
-        return None
-
-    def installed_entry(value, package_id):
-        if isinstance(value, dict):
-            rows = value.get("packages") or value.get("results") or [value]
-        elif isinstance(value, list):
-            rows = value
-        else:
-            return None
-        for row in rows:
-            if isinstance(row, dict) and row.get("package_id") == package_id:
-                return row
-        return None
-
-    return extract_json, installed_entry
-
-
-EXTRACT_JSON, INSTALLED_ENTRY = install_json_helper()
+def installed_entry(text, package_id):
+    """Read exactly one complete pkg list array, excluding serial diagnostics."""
+    starts = list(re.finditer(r"(?m)^[ \t]*\[(?=[ \t]*[\]\r\n{])", text))
+    if len(starts) != 1:
+        raise ValueError("expected one pkg list array")
+    rows, end = json.JSONDecoder().raw_decode(text, text.index("[", starts[0].start()))
+    if text[end:].partition("\n")[0].strip():
+        raise ValueError("trailing data after pkg list")
+    entries = {}
+    for row in rows:
+        if (not isinstance(row, dict) or not isinstance(row.get("package_id"), str)
+                or not row["package_id"] or row["package_id"] in entries
+                or not isinstance(row.get("version"), str) or not row["version"]
+                or row.get("installed") is not True):
+            raise ValueError("invalid or duplicate installed package")
+        entries[row["package_id"]] = row
+    return entries.get(package_id)
 
 
 def dry_run(options):
@@ -955,7 +938,6 @@ def real_run(options):
         context["builder_image"] = {"path": str(builder), "sha256": sha256_file(builder)}
         vm_a = VM(ROOT, directory / "guest-a", builder, options.timeout)
         console_a = terminal_console(vm_a, "A", [], options.prompt)
-        extract_json, installed_entry = EXTRACT_JSON, INSTALLED_ENTRY
 
         def build_v1():
             output, program, sync = build_in_terminal(console_a, work, options, builder)
@@ -1071,7 +1053,8 @@ def real_run(options):
             run.observe("guest", "B")
             run.observe("install.exit", output.exit_code)
             listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
-            entry = installed_entry(extract_json(listing.text), options.package_id)
+            run.observe("list.exit", listing.exit_code)
+            entry = installed_entry(listing.text, options.package_id)
             run.observe("list.version", entry.get("version") if entry else None)
             run.observe("list.installed", bool(entry and entry.get("installed")))
             exists = console_b.run(f"{options.ls} {options.payload_path}", options.command_timeout)
@@ -1127,10 +1110,13 @@ def real_run(options):
             output = console_b.run(f"{options.pkg} update {path}", options.install_timeout)
             run.observe("update.exit", output.exit_code)
             listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
-            entry = installed_entry(extract_json(listing.text), options.package_id)
+            run.observe("list.exit", listing.exit_code)
+            entry = installed_entry(listing.text, options.package_id)
             run.observe("list.version", entry.get("version") if entry else None)
+            run.observe("list.installed", entry is not None)
             launched = console_b.run(options.payload_path, options.command_timeout)
             run.observe("launch.exit", launched.exit_code)
+            run.observe("launch.output", launched.text)
             run.measure("update.seconds", round(output.seconds, 3))
 
         execute_stage(run, "update-v2", update_v2)
@@ -1140,10 +1126,13 @@ def real_run(options):
             output = console_b.run(f"{options.pkg} update {path}", options.install_timeout)
             run.observe("update.exit", output.exit_code)
             listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
-            entry = installed_entry(extract_json(listing.text), options.package_id)
+            run.observe("list.exit", listing.exit_code)
+            entry = installed_entry(listing.text, options.package_id)
             run.observe("list.version", entry.get("version") if entry else None)
+            run.observe("list.installed", entry is not None)
             launched = console_b.run(options.payload_path, options.command_timeout)
             run.observe("launch.exit", launched.exit_code)
+            run.observe("launch.output", launched.text)
             run.measure("rejected.output", output.tail())
 
         execute_stage(run, "reject-tampered", reject_tampered)
@@ -1155,14 +1144,7 @@ def real_run(options):
             run.observe("remove.exit", output.exit_code)
             listing = console_b.run(f"{options.pkg} list --json", options.command_timeout)
             run.observe("list.exit", listing.exit_code)
-            parsed = extract_json(listing.text)
-            if parsed is None:
-                # A broken listing is not "absent": fail instead of passing.
-                raise RuntimeError(
-                    "pkg list --json did not produce parseable JSON after removal: "
-                    + listing.tail()
-                )
-            entry = installed_entry(parsed, options.package_id)
+            entry = installed_entry(listing.text, options.package_id)
             run.observe("list.absent", entry is None)
             exists = console_b.run(f"{options.ls} {options.payload_path}", options.command_timeout)
             run.observe("payload.absent.output", exists.text)
@@ -1258,7 +1240,7 @@ def parse_options(argv):
     parser.add_argument("--certificate", type=Path, default=ROOT / "tools/devkit/fixtures/development/developer.cert.b64")
     parser.add_argument("--signing-key", type=Path, default=ROOT / "tools/devkit/fixtures/development/developer.key")
     parser.add_argument("--root-public-key", type=Path, default=ROOT / "tools/devkit/fixtures/development/issuer.pub")
-    parser.add_argument("--consent-pattern", default=r"(?i)(approve|allow|consent|permission)")
+    parser.add_argument("--consent-pattern", default=None)
     parser.add_argument("--consent-response", default="y")
     parser.add_argument("--unix-time", type=int, default=None, help="certificate validity time (default: now)")
     options = parser.parse_args(argv)

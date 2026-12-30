@@ -85,3 +85,17 @@ class BuilderTests(unittest.TestCase):
         self.assertEqual(snapshot.call_count, 3)
         for call in stat.call_args_list:
             self.assertIn("stat /tmp/app-current", call.args[0])
+
+class GuestListingTests(unittest.TestCase):
+    def test_default_console_does_not_answer_serial_messages(self):
+        self.assertIsNone(driver.parse_options([]).consent_pattern)
+
+    def test_only_complete_listing_can_prove_removal(self):
+        row = '{"package_id":"app","version":"2","installed":true}'
+        for text in ("{}", "[log] status", "[" + row, "[{}]", "[]\n[]",
+                     "[false]", "[" + row + "," + row + "]", "[]broken"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                driver.installed_entry(text, "app")
+        self.assertIsNone(driver.installed_entry("[log] status\r\n[]\r\n", "app"))
+        listing = "pkg list --json\r\n[\r\n  " + row + "\r\n]\r\n"
+        self.assertEqual(driver.installed_entry(listing, "app")["version"], "2")

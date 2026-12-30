@@ -339,6 +339,9 @@ if [[ ! -f "${OVMF_VARS}" || ( -z "${OVMF_VARS_EXTERNAL}" && -z "${MDEV_RUNTIME_
     cp "${OVMF_VARS_TEMPLATE}" "${OVMF_VARS}"
 fi
 OS_DISK="${MDEV_IMAGE:-${ARTIFACT_DIR}/disk.img}"
+if [[ -n "${MDEV_PACKAGE:-}" ]]; then
+    python3 "${SCRIPT_DIR}/testing/inbox.py"
+fi
 if [[ "${SMOKE_TEST:-0}" == "1" ]]; then
     OS_DISK="${RUN_DIR}/disk.img"
     if [[ "${SMOKE_PROGRESS:-0}" == "1" ]]; then echo "[smoke] copying isolated disk for this boot"; fi

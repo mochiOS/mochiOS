@@ -1,7 +1,11 @@
 """Prepare a disposable copy with the test plan on the Data partition."""
+import hashlib
 import json
+import os
+import re
 from pathlib import Path
 import subprocess
+import tempfile
 
 DATA_PARTITION = "6d6f6368-694F-5300-8000-6d5061727402"
 
@@ -100,3 +104,47 @@ def prepare_guest_disk(base_image, destination, files):
         import_partition(destination, data)
     finally:
         data.unlink(missing_ok=True)
+
+
+def stage_package(disk, package):
+    """Copy a package to a fresh development disk, without installing it."""
+    disk = disk.resolve()
+    env = dict(os.environ, LC_ALL="C")
+    guest = "/tmp/install.mpkg"
+    if not package.is_file() or package.stat().st_size == 0:
+        raise ValueError("expected a nonempty package file")
+    with tempfile.TemporaryDirectory(dir=disk.parent) as tmp:
+        partition = Path(tmp) / "data.img"
+        export_partition(disk, partition)
+        # Only constant names enter debugfs commands, even for unusual host paths.
+        with package.open("rb") as source:
+            expected = hashlib.file_digest(source, "sha256").digest()
+            source.seek(0)
+            result = run(["debugfs", "-w", "-R", f"write /proc/self/fd/0 {guest}",
+                          partition], stdin=source, env=env)
+        if "Allocated inode:" not in result.stdout:
+            raise RuntimeError(f"cannot stage {guest}: {result.stderr.strip()}")
+        run(["debugfs", "-w", "-R", f"set_inode_field {guest} mode 0100644", partition])
+        info = run(["debugfs", "-R", f"stat {guest}", partition], env=env)
+        if not re.search(r"Type:\s+regular\s+Mode:\s+0644\b", info.stdout):
+            raise RuntimeError("guest package is not a readable regular file")
+        run(["debugfs", "-R", f"dump {guest} check.mpkg", partition], cwd=tmp)
+        with (Path(tmp) / "check.mpkg").open("rb") as check:
+            if hashlib.file_digest(check, "sha256").digest() != expected:
+                raise RuntimeError("guest package failed read-back verification")
+        import_partition(disk, partition)
+
+
+if __name__ == "__main__":
+    import sys
+
+    if os.environ.get("MDEV_DISK_MODE") != "fresh" or not os.environ.get("MDEV_RUNTIME_DIR"):
+        sys.exit("MDEV_PACKAGE requires a fresh mdev disk")
+    disk = Path(os.environ["MDEV_RUNTIME_DIR"]) / "disk.img"
+    if str(disk) != os.environ.get("MDEV_IMAGE") or disk.is_symlink() or disk.stat().st_nlink != 1:
+        sys.exit("expected a private mdev disk")
+    try:
+        stage_package(disk, Path(os.environ["MDEV_PACKAGE"]))
+    except (ValueError, RuntimeError, OSError) as error:
+        sys.exit(f"package staging failed: {error}")
+    print("[run] copied /tmp/install.mpkg to the guest (not installed)")

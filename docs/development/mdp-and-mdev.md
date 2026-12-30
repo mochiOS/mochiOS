@@ -83,6 +83,27 @@ Stopping sends SIGTERM to the emulator's process group, escalating after the
 timeout; it does not request a graceful guest OS shutdown. Shut down inside the
 guest first when retaining guest filesystem state matters.
 
+### Transfer a package at boot
+
+From the workspace root on Linux, point `MDEV_PACKAGE` at one local MPKG:
+
+```sh
+MDEV_PACKAGE="applications/counter/out/counter.mpkg" mmake run-existing
+```
+
+The runner uses sfdisk, dd and debugfs on the fresh private disk before
+QEMU starts. It checks the file contents and permissions on the staged Data
+partition. Missing tools, an existing destination or insufficient space stop
+the launch. The runner refuses persistent VMs. Use only packages intended to
+be readable by every guest user. The file remains on that private disk until
+the disk is replaced or removed.
+
+In the guest, install the signed package from Terminal with
+`sudo /system/bin/mpk install /tmp/install.mpkg`. The transfer neither
+starts the app nor supplies credentials or installation approval.
+
+### Persistent VMs
+
 For persistent installer experiments, register a separate VM:
 
 ```sh

@@ -27,9 +27,9 @@ def boot(root, directory, image, trial):
             print(marker, flush=True)
         vm.terminal()
         if trial:
-            # The supervisor observes the original desktop for 30s.
-            # Leave time for it and check the durable record after QEMU exits.
-            deadline = time.monotonic() + 40
+            # Allow 15s to first refresh, 30s of observations, one refresh
+            # interval, delivery and durable update. Verify the disk below.
+            deadline = time.monotonic() + 60
             while time.monotonic() < deadline:
                 vm.check()
                 time.sleep(.5)

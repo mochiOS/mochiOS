@@ -55,12 +55,23 @@ if "$gpt_probe" "$image" "00000000-0000-0000-0000-000000000001" \
 fi
 
 cmp -s "$esp_image" <(dd if="$image" bs=1M skip="$esp_start" count="$esp_mb" status=none)
-initfs_image=$initfs
-if debugfs -R 'ls -p /' "$initfs_image" 2>/dev/null \
-    | awk -F/ '$6 == "ext2.cext" || $6 == "disk.cext" { found=1 } END { exit !found }'; then
-    echo "retired CEXT must not be staged in initfs" >&2
-    exit 1
-fi
+# The resource area is exactly the descriptor. No filesystem, staged
+# executable, provider directories or build markers may precede the index.
+python3 - "$initfs" <<'PYTHON'
+import struct
+import sys
+from pathlib import Path
+
+data = Path(sys.argv[1]).read_bytes()
+magic, version, header, resources, offset, length, config, index, platform, startup = struct.unpack_from(
+    '<8sIIQQQQQII', data)
+if (magic, version, header, resources) != (b'MNUBMOD\0', 5, 64, 64):
+    sys.exit("unexpected initfs descriptor or extra resource payload")
+if offset != resources + config + index + platform + startup or offset + length != len(data):
+    sys.exit("invalid initfs ranges")
+if data[offset:offset+7] != b'\x7fELF\x02\x01\x01' or platform != 32:
+    sys.exit("missing initial ELF or System digest")
+PYTHON
 boot_a_image=$temp_dir/boot-a.img
 boot_b_image=$temp_dir/boot-b.img
 dd if="$image" of="$boot_a_image" bs=1M skip="$boot_a_start" count="$boot_mb" status=none

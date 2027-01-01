@@ -9,28 +9,37 @@ use File::Temp qw(tempfile);
 # append selected configuration, module index and ELF without changing filesystem blocks.
 my @selector = $ENV{CEXT_CLI} ? ($ENV{CEXT_CLI}) : ('bash', dirname($0) . '/../../cexts/cext');
 my ($operation, $image, $resource_bytes, $executable, $configuration, $extension_stage, $platform_data) = @ARGV;
-die "usage: $0 check <image> <resource-bytes> | pack <image> <resource-bytes> <ELF> [<kernel-config>|-] [<extension-stage>] [<platform-data>|-]\n"
+die "usage: $0 compact <image> 64 <ELF> ... | check <image> <resource-bytes> | pack <image> <resource-bytes> <ELF> [<kernel-config>|-] [<extension-stage>] [<platform-data>|-]\n"
     unless defined($operation) && defined($resource_bytes)
         && $resource_bytes =~ /\A[1-9][0-9]*\z/
         && (($operation eq 'check' && @ARGV == 3)
-            || ($operation eq 'pack' && @ARGV >= 4 && @ARGV <= 7));
+            || (($operation eq 'pack' || $operation eq 'compact') && @ARGV >= 4 && @ARGV <= 7));
 
-open my $input, '<:raw', $image or die "open $image: $!\n";
-my @image_stat = stat($input);
-seek($input, 1024, 0) or die "seek $image: $!\n";
-read($input, my $superblock, 60) == 60 or die "short ext2 superblock: $image\n";
-my $blocks = unpack('V', substr($superblock, 4, 4));
-my $log_block = unpack('V', substr($superblock, 24, 4));
-my $magic = unpack('v', substr($superblock, 56, 2));
-my $matches = $magic == 0xef53 && $log_block <= 6 && $blocks > 0
-    && $blocks * (1024 << $log_block) == $resource_bytes
-    && $image_stat[7] >= $resource_bytes;
-exit($matches ? 0 : 1) if $operation eq 'check';
-die "ext2 extent does not match resource size: $image\n" unless $matches;
-seek($input, 0, 0) or die "seek $image: $!\n";
-read($input, my $old_header, 64) == 64 or die "short boot header: $image\n";
-die "refusing to replace unknown ext2 boot data: $image\n"
-    unless $old_header eq "\0" x 64 || substr($old_header, 0, 8) eq "MNUBMOD\0";
+# MNUBMOD v5 permits an empty resource payload. The header is itself
+# part of the resource range. Only legacy pack/check need an ext2 source.
+my $input;
+my $mode = 0644;
+if ($operation eq 'compact') {
+    die "compact modules require the 64-byte header only\n" unless $resource_bytes == 64;
+} else {
+    open $input, '<:raw', $image or die "open $image: $!\n";
+    my @image_stat = stat($input);
+    seek($input, 1024, 0) or die "seek $image: $!\n";
+    read($input, my $superblock, 60) == 60 or die "short ext2 superblock: $image\n";
+    my $blocks = unpack('V', substr($superblock, 4, 4));
+    my $log_block = unpack('V', substr($superblock, 24, 4));
+    my $magic = unpack('v', substr($superblock, 56, 2));
+    my $matches = $magic == 0xef53 && $log_block <= 6 && $blocks > 0
+        && $blocks * (1024 << $log_block) == $resource_bytes
+        && $image_stat[7] >= $resource_bytes;
+    exit($matches ? 0 : 1) if $operation eq 'check';
+    die "ext2 extent does not match resource size: $image\n" unless $matches;
+    seek($input, 0, 0) or die "seek $image: $!\n";
+    read($input, my $old_header, 64) == 64 or die "short boot header: $image\n";
+    die "refusing to replace unknown ext2 boot data: $image\n"
+        unless $old_header eq "\0" x 64 || substr($old_header, 0, 8) eq "MNUBMOD\0";
+    $mode = $image_stat[2] & 0777;
+}
 
 open my $elf, '<:raw', $executable or die "open initial ELF $executable: $!\n";
 my $image_bytes = -s $elf;
@@ -100,14 +109,14 @@ sub copy_exact {
         $remaining -= $read;
     }
 }
-copy_exact($input, $output, $resource_bytes - 64);
+copy_exact($input, $output, $resource_bytes - 64) if defined $input;
 print {$output} $configuration_bytes or die "write kernel configuration: $!\n";
 print {$output} $module_bytes or die "write selected native modules: $!\n";
 print {$output} $platform_bytes or die "write selected platform data: $!\n";
 print {$output} $startup_bytes or die "write selected startup image: $!\n";
 copy_exact($elf, $output, $image_bytes);
-close($input) or die "close $image: $!\n";
+defined($input) && !close($input) and die "close $image: $!\n";
 close($elf) or die "close $executable: $!\n";
 close($output) or die "close boot module: $!\n";
-chmod($image_stat[2] & 0777, $temporary) == 1 or die "chmod boot module: $!\n";
+chmod($mode, $temporary) == 1 or die "chmod boot module: $!\n";
 rename($temporary, $image) or die "replace boot module $image: $!\n";

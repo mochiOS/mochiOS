@@ -11,6 +11,29 @@ mBootは、物理マシンとmochiOSの間で動くmnuベースのハイパー�
 
 ユーザーが触るOSはmochiOSです。Linuxは物理デバイスを動かすために使います。ChromiumやCounter-Strike 2などのLinuxアプリは、デバイス用Linuxとは別の仮想マシンで動かします。
 
+## USBからのライブ起動（開発用）
+
+リポジトリ直下で `mmake image` を実行すると、USB起動用の
+`out/images/hardware/mochiOS.img` が生成されます。GPT全体のイメージです。
+`mmake run` の通常の仮想ディスクとは異なります。現行のライブ構成は開発署名を使います。
+ファームウェアのSecure Bootでの信頼は別途必要です。
+
+- x86-64 UEFI、GOP、AMD SVM・NPT・AMD-Vi または Intel VMX・EPT・VT-d が必要です。
+  KVM試験のメモリは4 GiBです。実機ではファームウェアの予約領域や画面出力の維持にも依存します。
+- mBootは起動したEFIパーティションと同じUSB機器のSystemとDataだけを読み取ります。
+  512バイト論理セクターを使用します。DMA停止後に内容を照合し、Systemを読み取り専用に、
+  DataをRAM上の一時領域にします。再起動すると変更は失われます。
+- IPMのライブ起動承認後、Systemの私有メモリ内の矩形だけをmBootがGOPへ転送します。
+  物理フレームバッファやPCI機器をSystemに割り当てません。
+- ACPIでi8042が宣言された機種でPS/2キーボードとマウスの通常操作に対応します。
+  USBから起動できても、xHCIだけの入力機器はこの経路では使えません。
+  通常操作は管理者承認の入力証拠になりません。
+
+`mmake mboot-usb-test-kvm` は仮想USBだけを接続し、IPMの承認、Binderの描画、
+Dockのアプリ一覧をクリックで開きEscで閉じる操作を確認します。
+起動ログは `out/reports/mboot/usb-serial.log` に出力します。
+CPUとIOMMUの組み合わせはホストに従うため、各ベンダーの検証は別々に行います。
+
 ## 全体像
 
 ```mermaid

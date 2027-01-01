@@ -51,6 +51,33 @@ class DriverMetricsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(self.native, self.vm)
 
+    def test_lease_intervals_and_review(self):
+        review = "[mBoot] review timer=apic period=700 dispatches=2 total=9 longest=6 last=3"
+        events = list(serial_events([
+            "[mBoot] PCI shutdown ticks/ms=10 start=42 irq=1 dma=3 shared=7",
+            "[mBoot] cutoff ticks/ms=10 detection=2 dma=5 shared=4",
+            review,
+            "[mBoot] denied cutoff ticks/ms=20 dma=5 shared=4",
+            "Testing next",
+            review,
+        ]))
+        self.assertEqual([e["event"] for e in events],
+                         ["shutdown", "expiry", "last_review", "denied", "last_review"])
+        self.assertEqual(events[0]["shared_ms"], 0.7)
+        self.assertEqual(events[1]["elapsed_ms"], 1.1)
+        self.assertEqual(events[2]["total_ms"], 0.9)
+        self.assertEqual(events[2]["longest_ms"], 0.6)
+        self.assertEqual(events[3]["elapsed_ms"], 0.45)
+        self.assertNotIn("detection_ms", events[3])
+        self.assertIsNone(events[4]["total_ms"])
+
+    def test_incomplete_lease_record(self):
+        for line in ("[mBoot] cutoff ticks/ms=10 dma=5 shared=4",
+                     "[mBoot] denied cutoff ticks/ms=0 dma=5 shared=4",
+                     "[mBoot] review timer=apic period=7 dispatches=2 total=9 longest=3 last=1"):
+            with self.assertRaises(ValueError):
+                list(serial_events([line]))
+
     def test_serial(self):
         events = list(serial_events([
             "Testing first",

@@ -9,11 +9,14 @@ from pathlib import Path
 def serial_events(lines):
     scenario = None
     rate = None
+    cutoff_rate = None
     for line in lines:
+        # 再検査の TSC 周波数は直前の遮断記録からだけ取得する。
+        review_rate, cutoff_rate = cutoff_rate, None
         if line.startswith("Testing "):
             scenario = line.strip().split(maxsplit=1)[1]
             rate = None
-        if line.startswith("[mBoot] starting independent hypervisor"):
+        if line.startswith(("[mBoot] starting independent hypervisor", "[mBoot] UEFI SecureBoot=")):
             rate = None
         if line.startswith("[mBoot] isolated NVMe TSC kHz="):
             rate = int(line.split("=")[-1])
@@ -31,6 +34,28 @@ def serial_events(lines):
                 raise ValueError("invalid shutdown timing")
             yield dict(scenario=scenario, event="shutdown", **values,
                        **{k + "_ms": values[k] / clock for k in ("irq", "dma", "shared")})
+        elif line.startswith(("[mBoot] cutoff ticks/ms=", "[mBoot] denied cutoff ticks/ms=")):
+            denied = line.startswith("[mBoot] denied")
+            stages = ("dma", "shared") if denied else ("detection", "dma", "shared")
+            cutoff_rate = values.get("ticks/ms")
+            if not cutoff_rate or any(stage not in values for stage in stages):
+                raise ValueError("incomplete lease cutoff")
+            # PCI shutdown の累積値と違い、各段階は直前の段階からの差分。
+            yield dict(scenario=scenario, event="denied" if denied else "expiry", **values,
+                       **{key + "_ms": values[key] / cutoff_rate for key in stages},
+                       elapsed_ms=sum(values[key] for key in stages) / cutoff_rate)
+        elif line.startswith("[mBoot] review timer="):
+            mode = re.match(r"\[mBoot\] review timer=(\S+) ", line)
+            durations = ("total", "longest", "last")
+            if (not mode or not values.get("dispatches") or "period" not in values
+                    or any(key not in values for key in durations)
+                    or not values["last"] <= values["longest"] <= values["total"]
+                    or values["total"] > values["longest"] * values["dispatches"]):
+                raise ValueError("invalid review timing")
+            yield dict(scenario=scenario, event="last_review", timer=mode[1], **values,
+                       **{"ticks/ms": review_rate},
+                       **{key + "_ms": values[key] / review_rate if review_rate else None
+                          for key in durations})
 
 
 def positive(value):

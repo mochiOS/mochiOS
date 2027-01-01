@@ -1,0 +1,41 @@
+# Driver VM の性能測定
+
+## 仮想環境で回収できる値
+
+ワークスペースのルートで実行します。汎用 mDriver、System の initfs、AMD-V、KVM が必要です。下記の集計には mBoot の 23308a1 以降の試験手順を使用します。
+
+```sh
+set -eo pipefail
+mkdir -p out/reports
+run=$(mktemp -d out/reports/driver.XXXXXX)
+make -C mboot isolated-nvme-pages-test MOCHIOS_INITFS="$PWD/out/images/system/initfs.img" 2>&1 | tee "$run/nvme.log"
+python3 scripts/testing/driver_metrics.py "$run/events" "$run/nvme.log"
+```
+
+同じ集計コマンドに表示・入力の期限切れ試験の serial.log を渡すと、遮断開始から割り込み停止、DMA 停止、共有解除までの累積時間を ms で取得できます。各値の和は取りません。
+
+NVMe の elapsed_ms は Driver の記録区間全体です。個々の I/O 待ち時間や CPU 時間には使えません。exits は VMEXIT の回数、eoi は割り込み処理完了の通知回数です。実際に届いた割り込みの回数は別に採取します。失敗した試験のログからも記録を抽出できるため、試験の合否は終了コードで確認してください。
+
+## 実機比較
+
+同じホストと物理機器で native と driver-vm を交互に実行します。比較する構成ごとに CPU 固定、キュー数、キュー深度、I/O サイズ、アクセス範囲、読み書き比率、キャッシュ条件を揃えます。初期計画はウォームアップ 10 秒、測定 60 秒、各 10 試行です。対応しない構成は理由を記録して集計から外します。通常 I/O、再認可、失効は別々のファイルにします。
+
+各モードの JSON は以下の項目を持ちます。集計器は計測済みの値を読み込みます。実機用の負荷生成やカウンター収集は含みません。
+
+| キー | 値 |
+| --- | --- |
+| mode | native または driver-vm |
+| phase | io、renewal、revocation のいずれか |
+| conditions | machine、device、firmware、kernel、workload、affinity、cpus、queues、depth、block_bytes、warmup_s、duration_s、trials。機器は同じ個体を識別できる値、workload は範囲とキャッシュ条件を含む設定の識別子。比較する両側で完全一致が必要 |
+| samples | ウォームアップを除いた試行ごとのオブジェクトの配列 |
+| samples 内の latency_ns | io と renewal は完了した各操作の遅延の配列。io では固定サイズの完了1件につき1要素 |
+| elapsed_ns | io の試行の実測経過時間 |
+| revocation_ns | revocation で遮断開始から共有解除までの時間。各試行で1回測定 |
+| cpu_ns、peak_rss_bytes、vmexits、interrupts、copied_bytes | 同じ対象範囲で測った試行単位のカウンター。取得不能は null とし、別途理由を残す |
+
+```sh
+python3 scripts/testing/driver_metrics.py "$run/compare" native.json driver-vm.json
+python3 -B scripts/tests/driver-metrics-test.py
+```
+
+新しい出力先に原本と SHA-256、summary.json を残します。既存ディレクトリには書き込みません。処理量は B/s、試行ごとのカウンターと処理量は試行間の中央値、操作遅延は全試行をまとめた最近順位法の p50 と p99 です。vm_over_native は Driver VM の値を native の値で割った比です。分母がゼロの場合や欠測がある場合は null です。

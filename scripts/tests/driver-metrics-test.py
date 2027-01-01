@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+import copy
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from testing.driver_metrics import compare, serial_events
+
+
+class DriverMetricsTest(unittest.TestCase):
+    def setUp(self):
+        self.native = {
+            "mode": "native", "phase": "io",
+            "conditions": dict(machine="fixture", device="unit", firmware="a", kernel="b",
+                               workload="read", affinity="0", cpus=1, queues=1, depth=1,
+                               block_bytes=4096, warmup_s=5, duration_s=1, trials=1),
+            "samples": [dict(elapsed_ns=10**9, latency_ns=list(range(1, 101)), cpu_ns=1)],
+        }
+        self.vm = copy.deepcopy(self.native)
+        self.vm["mode"] = "driver-vm"
+
+    def test_units_and_missing_counters(self):
+        self.vm["samples"][0]["cpu_ns"] = 2
+        report = compare(self.native, self.vm)
+        self.assertEqual(report["native"]["p50_ns"], 50)
+        self.assertEqual(report["native"]["p99_ns"], 99)
+        self.assertEqual(report["native"]["bytes_per_s"], 409600)
+        self.assertEqual(report["vm_over_native"]["cpu_ns"], 2)
+        self.assertIsNone(report["vm_over_native"]["interrupts"])
+
+    def test_conditions(self):
+        for key in self.vm["conditions"]:
+            with self.subTest(key=key):
+                self.vm["conditions"][key] = None
+                with self.assertRaises(ValueError):
+                    compare(self.native, self.vm)
+                self.vm["conditions"][key] = self.native["conditions"][key]
+
+    def test_partial_measurement(self):
+        self.vm["samples"].clear()
+        with self.assertRaises(ValueError):
+            compare(self.native, self.vm)
+
+    def test_revocation(self):
+        for data in (self.native, self.vm):
+            data["phase"] = "revocation"
+            data["samples"] = [{"revocation_ns": 22}]
+        self.assertNotIn("bytes_per_s", compare(self.native, self.vm)["native"])
+        self.vm["samples"][0].clear()
+        with self.assertRaises(ValueError):
+            compare(self.native, self.vm)
+
+    def test_serial(self):
+        events = list(serial_events([
+            "Testing first",
+            "[mBoot] isolated NVMe TSC kHz=1000",
+            "[mBoot] isolated NVMe exits=3 eoi=2 driver=5 ticks=1500",
+            "Testing second",
+            "[mBoot] isolated NVMe exits=4 eoi=1 driver=6 ticks=1500",
+            "[mBoot] PCI shutdown ticks/ms=10 start=42 irq=1 dma=3 shared=7",
+        ]))
+        self.assertEqual(events[0]["elapsed_ms"], 1.5)
+        self.assertIsNone(events[1]["elapsed_ms"])
+        self.assertEqual(events[2]["shared_ms"], 0.7)
+        self.assertNotIn("interrupts", events[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

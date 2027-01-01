@@ -48,7 +48,7 @@ Windowsパーティションだけを特別扱いする判定は入れていま�
 
 パーティションを作成した後は、新しいDisk GUID、Partition Type GUID、Unique Partition GUIDをLaunch Manifestへ登録します。
 
-現在の`config/intel-hardware.toml`はストレージを割り当てない状態を保っています。VMD配下のNVMeを実機で使うには、GUIDの登録だけでなく、VMDとその配下のデバイスを安全に渡せることも確認する必要があります。そこまで確認できるまでは設定を有効にしません。
+現在の`config/x86_64-hardware.toml`はストレージを割り当てない状態を保っています。VMD配下のNVMeを実機で使うには、GUIDの登録だけでなく、VMDとその配下のデバイスを安全に渡せることも確認する必要があります。そこまで確認できるまでは設定を有効にしません。
 
 ## 実機で読み取り専用の確認をするとき
 
@@ -58,7 +58,7 @@ Intel VMDを読み取り専用で調べる場合は、通常の実機イメー�
 make storage-probe-image
 ```
 
-`out/mochiOS-storage-probe.img`が生成され、`config/intel-storage-probe.toml`が使われます。通常の`config/intel-hardware.toml`は変更しません。
+`out/mochiOS-storage-probe.img`が生成され、`config/intel-storage-probe.toml`が使われます。通常の`config/x86_64-hardware.toml`は変更しません。
 
 mDriverはディスクを読み取り専用で開き、前述のGPT検査を行います。問題がなければ、Disk GUIDと各パーティションのType GUID、Unique Partition GUID、開始位置、長さを画面とシリアルログへ出します。画面に収まらない情報もシリアルログには残ります。
 

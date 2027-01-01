@@ -8,7 +8,7 @@ Workspace outputs are grouped by purpose:
 out/
   images/system/       Finished normal OS images and symbols
   images/installer/    Finished installation image
-  images/hardware/     Optional hardware media
+  images/hardware/     x86_64 USB media
   images/releases/     Locally collected release files (never auto-published)
   build/os/            OS image assembly and intermediate files
   build/preview/       Linux preview workspace and session state
@@ -357,17 +357,18 @@ SDK/producer caches and VM state are separate from temporary files.
 only to the separate installation image. It does not enable Installer's disk
 write gate. Normal System/Store/development application separation is unchanged.
 
-Optional hardware media needs the already assembled normal boot/rootfs images:
+Run `mmake image` at the workspace root. It assembles the regular VM disk
+(`out/images/system/disk.img`), then builds the mBoot MDP against that build's
+initfs and rootfs and exports `out/images/hardware/mochiOS.img` as a raw GPT
+disk. Use only the output of a successful build. `mmake run` still consumes
+the regular VM artifacts. Booting that VM does not test the hardware image.
 
-```sh
-mmake build
-mdp workspace build --select mboot -j 4
-mmake mboot-image
-```
-
-If the mboot selection reports a partial composition, rebuild the full
-workspace first and repeat the selection. Hardware image creation uses
-`mdp.assembly.lock` and requires a complete inventory.
+The x86_64 hardware profile selects SVM/NPT or VMX/EPT at boot. CPU support
+does not imply a working display, input path or storage driver on a given PC.
+Use `mmake mboot-usb-test-kvm` on a nested-virtualization host to boot the
+exported GPT as a USB device, without attaching the normal virtual disk.
+The test checks the CPU backend, IOMMU, IPM and kernel initialization.
+It does not assert desktop readiness. See `out/reports/mboot/usb-serial.log` for the trace.
 
 The optional `boot-hardware` producer owns compilation of the System Domain.
 mBoot verifies and consumes its MDP as a prerequisite; it compiles its own

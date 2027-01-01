@@ -181,6 +181,13 @@ for my $key (sort keys %{$input}) {
     $merged{$key} = $input->{$key};
 }
 
+# A workspace predating the USB input option may have disabled xHCI.
+if (!exists $input->{DEVELOPMENT_ISOLATED_USB_INPUT}
+        && exists $defaults->{DEVELOPMENT_ISOLATED_USB_INPUT}
+        && ($merged{DRIVER_XHCI} // 'n') eq 'n') {
+    $merged{DEVELOPMENT_ISOLATED_USB_INPUT} = 'n';
+}
+
 for my $key (@{$default_order}) {
     validate_bool($key, $merged{$key}) if $defaults->{$key} =~ /^(y|n)$/;
     validate_value($key, $merged{$key});

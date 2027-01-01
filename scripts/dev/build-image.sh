@@ -22,7 +22,7 @@ if "$install_tools"; then
     fi
     packages=(autoconf automake binutils bison build-essential ca-certificates cmake curl dosfstools
         e2fsprogs fakeroot file flex gawk git libgmp-dev libmpc-dev libmpfr-dev libtool
-        mtools openssl ovmf patch perl pkg-config python3 qemu-system-x86 repo sbsigntool strace
+        mtools openssl ovmf patch perl pkg-config python3 python3-virt-firmware qemu-system-x86 repo sbsigntool strace
         texinfo unzip xz-utils zstd)
     if ! command -v rustup >/dev/null; then packages+=(rustup); fi
     missing=()

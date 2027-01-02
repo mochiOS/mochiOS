@@ -110,7 +110,7 @@ def renewal_event(lines):
     result = dict(event="renewals", accepted=accepted, saved=saved, samples=samples,
                   complete=accepted == saved, **{"ticks/ms": rate})
     for key in ("elapsed", "ipm"):
-        times = [sample[key] for sample in samples]
+        times = sorted(sample[key] for sample in samples)
         for q in (50, 99):
             result[f"{key}_p{q}_ms"] = percentile(times, q) / rate if result["complete"] else None
     return result
@@ -199,14 +199,23 @@ def positive(value):
     return type(value) is int and value > 0
 
 
-def percentile(samples, percent):
-    ordered = sorted(samples)
+def percentile(ordered, percent):
     return ordered[(len(ordered) * percent - 1) // 100]
 
 
 COUNTERS = ("cpu_ns", "peak_rss_bytes", "vmexits", "interrupts", "copied_bytes")
-CONDITIONS = ("machine", "device", "firmware", "kernel", "workload", "affinity",
-              "cpus", "queues", "depth", "block_bytes", "warmup_s", "duration_s", "trials")
+LABELS = ("machine", "device", "firmware", "kernel", "workload", "affinity")
+COUNTS = ("cpus", "queues", "depth", "block_bytes", "warmup_s", "duration_s", "trials")
+
+
+def validate_conditions(conditions):
+    for key in LABELS:
+        value = conditions.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(key)
+    for key in COUNTS:
+        if not positive(conditions.get(key)):
+            raise ValueError(key)
 
 
 def summarize(data):
@@ -232,28 +241,35 @@ def summarize(data):
         elif key in reasons:
             raise ValueError(f"counter already measured: {key}")
         else:
-            result[key] = percentile(values, 50)
+            result[key] = percentile(sorted(values), 50)
 
-    if data["phase"] == "io":
-        rates = []
-        for row in rows:
-            times = row["latency_ns"]
-            if not times or not all(map(positive, times)) or not positive(row["elapsed_ns"]):
-                raise ValueError("invalid I/O samples")
-            rates.append(len(times) * conditions["block_bytes"] * 1e9 / row["elapsed_ns"])
-        result["bytes_per_s"] = percentile(rates, 50)
+    times = []
+    rates = []
+    for row in rows:
+        if data["phase"] == "revocation":
+            elapsed = row.get("revocation_ns")
+            if not positive(elapsed):
+                raise ValueError("missing revocation times")
+            times.append(elapsed)
+            continue
 
-    if data["phase"] == "revocation":
-        times = [row.get("revocation_ns") for row in rows]
-        if not all(map(positive, times)):
-            raise ValueError("missing revocation times")
-        result["revocation_ns"] = percentile(times, 50)
-    else:
-        times = [v for row in rows for v in row["latency_ns"]]
-        if not all(row["latency_ns"] for row in rows) or not all(map(positive, times)):
+        samples = row.get("latency_ns")
+        if not isinstance(samples, list) or not samples or not all(map(positive, samples)):
             raise ValueError("missing operation times")
-        result["revocation_ns"] = None
+        times.extend(samples)
 
+        if data["phase"] == "io":
+            elapsed = row.get("elapsed_ns")
+            if not positive(elapsed) or elapsed < conditions["duration_s"] * 10**9:
+                raise ValueError("incomplete I/O interval")
+            rates.append(len(samples) * conditions["block_bytes"] * 1e9 / elapsed)
+
+    if rates:
+        result["bytes_per_s"] = percentile(sorted(rates), 50)
+
+    times.sort()
+    result["operations"] = len(times)
+    result["revocation_ns"] = percentile(times, 50) if data["phase"] == "revocation" else None
     result.update({f"p{q}_ns": percentile(times, q) for q in (50, 99)})
     return result
 
@@ -264,11 +280,11 @@ def compare(native, guest):
     if native["phase"] != guest["phase"] or native["phase"] not in ("io", "renewal", "revocation"):
         raise ValueError("different measurement phases")
     conditions = native["conditions"]
-    if conditions != guest["conditions"] or any(not conditions.get(k) for k in CONDITIONS):
-        raise ValueError("incomplete or different conditions")
-    for key in ("cpus", "queues", "depth", "block_bytes", "warmup_s", "duration_s", "trials"):
-        if not positive(conditions[key]):
-            raise ValueError(key)
+    validate_conditions(conditions)
+    validate_conditions(guest["conditions"])
+    if conditions != guest["conditions"]:
+        raise ValueError("different conditions")
+
     report = dict(conditions=conditions, phase=native["phase"])
     unsupported = {}
     for key, data in (("native", native), ("driver_vm", guest)):

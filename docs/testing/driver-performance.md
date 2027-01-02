@@ -77,7 +77,9 @@ python3 scripts/testing/driver_metrics.py "$run/compare" native.json driver-vm.j
 python3 -B scripts/tests/driver-metrics-test.py
 ```
 
-新しい出力先に原本と SHA-256、summary.json を残します。既存ディレクトリには書き込みません。処理量は B/s、試行ごとのカウンターと処理量は試行間の中央値、操作遅延は全試行をまとめた最近順位法の p50 と p99 です。vm_over_native は Driver VM の値を native の値で割った比です。分母がゼロの場合や欠測がある場合は null です。
+machine から affinity までは空白だけでない文字列、cpus から trials までは正の整数で指定します。io の各試行ではウォームアップ終了後に duration_s 秒以上測定してください。指定時間に満たない試行がある場合は集計を中止します。
+
+新しい出力先に原本と SHA-256、summary.json を残します。既存ディレクトリには書き込みません。operations は全試行の操作件数です。失効試験では試行数と一致します。処理量は B/s、試行ごとのカウンターと処理量は試行間の中央値、操作遅延は全試行をまとめた最近順位法の p50 と p99 です。vm_over_native は Driver VM の値を native の値で割った比です。分母がゼロの場合や欠測がある場合は null です。
 
 失効試験では各試行の `revocation_ns` から p50 と p99 を計算します。従来の集計値 `revocation_ns` も中央値として残します。全試行を通して一度でも欠測したカウンターは集計値と比率を null にし、`unavailable` に理由を要求します。実測値 0 は欠測に含みません。旧形式で理由が不足する場合は、原本を保存したまま別のファイルに理由を補ってください。
 

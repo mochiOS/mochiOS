@@ -72,6 +72,33 @@ class DriverMetricsTest(unittest.TestCase):
                     compare(self.native, self.vm)
                 self.vm["conditions"][key] = self.native["conditions"][key]
 
+    def test_condition_types(self):
+        for value in (True, 1.0):
+            self.vm["conditions"]["queues"] = value
+            with self.assertRaises(ValueError):
+                compare(self.native, self.vm)
+        self.vm["conditions"]["queues"] = 1
+        for value in ("  ", 1):
+            for data in (self.native, self.vm):
+                data["conditions"]["device"] = value
+            with self.assertRaises(ValueError):
+                compare(self.native, self.vm)
+
+    def test_unequal_trial_sizes(self):
+        for data in (self.native, self.vm):
+            data["conditions"]["trials"] = 2
+            data["samples"].append(dict(elapsed_ns=10**9, latency_ns=[300], cpu_ns=1))
+        result = compare(self.native, self.vm)["driver_vm"]
+        self.assertEqual(result["operations"], 101)
+        self.assertEqual(result["p50_ns"], 51)
+        self.assertEqual(result["p99_ns"], 100)
+        self.assertEqual(result["bytes_per_s"], 4096)
+
+    def test_short_io_trial(self):
+        self.vm["samples"][0]["elapsed_ns"] -= 1
+        with self.assertRaises(ValueError):
+            compare(self.native, self.vm)
+
     def test_partial_measurement(self):
         self.vm["samples"].clear()
         with self.assertRaises(ValueError):

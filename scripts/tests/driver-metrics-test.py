@@ -15,6 +15,8 @@ class DriverMetricsTest(unittest.TestCase):
             "conditions": dict(machine="fixture", device="unit", firmware="a", kernel="b",
                                workload="read", affinity="0", cpus=1, queues=1, depth=1,
                                block_bytes=4096, warmup_s=5, duration_s=1, trials=1),
+            "unavailable": dict(peak_rss_bytes="未採取", vmexits="未採取",
+                                interrupts="未採取", copied_bytes="未採取"),
             "samples": [dict(elapsed_ns=10**9, latency_ns=list(range(1, 101)), cpu_ns=1)],
         }
         self.vm = copy.deepcopy(self.native)
@@ -44,12 +46,23 @@ class DriverMetricsTest(unittest.TestCase):
             compare(self.native, self.vm)
 
     def test_unavailable_counter(self):
-        self.native["unavailable"] = {"vmexits": "native Linux"}
+        self.native["unavailable"]["vmexits"] = "native Linux"
         report = compare(self.native, self.vm)
         self.assertEqual(report["unavailable"]["native"], self.native["unavailable"])
         self.native["unavailable"]["cpu_ns"] = "unknown"
         with self.assertRaises(ValueError):
             compare(self.native, self.vm)
+
+    def test_missing_counter_needs_a_reason(self):
+        for reason in (None, "", "  "):
+            self.vm["unavailable"]["interrupts"] = reason
+            with self.assertRaisesRegex(ValueError, "interrupts"):
+                compare(self.native, self.vm)
+        del self.vm["unavailable"]["interrupts"]
+        with self.assertRaisesRegex(ValueError, "interrupts"):
+            compare(self.native, self.vm)
+        self.vm["samples"][0]["interrupts"] = 0
+        self.assertEqual(compare(self.native, self.vm)["driver_vm"]["interrupts"], 0)
 
     def test_conditions(self):
         for key in self.vm["conditions"]:
@@ -67,11 +80,41 @@ class DriverMetricsTest(unittest.TestCase):
     def test_revocation(self):
         for data in (self.native, self.vm):
             data["phase"] = "revocation"
-            data["samples"] = [{"revocation_ns": 22}]
-        self.assertNotIn("bytes_per_s", compare(self.native, self.vm)["native"])
+            data["conditions"]["trials"] = 3
+            data["samples"] = [dict(revocation_ns=value, cpu_ns=1) for value in (22, 10, 70)]
+        self.vm["samples"][2]["revocation_ns"] = 140
+        report = compare(self.native, self.vm)
+        self.assertNotIn("bytes_per_s", report["native"])
+        self.assertEqual(report["native"]["revocation_ns"], 22)
+        self.assertEqual(report["native"]["p50_ns"], 22)
+        self.assertEqual(report["native"]["p99_ns"], 70)
+        self.assertEqual(report["vm_over_native"]["p99_ns"], 2)
         self.vm["samples"][0].clear()
         with self.assertRaises(ValueError):
             compare(self.native, self.vm)
+
+    def test_renewal_distribution(self):
+        rows = [f"[mBoot] renewal serial={i} elapsed={i * 10} ipm={i}" for i in range(1, 33)]
+        totals = "[mBoot] renewals ticks/ms=10 accepted=32 saved=32"
+        event, = serial_events([*rows, totals])
+        self.assertTrue(event["complete"])
+        self.assertEqual(event["elapsed_p50_ms"], 16)
+        self.assertEqual(event["elapsed_p99_ms"], 32)
+        self.assertEqual(event["ipm_p99_ms"], 3.2)
+        event, = serial_events([*rows, totals.replace("accepted=32", "accepted=33")])
+        self.assertFalse(event["complete"])
+        self.assertIsNone(event["ipm_p50_ms"])
+        self.assertIsNone(event["elapsed_p99_ms"])
+        self.assertEqual(event["samples"][-1]["elapsed"], 320)
+
+    def test_invalid_renewal_evidence(self):
+        row = "[mBoot] renewal serial=1 elapsed=10 ipm=7"
+        totals = "[mBoot] renewals ticks/ms=10 accepted=1 saved=1"
+        for lines in ([row], [totals], [row, row, totals], [row, totals, totals],
+                      [row.replace("ipm=7", "ipm=11"), totals], [row, "Testing other", totals],
+                      [row, totals.replace("ms=10", "ms=0")], [row, totals.replace("saved=1", "saved=2")]):
+            with self.subTest(lines=lines), self.assertRaises(ValueError):
+                list(serial_events(lines))
 
     def test_lease_intervals_and_review(self):
         review = "[mBoot] review timer=apic period=700 dispatches=2 total=9 longest=6 last=3"

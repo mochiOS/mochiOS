@@ -79,6 +79,43 @@ def serial_events(lines):
     yield from trial_events(batch, False)
 
 
+def renewal_event(lines):
+    samples = []
+    summary = None
+    for line in lines:
+        if not line.startswith("[mBoot] renewal"):
+            continue
+        if summary:
+            raise ValueError("repeated renewal report")
+        row = re.fullmatch(r"\[mBoot\] renewal serial=(\d+) elapsed=(\d+) ipm=(\d+)", line.strip())
+        if row:
+            serial, elapsed, ipm = map(int, row.groups())
+            if serial != len(samples) + 1 or not 0 < ipm <= elapsed:
+                raise ValueError("invalid renewal sample")
+            samples.append(dict(serial=serial, elapsed=elapsed, ipm=ipm))
+            continue
+        summary = re.fullmatch(r"\[mBoot\] renewals ticks/ms=(\d+) accepted=(\d+) saved=(\d+)", line.strip())
+        if not summary:
+            raise ValueError("invalid renewal report")
+
+    if not samples and not summary:
+        return None
+    if not summary:
+        raise ValueError("missing renewal totals")
+    rate, accepted, saved = map(int, summary.groups())
+    if not rate or not saved or saved != len(samples) or saved != min(accepted, 32):
+        raise ValueError("inconsistent renewal totals")
+
+    # 上限を超えた試験では先頭の標本を全期間の分布として扱わない。
+    result = dict(event="renewals", accepted=accepted, saved=saved, samples=samples,
+                  complete=accepted == saved, **{"ticks/ms": rate})
+    for key in ("elapsed", "ipm"):
+        times = [sample[key] for sample in samples]
+        for q in (50, 99):
+            result[f"{key}_p{q}_ms"] = percentile(times, q) / rate if result["complete"] else None
+    return result
+
+
 def boot_events(lines):
     scenario = None
     rate = None
@@ -86,6 +123,7 @@ def boot_events(lines):
     devices = {}
     nvme = False
     detached = None
+    renewals = renewal_event(lines)
     for line in lines:
         # 再検査の TSC 周波数は直前の遮断記録からだけ取得する。
         review_rate, cutoff_rate = cutoff_rate, None
@@ -153,6 +191,8 @@ def boot_events(lines):
                        **{"ticks/ms": review_rate},
                        **{key + "_ms": values[key] / review_rate if review_rate else None
                           for key in durations})
+    if renewals:
+        yield dict(scenario=scenario, **renewals)
 
 
 def positive(value):
@@ -164,7 +204,7 @@ def percentile(samples, percent):
     return ordered[(len(ordered) * percent - 1) // 100]
 
 
-COUNTERS = ("cpu_ns", "peak_rss_bytes", "vmexits", "interrupts", "copied_bytes", "revocation_ns")
+COUNTERS = ("cpu_ns", "peak_rss_bytes", "vmexits", "interrupts", "copied_bytes")
 CONDITIONS = ("machine", "device", "firmware", "kernel", "workload", "affinity",
               "cpus", "queues", "depth", "block_bytes", "warmup_s", "duration_s", "trials")
 
@@ -175,12 +215,24 @@ def summarize(data):
     if len(rows) != conditions["trials"]:
         raise ValueError("incomplete trial set")
 
+    reasons = data.get("unavailable", {})
+    if not isinstance(reasons, dict) or reasons.keys() - set(COUNTERS):
+        raise ValueError("invalid missing counter reasons")
+
     result = {}
     for key in COUNTERS:
         values = [row.get(key) for row in rows]
         if any(v is not None and (type(v) is not int or v < 0) for v in values):
             raise ValueError(key)
-        result[key] = None if None in values else percentile(values, 50)
+        if None in values:
+            reason = reasons.get(key)
+            if not isinstance(reason, str) or not reason.strip():
+                raise ValueError(f"missing counter reason: {key}")
+            result[key] = None
+        elif key in reasons:
+            raise ValueError(f"counter already measured: {key}")
+        else:
+            result[key] = percentile(values, 50)
 
     if data["phase"] == "io":
         rates = []
@@ -191,19 +243,18 @@ def summarize(data):
             rates.append(len(times) * conditions["block_bytes"] * 1e9 / row["elapsed_ns"])
         result["bytes_per_s"] = percentile(rates, 50)
 
-    if data["phase"] != "revocation":
+    if data["phase"] == "revocation":
+        times = [row.get("revocation_ns") for row in rows]
+        if not all(map(positive, times)):
+            raise ValueError("missing revocation times")
+        result["revocation_ns"] = percentile(times, 50)
+    else:
         times = [v for row in rows for v in row["latency_ns"]]
         if not all(row["latency_ns"] for row in rows) or not all(map(positive, times)):
             raise ValueError("missing operation times")
-        result.update({f"p{q}_ns": percentile(times, q) for q in (50, 99)})
-    elif result["revocation_ns"] is None:
-        raise ValueError("missing revocation times")
-    reasons = data.get("unavailable", {})
-    if not isinstance(reasons, dict):
-        raise ValueError("invalid missing counter reasons")
-    for key, reason in reasons.items():
-        if key not in COUNTERS or result[key] is not None or not isinstance(reason, str) or not reason.strip():
-            raise ValueError("invalid missing counter reason")
+        result["revocation_ns"] = None
+
+    result.update({f"p{q}_ns": percentile(times, q) for q in (50, 99)})
     return result
 
 

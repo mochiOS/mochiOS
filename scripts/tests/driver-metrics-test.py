@@ -93,6 +93,30 @@ class DriverMetricsTest(unittest.TestCase):
         self.assertNotIn("detection_ms", events[3])
         self.assertIsNone(events[4]["total_ms"])
 
+    def test_nvme_shutdown_excludes_released_peer_and_separates_reset_wait(self):
+        lines = [
+            "[mBoot] isolated NVMe 0028 active for Driver 6 queue IRQ 0x51",
+            "[mBoot] isolated NVMe 0018 active for Driver 5 queue IRQ 0x53",
+            "[mBoot] PCI requester 0028 retired until reboot; FLR Responsive",
+            "[mBoot] PCI DMA detached before reset: 1",
+            "[mBoot] PCI requester 0018 retired until reboot; FLR Responsive",
+            "[mBoot] PCI shutdown ticks/ms=10 start=42 irq=1 dma=3 shared=1003",
+        ]
+        event, = serial_events(lines)
+        self.assertEqual(event["nvme_drivers"], {"0018": 5})
+        self.assertEqual(event["dma_ms"], 0.3)
+        self.assertEqual(event["post_dma_ms"], 100)
+        self.assertNotIn("shared_ms", event)
+        for index in [2, 3, 4]:
+            with self.assertRaises(ValueError):
+                list(serial_events(lines[:index] + lines[index + 1:]))
+
+    def test_invalid_shutdown_counters(self):
+        for record in ("irq=-2 dma=3 shared=10", "irq=3 dma=1 shared=5",
+                       "irq=1 dma=2 shared=3 dma=2", "irq=1 shared=4"):
+            with self.assertRaises(ValueError):
+                list(serial_events(["[mBoot] PCI shutdown ticks/ms=10 start=42 " + record]))
+
     def test_incomplete_lease_record(self):
         for line in ("[mBoot] cutoff ticks/ms=10 dma=5 shared=4",
                      "[mBoot] denied cutoff ticks/ms=0 dma=5 shared=4",

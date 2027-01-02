@@ -16,10 +16,14 @@ python3 scripts/testing/driver_metrics.py "$run/events" "$run/nvme.log"
 
 | event | 計測区間 |
 | --- | --- |
-| shutdown | 遮断開始から各段階の終了までの累積時間。共有解除までの値は shared_ms |
+| shutdown | 遮断開始から各段階の終了までの累積時間。表示・入力の共有解除までの値は shared_ms |
 | expiry | 期限超過の検出、DMA 停止、共有解除の各区間。elapsed_ms はこの3区間の合計 |
 | denied | 更新拒否後の DMA 停止と共有解除。期限超過の検出時間は含まない |
 | last_review | 最後の再検査で IPM を実行した区間の合計、最長、最後の値。単位は ms |
+
+NVMe の期限切れと VM 障害では、shutdown の irq_ms は割り込みとバスマスターの停止まで、dma_ms は IOMMU の解除までの累積時間です。nvme_drivers はこの時点で遮断した PCI 要求元と Driver 番号の対応です。先に自主返却した機器は含めません。複数台をまとめて停止した場合の所要時間はグループ全体の値です。
+
+NVMe は表示・入力用の共有ページを持ちません。生の shared カウンターは保持し、DMA 遮断から後続の処理の記録点までを post_dma_ms として分けます。VM 障害時にはリセット待ちを含む場合があります。期限切れではリセット前に記録するため、両者の post_dma_ms をリセット性能の比較には使えません。自主返却や通常完了の所要時間はこの記録からは求められません。
 
 last_review は直前の cutoff に記録された TSC 周波数を使います。
 周波数が不明なときは生のカウンター値だけを残し、換算値は null にします。

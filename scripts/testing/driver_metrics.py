@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 BOOT_MARKERS = ("[mBoot] starting independent hypervisor", "[mBoot] UEFI SecureBoot=")
+ACTIVE_NVME = re.compile(r"\[mBoot\] isolated NVMe ([0-9a-f]{4}) active for Driver (\d+) queue IRQ 0x[0-9a-f]+")
 
 
 def queue_counts(lines):
@@ -25,7 +26,7 @@ def queue_counts(lines):
             counts[queue] = int(count)
             continue
 
-        owner = re.fullmatch(r"\[mBoot\] isolated NVMe ([0-9a-f]{4}) active for Driver (\d+) queue IRQ 0x[0-9a-f]+", line.strip())
+        owner = ACTIVE_NVME.fullmatch(line.strip())
         if owner:
             device, driver = owner[1], int(owner[2])
             if driver in owners or device in owners.values():
@@ -82,6 +83,9 @@ def boot_events(lines):
     scenario = None
     rate = None
     cutoff_rate = None
+    devices = {}
+    nvme = False
+    detached = None
     for line in lines:
         # 再検査の TSC 周波数は直前の遮断記録からだけ取得する。
         review_rate, cutoff_rate = cutoff_rate, None
@@ -93,17 +97,40 @@ def boot_events(lines):
         if not line.startswith("[mBoot] "):
             continue
 
+        if owner := ACTIVE_NVME.fullmatch(line.strip()):
+            nvme = True
+            devices[owner[1]] = int(owner[2])
+        elif line.startswith("[mBoot] PCI DMA detached before reset: ") and devices:
+            if int(line.split()[-1]) != len(devices) or detached is not None:
+                raise ValueError("inconsistent NVMe shutdown group")
+            detached = devices.copy()
+        elif line.startswith("[mBoot] PCI requester ") and " retired until reboot;" in line:
+            devices.pop(line.split()[3], None)
+
         values = {key: int(value) for key, value in re.findall(r"([\w/]+)=(\d+)", line)}
         if line.startswith("[mBoot] isolated NVMe exits="):
             # EOI にはハイパーコールと MSR 書き込みが含まれ、実割り込み数とは異なる。
             yield dict(scenario=scenario, event="driver", **values,
                        elapsed_ms=values["ticks"] / rate if rate else None)
         elif line.startswith("[mBoot] PCI shutdown ticks/ms="):
+            if not re.fullmatch(r"\[mBoot\] PCI shutdown ticks/ms=[1-9][0-9]* start=[1-9][0-9]* "
+                                r"irq=[0-9]+ dma=[0-9]+ shared=[0-9]+", line.strip()):
+                raise ValueError("invalid shutdown counters")
             clock = values["ticks/ms"]
-            if not clock or not values["irq"] <= values["dma"] <= values["shared"]:
+            if not values["irq"] <= values["dma"] <= values["shared"]:
                 raise ValueError("invalid shutdown timing")
-            yield dict(scenario=scenario, event="shutdown", **values,
-                       **{k + "_ms": values[k] / clock for k in ("irq", "dma", "shared")})
+            event = dict(scenario=scenario, event="shutdown", **values,
+                         irq_ms=values["irq"] / clock, dma_ms=values["dma"] / clock)
+            if not nvme:
+                event["shared_ms"] = values["shared"] / clock
+            else:
+                # NVMe は表示・入力の共有領域を持たない。障害時はリセット待ちも含み得る。
+                if not detached or devices:
+                    raise ValueError("incomplete NVMe retirement")
+                event["nvme_drivers"] = detached
+                event["post_dma_ms"] = (values["shared"] - values["dma"]) / clock
+                detached = None
+            yield event
         elif line.startswith(("[mBoot] cutoff ticks/ms=", "[mBoot] denied cutoff ticks/ms=")):
             denied = line.startswith("[mBoot] denied")
             stages = ("dma", "shared") if denied else ("detection", "dma", "shared")

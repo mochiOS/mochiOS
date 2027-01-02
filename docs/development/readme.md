@@ -6,6 +6,7 @@
 | ボタンのあるウィンドウを作る | Linux のデスクトップ | [Counter のプレビュー](../../tools/devkit/samples/counter/readme.md#run-the-example) |
 | GUI アプリを mochiOS に入れる | Linux でビルド・署名し、ゲストで導入 | [Counter の MPKG 作成](../../tools/devkit/samples/counter/readme.md#build-a-native-mpkg) |
 | 起動中のアプリを調べる | Linux の GDB と開発用 VM | [Calculator のデバッグ](mdp-and-mdev.md#debug-a-native-app-with-host-gdb) |
+| Linux・Windows アプリの対応範囲を調べる | デスクトップと仮想マシン | [起動経路と設計案](application-compatibility.md) |
 
 ## mochiOS で C を書く
 

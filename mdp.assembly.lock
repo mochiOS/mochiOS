@@ -437,7 +437,7 @@
         "version_sha256": "83f774753f7bb29337ea04fb7cceea209203816c07121bbfc2f48228b2db50c5"
       },
       "path": "mboot/out/mdp/mboot.tar.mdp",
-      "sha256": "dfb6bd877afa63c0d146cae0cab8b3fc81aea7480f43150d455a9e8965dab350"
+      "sha256": "07251ad3de40bf6fdad5ab5e4f36717ec21ceee63d8e777fc05b98198823fb6d"
     },
     {
       "package": {

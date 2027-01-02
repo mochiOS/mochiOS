@@ -6,7 +6,79 @@ import re
 from pathlib import Path
 
 
+BOOT_MARKERS = ("[mBoot] starting independent hypervisor", "[mBoot] UEFI SecureBoot=")
+
+
+def queue_counts(lines):
+    queues = {}
+    owners = {}
+    for line in lines:
+        if line.startswith("NVMe interrupt "):
+            match = re.fullmatch(r"NVMe interrupt requester=([0-9a-f]{4}) index=([01]) count=([1-9][0-9]*)", line.strip())
+            if not match:
+                raise ValueError("invalid NVMe interrupt count")
+            device, index, count = match.groups()
+            queue = ("admin", "io")[int(index)]
+            counts = queues.setdefault(device, {})
+            if queue in counts:
+                raise ValueError("duplicate NVMe queue")
+            counts[queue] = int(count)
+            continue
+
+        owner = re.fullmatch(r"\[mBoot\] isolated NVMe ([0-9a-f]{4}) active for Driver (\d+) queue IRQ 0x[0-9a-f]+", line.strip())
+        if owner:
+            device, driver = owner[1], int(owner[2])
+            if driver in owners or device in owners.values():
+                raise ValueError("duplicate NVMe assignment")
+            owners[driver] = device
+
+    if set(owners.values()) != queues.keys() or any(len(q) != 2 for q in queues.values()):
+        raise ValueError("incomplete NVMe queue evidence")
+    return {driver: dict(requester=device, **queues[device]) for driver, device in owners.items()}
+
+
+def trial_events(batch, complete):
+    # 同じ試験の変換回数とシリアル記録だけを結合する。
+    if not any(line.startswith("NVMe interrupt ") for line in batch):
+        yield from boot_events(batch)
+        return
+    if not complete:
+        raise ValueError("unfinished NVMe test")
+
+    counts = queue_counts(batch)
+    events = list(boot_events(batch))
+    for event in events:
+        if event["event"] != "driver":
+            continue
+        driver = event.get("driver")
+        if driver not in counts:
+            raise ValueError("missing NVMe driver assignment")
+        event["irq_remaps"] = counts.pop(driver)
+    if counts:
+        raise ValueError("missing NVMe driver counters")
+    yield from events
+
+
 def serial_events(lines):
+    batch = []
+    scenario = None
+    for line in lines:
+        if line.startswith(("Testing ", *BOOT_MARKERS)):
+            yield from trial_events(batch, False)
+            if line.startswith("Testing "):
+                scenario = line
+            batch = [scenario] if scenario else []
+            continue
+        if line.strip() == "test-device-io: PASS":
+            yield from trial_events(batch, True)
+            batch = []
+            scenario = None
+            continue
+        batch.append(line)
+    yield from trial_events(batch, False)
+
+
+def boot_events(lines):
     scenario = None
     rate = None
     cutoff_rate = None
@@ -15,8 +87,6 @@ def serial_events(lines):
         review_rate, cutoff_rate = cutoff_rate, None
         if line.startswith("Testing "):
             scenario = line.strip().split(maxsplit=1)[1]
-            rate = None
-        if line.startswith(("[mBoot] starting independent hypervisor", "[mBoot] UEFI SecureBoot=")):
             rate = None
         if line.startswith("[mBoot] isolated NVMe TSC kHz="):
             rate = int(line.split("=")[-1])
@@ -101,6 +171,12 @@ def summarize(data):
         result.update({f"p{q}_ns": percentile(times, q) for q in (50, 99)})
     elif result["revocation_ns"] is None:
         raise ValueError("missing revocation times")
+    reasons = data.get("unavailable", {})
+    if not isinstance(reasons, dict):
+        raise ValueError("invalid missing counter reasons")
+    for key, reason in reasons.items():
+        if key not in COUNTERS or result[key] is not None or not isinstance(reason, str) or not reason.strip():
+            raise ValueError("invalid missing counter reason")
     return result
 
 
@@ -115,10 +191,28 @@ def compare(native, guest):
     for key in ("cpus", "queues", "depth", "block_bytes", "warmup_s", "duration_s", "trials"):
         if not positive(conditions[key]):
             raise ValueError(key)
-    baseline, test = summarize(native), summarize(guest)
+    report = dict(conditions=conditions, phase=native["phase"])
+    unsupported = {}
+    for key, data in (("native", native), ("driver_vm", guest)):
+        status = data.get("status", "measured")
+        if status == "unsupported":
+            reason = data.get("reason")
+            if not isinstance(reason, str) or not reason.strip() or data.get("samples", []) != []:
+                raise ValueError("expected unsupported reason without samples")
+            unsupported[key] = reason
+        elif status == "measured":
+            report[key] = summarize(data)
+            if data.get("unavailable"):
+                report.setdefault("unavailable", {})[key] = data["unavailable"]
+        else:
+            raise ValueError("unknown measurement status")
+
+    if unsupported:
+        return dict(report, unsupported=unsupported, vm_over_native=None)
+
+    baseline, test = report["native"], report["driver_vm"]
     ratios = {k: test[k] / v if v and test[k] is not None else None for k, v in baseline.items()}
-    return dict(conditions=conditions, phase=native["phase"], native=baseline,
-                driver_vm=test, vm_over_native=ratios)
+    return dict(report, vm_over_native=ratios)
 
 
 def main():

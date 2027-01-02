@@ -29,6 +29,28 @@ class DriverMetricsTest(unittest.TestCase):
         self.assertEqual(report["vm_over_native"]["cpu_ns"], 2)
         self.assertIsNone(report["vm_over_native"]["interrupts"])
 
+    def test_unsupported_configuration(self):
+        self.vm.update(status="unsupported", reason="single queue only")
+        with self.assertRaises(ValueError):
+            compare(self.native, self.vm)
+        del self.vm["samples"]
+        report = compare(self.native, self.vm)
+        self.assertEqual(report["unsupported"]["driver_vm"], "single queue only")
+        self.assertNotIn("driver_vm", report)
+        self.assertIsNone(report["vm_over_native"])
+        self.assertEqual(report["native"]["p50_ns"], 50)
+        self.vm["reason"] = " "
+        with self.assertRaises(ValueError):
+            compare(self.native, self.vm)
+
+    def test_unavailable_counter(self):
+        self.native["unavailable"] = {"vmexits": "native Linux"}
+        report = compare(self.native, self.vm)
+        self.assertEqual(report["unavailable"]["native"], self.native["unavailable"])
+        self.native["unavailable"]["cpu_ns"] = "unknown"
+        with self.assertRaises(ValueError):
+            compare(self.native, self.vm)
+
     def test_conditions(self):
         for key in self.vm["conditions"]:
             with self.subTest(key=key):
@@ -77,6 +99,38 @@ class DriverMetricsTest(unittest.TestCase):
                      "[mBoot] review timer=apic period=7 dispatches=2 total=9 longest=3 last=1"):
             with self.assertRaises(ValueError):
                 list(serial_events([line]))
+
+    def test_queue_counts_follow_driver_assignment(self):
+        events = list(serial_events([
+            "Testing pair",
+            "NVMe interrupt requester=0018 index=0 count=3",
+            "NVMe interrupt requester=0018 index=1 count=9",
+            "NVMe interrupt requester=0028 index=1 count=8",
+            "NVMe interrupt requester=0028 index=0 count=7",
+            "[mBoot] isolated NVMe 0028 active for Driver 6 queue IRQ 0x51",
+            "[mBoot] isolated NVMe 0018 active for Driver 5 queue IRQ 0x53",
+            "[mBoot] isolated NVMe exits=4 eoi=1 driver=6 ticks=1500",
+            "[mBoot] isolated NVMe exits=3 eoi=2 driver=5 ticks=1500",
+            "test-device-io: PASS",
+            "[mBoot] isolated NVMe exits=3 eoi=2 driver=5 ticks=1500",
+        ]))
+        self.assertEqual(events[0]["irq_remaps"], dict(requester="0028", admin=7, io=8))
+        self.assertEqual(events[1]["irq_remaps"], dict(requester="0018", admin=3, io=9))
+        self.assertNotIn("irq_remaps", events[2])
+
+    def test_incomplete_queue_evidence(self):
+        admin = "NVMe interrupt requester=0018 index=0 count=3"
+        io = "NVMe interrupt requester=0018 index=1 count=9"
+        active = "[mBoot] isolated NVMe 0018 active for Driver 5 queue IRQ 0x51"
+        exits = "[mBoot] isolated NVMe exits=3 eoi=2 driver=5 ticks=1500"
+        for lines in ([admin], [admin, admin, io], [admin, io, active],
+                      [admin, io, exits], [admin, io, "Testing next"],
+                      [admin, io, "[mBoot] UEFI SecureBoot=1"],
+                      [admin, io.replace("0018", "0028")], [admin, io, exits, exits]):
+            with self.subTest(lines=lines), self.assertRaises(ValueError):
+                list(serial_events([*lines, active, exits, "test-device-io: PASS"]))
+        with self.assertRaises(ValueError):
+            list(serial_events([admin, io, active, exits]))
 
     def test_serial(self):
         events = list(serial_events([

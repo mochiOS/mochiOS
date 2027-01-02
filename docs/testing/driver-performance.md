@@ -28,6 +28,8 @@ shutdown と expiry は一部の区間が重なるため、両者を加算しな
 
 NVMe の elapsed_ms は Driver の記録区間全体です。個々の I/O 待ち時間や CPU 時間には使えません。exits は VMEXIT の回数、eoi は割り込み処理完了の通知回数です。実際に届いた割り込みの回数は別に採取します。失敗した試験のログからも記録を抽出できるため、試験の合否は終了コードで確認してください。
 
+mBoot 031e409 以降の試験ログにある irq_remaps は QEMU の AMD-Vi が変換した割り込みの回数です。requester は PCI 要求元の16進表記、admin は管理キュー、io は入出力キューです。起動時の割り当て記録から Driver を特定します。初期化時の割り込みも含むため、読み取り1回あたりの回数や実機の割り込み数には換算できません。シリアル出力だけの場合はこの項目を省きます。変換記録がある場合は両キュー、割り当て、VMEXIT、試験完了のいずれかが欠けると集計を中止します。
+
 ## 実機比較
 
 同じホストと物理機器で native と driver-vm を交互に実行します。比較する構成ごとに CPU 固定、キュー数、キュー深度、I/O サイズ、アクセス範囲、読み書き比率、キャッシュ条件を揃えます。初期計画はウォームアップ 10 秒、測定 60 秒、各 10 試行です。対応しない構成は理由を記録して集計から外します。通常 I/O、再認可、失効は別々のファイルにします。
@@ -39,11 +41,13 @@ NVMe の elapsed_ms は Driver の記録区間全体です。個々の I/O 待�
 | mode | native または driver-vm |
 | phase | io、renewal、revocation のいずれか |
 | conditions | machine、device、firmware、kernel、workload、affinity、cpus、queues、depth、block_bytes、warmup_s、duration_s、trials。機器は同じ個体を識別できる値、workload は範囲とキャッシュ条件を含む設定の識別子。比較する両側で完全一致が必要 |
+| status | 測定済みは measured（省略可）。構成が未対応なら unsupported とし、reason に理由を記載して samples を省略。測定失敗には使わない |
+| unavailable | 欠測したカウンター名をキー、理由を値とするオブジェクト。例 `{"vmexits":"通常の Linux では対象外"}` |
 | samples | ウォームアップを除いた試行ごとのオブジェクトの配列 |
 | samples 内の latency_ns | io と renewal は完了した各操作の遅延の配列。io では固定サイズの完了1件につき1要素 |
 | elapsed_ns | io の試行の実測経過時間 |
 | revocation_ns | revocation で遮断開始から共有解除までの時間。各試行で1回測定 |
-| cpu_ns、peak_rss_bytes、vmexits、interrupts、copied_bytes | 同じ対象範囲で測った試行単位のカウンター。取得不能は null とし、別途理由を残す |
+| cpu_ns、peak_rss_bytes、vmexits、interrupts、copied_bytes | 同じ対象範囲で測った試行単位のカウンター。取得不能は null とし、unavailable に理由を残す |
 
 ```sh
 python3 scripts/testing/driver_metrics.py "$run/compare" native.json driver-vm.json
@@ -51,3 +55,5 @@ python3 -B scripts/tests/driver-metrics-test.py
 ```
 
 新しい出力先に原本と SHA-256、summary.json を残します。既存ディレクトリには書き込みません。処理量は B/s、試行ごとのカウンターと処理量は試行間の中央値、操作遅延は全試行をまとめた最近順位法の p50 と p99 です。vm_over_native は Driver VM の値を native の値で割った比です。分母がゼロの場合や欠測がある場合は null です。
+
+片側が未対応の場合は、測定できた側の集計だけを残し、unsupported に対象と理由を記録します。vm_over_native は null になります。
